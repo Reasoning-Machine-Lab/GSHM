@@ -1,0 +1,18 @@
+% Printable version of the blueprint (xelatex via latexmk).
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{expl3}
+\usepackage{amssymb, amsthm, mathtools}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=magenta,citecolor=blue]{hyperref}
+\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+
+\input{macros/common}
+\input{macros/print}
+
+\title{The Grafakos--Slav\'ikov\'a endpoint estimate\\ via spectral calculus and Fourier structures}
+\author{Blueprint for the Lean project \texttt{gs\_spectral\_lean}}
+
+\begin{document}
+\maketitle
+\input{content}
+\end{document}

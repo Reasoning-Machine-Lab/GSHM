@@ -1,0 +1,19 @@
+# TODO before the first release: full names, ORCID, arXiv id, repository URL.
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "GSSpectral: Lean 4 checks for the Grafakos–Slavíková endpoint estimate via spectral calculus and Fourier structures"
+type: software
+authors:
+  - family-names: Akylzhanov
+    given-names: "TODO"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+version: "0.1.0"
+date-released: "TODO-YYYY-MM-DD"
+# repository-code: "https://github.com/TODO/gs_spectral_lean"
+license: Apache-2.0
+keywords: [Lean 4, Mathlib, formalization, Hörmander multiplier theorem, Fourier structures, von Neumann algebras]
+# preferred-citation:
+#   type: article
+#   title: "The Grafakos–Slavíková endpoint estimate via spectral calculus and Fourier structures"
+#   authors: [{family-names: Akylzhanov, given-names: "TODO"}]
+#   identifiers: [{type: other, value: "arXiv:TODO"}]

@@ -1,0 +1,183 @@
+% !TEX root = print_examples.tex
+
+\noindent
+Companion to the main blueprint \emph{The Grafakos--Slav\'ikov\'a endpoint estimate via spectral calculus and Fourier structures}. The main blueprint proves the endpoint estimate for any Fourier structure satisfying (A1)--(A5), assuming the correlation hypothesis $(\mathrm C_p)$. Here we verify $(\mathrm C_p)$ in two examples: $\M=VN(\Rn)$, which recovers \cite[Theorem~2.2]{GS}, and stratified Lie groups. Notation ($\delta_j$, $\J^s_\delta$, $K(A)$, $X_j$, $Y_j$, $\G_j$, $W_j$, $C_{n/s}$) is that of the main blueprint.
+
+\paragraph{Formalization status.}
+Proposition~\ref{P:G} and Corollary~\ref{C:G} are checked in Lean as deductions: Lemma~\ref{L:GSG}, the Fefferman--Stein inequality and the Littlewood--Paley bounds are hypotheses of the Lean statements (structure \texttt{StratData}). As in the main blueprint, $x$ and $y$ range over separate classes and $1<p<\infty$ is a hypothesis. The $\Rn$ case is not formalized.
+
+\section{Results used from the main blueprint}
+
+\begin{hypothesis}[Correlation estimate $(\mathrm C_p)$]\label{H:corr}
+\lean{GSSpectral.EndpointData.Cp}\leanok
+Let $1<p<\infty$. There is $C_{\rm corr}$ such that for all $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$,
+\[
+\sum_{j\in\Z}\delta_j^{s}\,\big\|(1+\delta_j\D)^{-s}\,\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}\le C_{\rm corr}\,\|x\|_{L^p(\M)}\,\|y\|_{L^{p'}(\M)}.
+\]
+\end{hypothesis}
+
+In Lean, $(\mathrm C_p)$ is the predicate \texttt{EndpointData.Cp}. It is assumed by Theorem~\ref{T:main}; Proposition~\ref{P:G} proves it, as a deduction, for stratified Lie groups.
+
+\begin{theorem}[Endpoint estimate, main blueprint]\label{T:main}
+\lean{GSSpectral.EndpointData.endpoint}\leanok
+\uses{H:corr}
+Assume (A1)--(A5), let $s\in(\frac n2,n)$ and $1<p<\infty$, and assume $(\mathrm C_p)$. Then for all $x\in L^2\cap L^p(\M)$,
+\[
+\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,K(A)\,\|x\|_{L^p(\M)}.
+\]
+\end{theorem}
+
+
+\section{The case $\M=VN(\Rn)$}\label{S:VN}
+
+Take $\M=VN(\Rn)$ with the Plancherel trace and $\Mh=\mathcal Z=L^\infty(\Rn)$ (the frequency side), with $\tauh=\int\cdot\,d\xi$, $T_j\xi=2^j\xi$, $E_j=\{2^{j-1}<|\xi|<2^{j+1}\}$, and $\Psi=\widehat\Psi$ as in \cite{GS}. Further, $\D$ corresponds to multiplication by $2\pi|h|$. Identify $L^p(\M,\tau)$ with $L^p(\Rn)$ so that $\Mh$ acts by Fourier multipliers. Then:
+\begin{itemize}
+\item $\delta_j=2^j$, and $\Ps jA$ is the symbol $\widehat\Psi(2^{-j}\xi)\,\sigma(\xi)=m_j(2^{-j}\xi)$ with $m_j=\widehat\Psi\,\sigma(2^j\cdot)$;
+\item $\J^s_{\delta_j}$ acts on $\Mh$ as $(I-2^{2j}\Delta)^{s/2}$, and $(I-2^{2j}\Delta)^{s/2}[m_j(2^{-j}\cdot)]=\big[(I-\Delta)^{s/2}m_j\big](2^{-j}\cdot)$. Since $\|\varphi(2^{-j}\cdot)\|_{L^{n/s,1}}=2^{js}\|\varphi\|_{L^{n/s,1}}$, $K(A)$ equals $\sup_j\|(I-\Delta)^{s/2}[\widehat\Psi\sigma(2^j\cdot)]\|_{L^{n/s,1}}$, the constant $K$ of \cite{GS};
+\item (A5) holds with $C_{\rm vol}=\omega_n(2\pi)^{-n}$.
+\end{itemize}
+For $F,G\in L^2(\Rn)$ we have $\Fi\big[\widehat G\,\overline{\widehat F}\big](h)=\int_{\Rn}G(v+h)\overline{F(v)}\,dv$. With $f_j=\Delta_j^\Theta x$ and $g_j=\Delta_j^\Theta y$,
+\[
+\G_j(x,y)(h)=\int_{\Rn}g_j(v+h)\,\overline{f_j(v)}\,dv ,
+\]
+the correlation of the two Littlewood--Paley pieces: the translations of \cite{GS} appear here as an output of the Parseval identity. Since $\|F(2^j\cdot)\|_{L^{n/s,\infty}}=2^{-js}\|F\|_{L^{n/s,\infty}}$, the substitution $h=2^{-j}h'$ and $(1+2\pi|h|)^{-s}\le(1+|h|)^{-s}$ give
+\begin{equation}\label{E:Gj}
+\delta_j^s\big\|(1+\delta_j\D)^{-s}\G_j\big\|_{\Lor{\frac ns}\infty{}}
+\le\Big\|\frac{1}{(1+|h|)^s}\int_{\Rn}g_j(v+2^{-j}h)\,\overline{f_j(v)}\,dv\Big\|_{\Lor{\frac ns}\infty{\Rn_h}},
+\end{equation}
+and the integral also equals $\int_{\Rn}g_j(v)\,\overline{f_j(v-2^{-j}h)}\,dv$. This is the correlation at scale $2^{-j}$, the form in which \cite{GS} use it.
+
+We use the following result of \cite{GS}.
+
+\begin{lemma}[{\cite[Lemma~2.1]{GS}}]\label{L:GS}
+Let $s\in(0,n)$ and $q>\frac ns$. Then for every measurable $f$ on $\Rn$, $j\in\Z$ and $v\in\Rn$,
+\[
+\Big\|\frac{f(v+2^{-j}h)}{(1+|h|)^s}\Big\|_{\Lor{\frac ns}\infty{\Rn_h}}\le C\,M_{L^q}f(v).
+\]
+\end{lemma}
+
+\begin{proposition}\label{P:VN}
+\uses{L:GS,H:corr}
+For $\M=VN(\Rn)$, $s\in(\frac n2,n)$ and every $1<p<\infty$, Hypothesis $(\mathrm C_p)$ holds.
+\end{proposition}
+
+\begin{proof}
+Fix $q\in(\frac ns,2)$. Since $\frac ns>1$, the space $\Lor{\frac ns}\infty{\Rn}$ has an equivalent norm, so Minkowski's integral inequality holds in it with a constant $C_{n,s}$. The weighted $\Lor{\frac ns}\infty{}$ norm is invariant under $h\mapsto-h$. By \eqref{E:Gj} it suffices to bound the right side of \eqref{E:Gj}, summed over $j$.
+
+\emph{Case $p\ge2$.} Use the form $\int g_j(v)\overline{f_j(v-2^{-j}h)}\,dv$, in which the translation falls on $f_j\in L^p$. By Minkowski and Lemma~\ref{L:GS},
+\[
+\delta_j^s\big\|(1+\delta_j\D)^{-s}\G_j\big\|_{\Lor{\frac ns}\infty{}}
+\le C_{n,s}\int_{\Rn}|g_j(v)|\,\Big\|\frac{f_j(v+2^{-j}h)}{(1+|h|)^s}\Big\|_{\Lor{\frac ns}\infty{\Rn_h}}dv
+\le C\int_{\Rn}|g_j(v)|\,M_{L^q}f_j(v)\,dv .
+\]
+Summing over $j$ and applying the Cauchy--Schwarz inequality in $j$ and H\"older's inequality in $v$,
+\[
+\sum_{j}\delta_j^s\big\|(1+\delta_j\D)^{-s}\G_j\big\|_{\Lor{\frac ns}\infty{}}
+\le C\Big\|\Big(\sum_j|g_j|^2\Big)^{\frac12}\Big\|_{L^{p'}}\Big\|\Big(\sum_j(M_{L^q}f_j)^2\Big)^{\frac12}\Big\|_{L^p}
+\le C\|y\|_{L^{p'}}\|x\|_{L^p}.
+\]
+The first factor is bounded by the upper Littlewood--Paley estimate on $L^{p'}$. The second is bounded by the Fefferman--Stein inequality in $L^{p/q}(\ell^{2/q})$, valid since $\frac pq\ge\frac2q>1$, followed by the upper Littlewood--Paley estimate on $L^p$.
+
+\emph{Case $p<2$.} Use the form $\int g_j(v+2^{-j}h)\overline{f_j(v)}\,dv$, in which the translation falls on $g_j\in L^{p'}$ with $p'>2>q$, and interchange the roles of $x$ and $y$ in the argument above.
+\end{proof}
+
+\begin{corollary}\label{C:VN}
+\uses{T:main,P:VN}
+Theorem~\ref{T:main} and Proposition~\ref{P:VN} give \cite[Theorem~2.2]{GS}: for $s\in(\frac n2,n)$ and $1<p<\infty$, $\|T_\sigma f\|_{L^p(\Rn)}\le CK\|f\|_{L^p(\Rn)}$.
+\end{corollary}
+
+\section{Stratified Lie groups}\label{S:G}
+
+Let $G$ be a stratified Lie group with homogeneous dimension $Q$, Haar measure $dh$, dilations $\{\delta_r\}_{r>0}$ (group automorphisms with $d(\delta_rh)=r^Q\,dh$), and a homogeneous norm $|\cdot|$ with $|\delta_rh|=r|h|$ and $|h^{-1}|=|h|$ \cite{FoSt}. Put $B_r=\{|h|<r\}$, so $|B_r|=r^Q|B_1|$. Let $L$ be a right-invariant sub-Laplacian; it is affiliated with $VN(G)=\lambda(G)''$ and homogeneous of degree $2$.
+
+\emph{The structure.} Take $\M=L^\infty(G)$ with $\tau=\int\cdot\,dh$, $\Mh=VN(G)$ with the Plancherel trace, and $\F[x]=\lambda(x)=\int_Gx(g)\lambda(g)\,dg$. As in \cite{ART}, this is a Fourier structure, by the Plancherel theorem for the unimodular group $G$. Let $\mathcal Z=W^*(L)\subseteq\Mh$. Its spectrum is $X=[0,\infty)$ with $\mu(B)=\tauh(\chi_B(L))$; by homogeneity, $\mu([0,\lambda])=\mu([0,1])\,\lambda^{Q/2}$. Take $T_j\lambda=4^j\lambda$, $E_j=(4^{j-1},4^{j+1})$, and $\Psi\in C_c^\infty(E_0)$ with $0\le\Psi\le1$ and $\sum_j\Psi(4^{-j}\lambda)=1$ for $\lambda>0$. Let $A=\sigma(L)$ with $\sigma$ bounded, and $\D=|h|$. Then (A1)--(A5) hold with $n=Q$, $C_{\rm vol}=|B_1|$ and $\delta_j=2^j$. The operators $\Ps j=\Psi_j(L)$ and $\Th j=\Theta_j(L)$ act on functions by left convolution.
+
+\emph{The correlation.} For $x,y\in L^2(G)$ put $f_j=\Theta_j(L)x$ and $g_j=\Theta_j(L)y$. Since $\lambda(g_j)\lambda(f_j)^*=\lambda(g_j*f_j^*)$ with $f^*(h)=\overline{f(h^{-1})}$,
+\begin{equation}\label{E:GjG}
+\G_j(x,y)(h)=(g_j*f_j^*)(h)=\int_Gg_j(hw)\,\overline{f_j(w)}\,dw=\int_Gg_j(v)\,\overline{f_j(h^{-1}v)}\,dv .
+\end{equation}
+
+\emph{The maximal function.} For $q\ge1$ put
+\[
+M_{L^q}f(w)=\sup_{r>0}\Big(\frac1{|B_r|}\int_{B_r}|f(uw)|^q\,du\Big)^{\frac1q}=\big(M|f|^q\big)^{\frac1q}(w),
+\]
+where $M$ is the Hardy--Littlewood maximal operator of the space of homogeneous type $(G,\rho,dh)$ with $\rho(u,w)=|uw^{-1}|$. Its balls $B_rw$ have measure $r^Q|B_1|$. The Fefferman--Stein inequality holds on spaces of homogeneous type \cite{GLY}.
+
+\begin{lemma}[\cite{GS}, Lemma~2.1 on $G$]\label{L:GSG}
+\uses{L:GS}
+Let $s\in(0,Q)$ and $q>\frac Qs$. Then for every measurable $f$ on $G$, $j\in\Z$ and $w\in G$,
+\[
+\Big\|\frac{f(\delta_{2^{-j}}(h)\,w)}{(1+|h|)^s}\Big\|_{\Lor{\frac Qs}\infty{G_h}}\le C\,M_{L^q}f(w).
+\]
+\end{lemma}
+
+\begin{proof}
+Put $g(h)=f(\delta_{2^{-j}}(h)w)$. The substitution $u=\delta_{2^{-j}}h$ maps $B_{2^jr}$ onto $B_r$ with Jacobian $2^{-jQ}$, so $M_{L^q}f(w)=\sup_{r>0}\big(|B_r|^{-1}\int_{B_r}|g|^q\big)^{1/q}$. This is the reduction to $j=0$, $x=0$ in \cite{GS}. The rest of the proof of \cite[Lemma~2.1]{GS} uses only the dyadic annuli $B_{2^{k+1}}\setminus B_{2^k}$, on which $1+|h|\ge2^k$, their measures $|B_{2^{k+1}}|=2^{(k+1)Q}|B_1|$, Chebyshev's inequality, and the embedding $L^q(B_1)\hookrightarrow\Lor{\frac Qs}\infty{B_1}$. It applies verbatim with $n$ replaced by $Q$.
+\end{proof}
+
+\begin{proposition}\label{P:G}
+\lean{GSSpectral.StratData.Cp_holds}\leanok
+\uses{L:GSG,H:corr}
+In the setting above, with $s\in(\frac Q2,Q)$, Hypothesis $(\mathrm C_p)$ holds for every $1<p<\infty$.
+\end{proposition}
+
+\begin{proof}
+\leanok
+Fix $q\in(\frac Qs,2)$ and $x\in L^2\cap L^p(G)$, $y\in L^2\cap L^{p'}(G)$. We give the case $p\ge2$; the case $p<2$ is at the end.
+
+\emph{Step 1: rescaling, Minkowski and Lemma~\ref{L:GSG}.} For a function $F$ on $G$, $|\{h:|F(\delta_{2^j}h)|>\lambda\}|=2^{-jQ}|\{|F|>\lambda\}|$, hence $\|F\circ\delta_{2^j}\|_{\Lor{\frac Qs}\infty G}=2^{-js}\|F\|_{\Lor{\frac Qs}\infty G}$. Applied to $F(h)=(1+|h|)^{-s}\G_j(\delta_{2^{-j}}h)$, this gives
+\[
+\delta_j^s\big\|(1+\delta_j\D)^{-s}\G_j\big\|_{\Lor{\frac Qs}\infty G}=\Big\|\frac{\G_j(\delta_{2^{-j}}h)}{(1+|h|)^s}\Big\|_{\Lor{\frac Qs}\infty{G_h}} .
+\]
+Use the second form in \eqref{E:GjG} and substitute $h\mapsto h^{-1}$; this preserves Haar measure and $|h|$, and $\delta_{2^{-j}}(h^{-1})^{-1}=\delta_{2^{-j}}(h)$. Since $\frac Qs>1$, Minkowski's integral inequality holds in $\Lor{\frac Qs}\infty G$ up to a constant. With Lemma~\ref{L:GSG},
+\[
+\delta_j^s\,\|W_j\|_{\Lor{\frac Qs}\infty G}\le C_1\,I_j,\qquad I_j:=\int_G|g_j(v)|\,M_{L^q}f_j(v)\,dv .
+\]
+
+\emph{Step 2: Cauchy--Schwarz in $j$ and H\"older in $v$.} The series $\sum_jI_j$ converges and
+\[
+\sum_jI_j\le S_Y(y)\,S_X(x),\qquad
+S_Y(y)=\Big\|\Big(\sum_j|g_j|^2\Big)^{\frac12}\Big\|_{L^{p'}(G)},\quad
+S_X(x)=\Big\|\Big(\sum_j(M_{L^q}f_j)^2\Big)^{\frac12}\Big\|_{L^p(G)} .
+\]
+
+\emph{Step 3: Fefferman--Stein and Littlewood--Paley.} By the Fefferman--Stein inequality \cite{GLY} in $L^{p/q}(\ell^{2/q})$, which applies since $\frac pq\ge\frac2q>1$, and the upper Littlewood--Paley bound on $L^p$, $S_X(x)\le C_X\|x\|_{L^p(G)}$. By the upper Littlewood--Paley bound on $L^{p'}$, $S_Y(y)\le C_Y\|y\|_{L^{p'}(G)}$. The Littlewood--Paley bound $\|(\sum_j|\Theta_j(L)z|^2)^{1/2}\|_{L^r(G)}\le C\|z\|_{L^r(G)}$, $1<r<\infty$, holds by the multiplier theorem of Christ \cite{Ch} and Mauceri--Meda \cite{MM} together with Khintchine's inequality: for signs $\varepsilon_j=\pm1$ the functions $\sum_j\varepsilon_j\Theta(4^{-j}\cdot)$ satisfy the hypothesis of that theorem uniformly in $(\varepsilon_j)$, for any order $>\frac Q2$. The theorem is stated for left-invariant sub-Laplacians; the inversion $f\mapsto f(\cdot^{-1})$ is an isometry of $L^r(G)$ that exchanges left- and right-invariant sub-Laplacians.
+
+\emph{Conclusion.} By Steps 1--3, all series converge and
+\begin{align*}
+\sum_j\delta_j^s\,\|W_j\|_{\Lor{\frac Qs}\infty G}
+&\le C_1\sum_jI_j\le C_1\,S_Y(y)\,S_X(x)\\
+&\le C_1\,\big(C_Y\|y\|_{L^{p'}(G)}\big)\big(C_X\|x\|_{L^p(G)}\big)
+=C_1C_XC_Y\,\|x\|_{L^p(G)}\|y\|_{L^{p'}(G)} .
+\end{align*}
+
+\emph{Case $p<2$.} Use the first form in \eqref{E:GjG}, in which the translation falls on $g_j\in L^{p'}$ with $p'>2>q$. Steps 1--3 apply with the roles of $x$ and $y$ exchanged: the maximal function, and with it the Fefferman--Stein inequality, now acts on the $y$ side, and the conclusion is the same chain.
+\end{proof}
+
+\begin{corollary}\label{C:G}
+\lean{GSSpectral.StratData.endpoint_stratified}\leanok
+\uses{T:main,P:G}
+Let $G$ be a stratified Lie group of homogeneous dimension $Q$, $L$ a sub-Laplacian, and $s\in(\frac Q2,Q)$. Then for every $1<p<\infty$ and every bounded $\sigma$,
+\[
+\|\sigma(L)x\|_{L^p(G)}\le C\,K\big(\sigma(L)\big)\,\|x\|_{L^p(G)},\qquad
+K\big(\sigma(L)\big)=\sup_{j}2^{-js}\big\|\J^s_{2^j}\big[\Psi(4^{-j}L)\,\sigma(L)\big]\big\|_{\Lor{\frac Qs}1{VN(G)}} .
+\]
+\end{corollary}
+
+\begin{proof}
+\leanok
+Theorem~\ref{T:main} and Proposition~\ref{P:G}.
+\end{proof}
+
+\begin{remark}
+For $G=\Rn$, Proposition~\ref{P:G} is Proposition~\ref{P:VN}. In Corollary~\ref{C:G}, $K(\sigma(L))$ is a weighted Lorentz condition on the convolution kernels of $\Psi(4^{-j}L)\sigma(L)$, measured in the Plancherel trace of $VN(G)$. Comparing it with smoothness conditions on $\sigma$ itself, such as the $L^2$-Sobolev condition of order $>\frac Q2$ in \cite{Ch,MM}, requires weighted Plancherel estimates for $L$, which we do not address here.
+\end{remark}
+
+\begin{thebibliography}{99}
+\bibitem{ART} R.~Akylzhanov, M.~Ruzhansky and K.~Tulenov, \emph{H\"ormander--Mikhlin type theorem on non-commutative spaces}, arXiv:2503.01240 (2025).
+\bibitem{Ch} M.~Christ, \emph{$L^p$ bounds for spectral multipliers on nilpotent groups}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{328} (1991), 73--81.
+\bibitem{FoSt} G.~B.~Folland and E.~M.~Stein, \emph{Hardy Spaces on Homogeneous Groups}, Princeton University Press, Princeton, 1982.
+\bibitem{GLY} L.~Grafakos, L.~Liu and D.~Yang, \emph{Vector-valued singular integrals and maximal functions on spaces of homogeneous type}, Math.\ Scand.\ \textbf{104} (2009), 296--310.
+\bibitem{MM} G.~Mauceri and S.~Meda, \emph{Vector-valued multipliers on stratified groups}, Rev.\ Mat.\ Iberoam.\ \textbf{6} (1990), 141--154.
+\bibitem{GS} L.~Grafakos and L.~Slav\'ikov\'a, \emph{A sharp version of the H\"ormander multiplier theorem}, arXiv:1706.06507.
+\end{thebibliography}

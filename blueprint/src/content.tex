@@ -1,0 +1,414 @@
+% !TEX root = print.tex
+
+
+\noindent
+We rewrite the proof of the endpoint estimate of Grafakos and Slav\'ikov\'a \cite[Theorem~2.2]{GS} in the language of Fourier structures on von Neumann algebras \cite{ART}. Points of $\Rn$ and translations are not used. Evaluation at a point is replaced by pairing with a test element at each scale; the change of variables $\xi=2^j\xi'$ by unitary dilations; Fourier inversion by the Parseval identity used twice. The estimates of \cite{GS} that rely on points (Lemma~2.1, the Fefferman--Stein inequality and the lower Littlewood--Paley bound) are combined into a single bilinear correlation estimate (Hypothesis~\ref{H:corr}). It holds for $\M=VN(\Rn)$, which recovers \cite[Theorem~2.2]{GS} for all $1<p<\infty$, and for stratified Lie groups; these two cases are treated in a companion document (\emph{Examples}). For general $\M$ it is the only analytic input that is not structural.
+
+\paragraph{Formalization status.}
+The Lean project \texttt{gs\_spectral\_lean} checks the results marked as formalized in the dependency graph:
+\begin{itemize}
+\item completely, from Mathlib: the reproducing identity (Lemma~\ref{L:repro}), almost orthogonality (Lemma~\ref{L:orth}), the weight comparison (Lemma~\ref{L:weight}) and the exponent identity (Lemma~\ref{L:exponent});
+\item as deductions: Theorem~\ref{T:main} and Proposition~\ref{P:C2} (and, in the companion document, the results for stratified Lie groups).
+\end{itemize}
+In the second group the results that the proofs use (Lemmas~\ref{L:HY}, \ref{L:decomp}, \ref{L:scale} and~\ref{L:kernel}) are hypotheses of the Lean statements. They are not marked as formalized. Hypothesis~\ref{H:corr} is formalized as a statement (the predicate \texttt{EndpointData.Cp}); it is assumed, not proved. Two inputs of the deductions are fields of the Lean structures rather than uses of the lemmas proved here: the norm form $\sum_j\|\Th jx\|_2^2\le3\|x\|_2^2$ of Lemma~\ref{L:orth} (fields \texttt{C2Data.orthX}, \texttt{orthY}), and the H\"older step \eqref{E:Holder}, which uses Lemma~\ref{L:exponent} (field \texttt{EndpointData.holder}). Lemmas~\ref{L:orth} and~\ref{L:exponent} themselves are proved in Lean as stated. In Lean, $x$ and $y$ range over separate classes, $L^2\cap L^p(\M)$ and $L^2\cap L^{p'}(\M)$, and $1<p<\infty$ is a hypothesis. The proofs of the formalized results below follow the Lean proofs step by step.
+
+\section{Setting}
+
+Let $\M$ and $\Mh$ be von Neumann algebras with normal semifinite faithful traces $\tau$ and $\tauh$, and put $\mathcal N_\tau(\M)=\{x\in\M:\tau(x^*x)<\infty\}$, and similarly for $\Mh$.
+
+\begin{definition}[Fourier structure {\cite{ART}}]\label{D:Fourier}
+The pair $(\M,\Mh)$ admits a \emph{Fourier structure} if there are linear maps $\F:\mathcal N_\tau(\M)\to\mathcal N_{\tauh}(\Mh)$ and $\Fi:\mathcal N_{\tauh}(\Mh)\to\mathcal N_\tau(\M)$ such that
+\begin{enumerate}
+\item[(i)] $\|\F[x]\|_{\Mh}\le\|x\|_{L^1(\M)}$ and $\|\Fi[y]\|_{\M}\le\|y\|_{L^1(\Mh)}$;
+\item[(ii)] $\Fi\F[x]=x$ and $\F\Fi[y]=y$;
+\item[(iii)] $\tauh(\F[x]^*\F[x])=\tau(x^*x)$ and $\tau(\Fi[y]^*\Fi[y])=\tauh(y^*y)$;
+\item[(iv)] $\F[Bx]=B\cdot\F[x]$ for every $B$ affiliated with $\Mh$, and $\Fi[Cy]=C\cdot\Fi[y]$ for every $C$ affiliated with $\M$.
+\end{enumerate}
+\end{definition}
+
+By (iii) and polarization we have the Parseval identities
+\begin{equation}\label{E:Parseval}
+\ip{x}{y}:=\tau(y^*x)=\tauh\big(\F[y]^*\F[x]\big),\qquad
+\tau\big(\Fi[b]^*\Fi[a]\big)=\tauh(b^*a).
+\end{equation}
+By (iv), an operator $B$ affiliated with $\Mh$ acts on $\M$ through the Fourier structure, $\F[Bx]=B\,\F[x]$; this is how multipliers act on $\M$. By (i), (iii) and density, $\F$ and $\Fi$ extend to contractions $L^1\to L^\infty$ and to unitaries $L^2\to L^2$.
+
+\begin{definition}[Littlewood--Paley decomposition {\cite{ART}}]\label{D:LP}
+Let $(X,\Sigma,\mu)$ be a measure space. A \emph{Littlewood--Paley decomposition} of $X$ consists of measurable sets $\{E_j\}_{j\in\Z}$, measurable maps $T_j:X\to X$ with uniformly bounded Radon--Nikod\'ym derivatives, and a measurable function $0\le\Psi\le1$ supported in $E_0$, such that
+\[
+E_i\cap E_k=\emptyset\quad\text{whenever }|i-k|\ge2,\qquad T_j^{-1}(E_j)=E_0\quad\text{for all }j .
+\]
+We put $\Psi_j=\Psi\circ T_j^{-1}$ and $\Ps j=\int_X^\oplus\Psi_j\,d\mu$.
+The Lean structure records the bands $E_j$, the functions $\Psi_j$, the disjointness condition and the partition of unity of (A2); the maps $T_j$ and the measure $\mu$ enter the Lean proofs only through the numbers $\delta_j$ in \eqref{E:delta}.
+\lean{GSSpectral.LPData}\leanok
+\end{definition}
+
+\begin{remark}
+The earlier version of this note, following \cite{ART}, required only $E_i\cap E_{i+2}=\emptyset$. That is not enough for the reproducing identity (Lemma~\ref{L:repro}): it allows $E_0\cap E_3\neq\emptyset$, and then $\Psi_3$ may be nonzero on $E_0$, so that $\Theta_0\neq1$ there. The condition above holds for dyadic annuli. The gap was found when formalizing Lemma~\ref{L:repro}.
+\end{remark}
+
+\subsection*{Standing assumptions}
+\begin{enumerate}
+\item[(A1)] $(\M,\Mh)$ admits a Fourier structure with traces $\tau,\tauh$.
+\item[(A2)] There is an abelian von Neumann subalgebra $\mathcal Z\subseteq\Mh$ whose spectrum $X$, with measure $\mu$, carries a Littlewood--Paley decomposition $\big(\{(E_j,T_j)\}_{j\in\Z},\Psi\big)$ with $\sum_{i\in\Z}\Psi_i=1$ $\mu$-a.e. and $\mu(E_0)<\infty$. For $j\in\Z$ we put
+\[
+\Psi_j=\Psi\circ T_j^{-1},\qquad \Theta_j=\Psi_{j-1}+\Psi_j+\Psi_{j+1},
+\]
+and define the \emph{Littlewood--Paley pieces}
+\[
+\Ps j=\int_X^\oplus\Psi_j\,d\mu,\qquad \Th j=\int_X^\oplus\Theta_j\,d\mu .
+\]
+These are the decomposable operators in $\mathcal Z\subseteq\Mh$ given by multiplication by $\Psi_j$ and $\Theta_j$ on $X$. By Definition~\ref{D:Fourier}(iv) they act on $\M$ through $\F[\Ps jx]=\Ps j\,\F[x]$ and $\F[\Th jx]=\Th j\,\F[x]$. Since $0\le\Psi_j\le\Theta_j\le1$, they are self-adjoint contractions. They commute with each other and with every operator decomposable over $X$. On $\Rn$, $\Ps j$ and $\Th j$ are the operators $\Delta_j$ and $\Delta_j^\Theta$ of \cite{GS}.
+\item[(A3)] $A$ is affiliated with $\Mh$, decomposable over $X$, and bounded on $L^2(\M)$.
+\item[(A4)] (Dilations on the spectrum) Each $T_j$ is a bijection of $X$ up to $\mu$-null sets, and $\mu(E_j)<\infty$ for all $j$. The first condition is already implicit in $\Psi_j=\Psi\circ T_j^{-1}$.
+\item[(A5)] (Length) $\D$ is a positive self-adjoint operator affiliated with $\M$ such that $\tau\big(\chi_{[0,R]}(\D)\big)\le C_{\rm vol}R^n$ for all $R>0$, for some $n\ge1$.
+\end{enumerate}
+
+\begin{lemma}[Reproducing identity]\label{L:repro}
+\lean{GSSpectral.LPData.reproducing}\leanok
+\uses{D:LP}
+For every $j\in\Z$ and every $x\in X$ at which the partition of unity holds, $\Theta_j(x)\,\Psi_j(x)=\Psi_j(x)$. Consequently
+\begin{equation}\label{E:repro}
+\Ps j=\Ps j\,\Th j=\Th j\,\Ps j .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\leanok
+Fix $x$. If $x\notin E_j$, then $\Psi_j(x)=0$ and both sides vanish. Let $x\in E_j$. Shifting the index, the family $\big(\Psi_{j+k}(x)\big)_{k\in\Z}$ is nonnegative and sums to $1$. If $|k|\ge2$ and $\Psi_{j+k}(x)\neq0$, then $x\in E_j\cap E_{j+k}$, which is empty by Definition~\ref{D:LP}, since $|j-(j+k)|=|k|\ge2$. So only $k\in\{-1,0,1\}$ contribute, and
+\[
+\Theta_j(x)=\sum_{k=-1}^{1}\Psi_{j+k}(x)=\sum_{k\in\Z}\Psi_{j+k}(x)=1 .
+\]
+Hence $\Theta_j(x)\Psi_j(x)=\Psi_j(x)$. Taking direct integrals over $X$ gives \eqref{E:repro}; the products commute because $\mathcal Z$ is abelian.
+\end{proof}
+
+\begin{lemma}[Almost orthogonality]\label{L:orth}
+\lean{GSSpectral.LPData.sum_theta_sq_le, GSSpectral.LPData.theta_le_one, GSSpectral.LPData.sum_theta}\leanok
+\uses{D:LP}
+For every $x\in X$ at which the partition of unity holds, $0\le\Theta_j(x)\le1$ for all $j$, $\sum_j\Theta_j(x)=3$, and the series $\sum_j\Theta_j(x)^2$ converges with
+\[
+\sum_{j\in\Z}\Theta_j(x)^2\le3 .
+\]
+\end{lemma}
+
+\begin{proof}
+\leanok
+The number $\Theta_j(x)$ is the sum of three terms of the nonnegative family $\big(\Psi_{j+k}(x)\big)_{k\in\Z}$, which sums to $1$; hence $0\le\Theta_j(x)\le1$. Summing over $j$,
+\[
+\sum_{j}\Theta_j(x)=\sum_{k=-1}^{1}\ \sum_{j}\Psi_{j+k}(x)=3 .
+\]
+Since $0\le\Theta_j(x)\le1$, we have $\Theta_j(x)^2\le\Theta_j(x)$. By comparison, $\sum_j\Theta_j(x)^2$ converges and is at most $\sum_j\Theta_j(x)=3$.
+\end{proof}
+
+\begin{remark}[Why $\Th j$ is needed]\label{R:Theta}
+The identity \eqref{E:repro} is used for two reasons.
+\begin{enumerate}
+\item \emph{It localizes the data.} By \eqref{E:repro}, $\ip{\Ps jAx}{y}=\ip{\Ps jAX_j}{Y_j}$ with $X_j=\Th jx$ and $Y_j=\Th jy$ (Lemma~\ref{L:decomp}). At scale $j$ only the parts of $x$ and $y$ with frequencies near $E_j$ enter. Without this, the full elements $x$ and $y$ would appear at every scale, and the sum over $j$ in Hypothesis~\ref{H:corr} would diverge. The operator $\Ps j$ cannot do this by itself, because $\Psi_j^2\neq\Psi_j$; a factor equal to $1$ on the support of $\Psi_j$ is needed, and $\Theta_j$ is the sum of the three neighbouring pieces.
+\item \emph{It moves across the pairing.} $\Th j$ is self-adjoint and commutes with $A$, so it can be placed on either element of the pairing. This is how $Y_j$ appears.
+\end{enumerate}
+On $\Rn$, \eqref{E:repro} is the statement that $\widehat\Theta=\widehat\Psi(\cdot/2)+\widehat\Psi+\widehat\Psi(2\,\cdot)$ equals $1$ on the support of $\widehat\Psi$ \cite{GS}.
+\end{remark}
+
+Fix $s\in(\frac n2,n)$, so that $r:=\frac ns\in(1,2)$.
+
+\subsection*{The scale of a band}
+The scale of the band $E_j$ relative to the base band $E_0$ is read off from the spectrum:
+\begin{equation}\label{E:delta}
+\delta_j=\Big(\frac{\mu(E_j)}{\mu(E_0)}\Big)^{1/n}.
+\end{equation}
+On $\Rn$, $\mu(E_j)=2^{jn}\mu(E_0)$, so $\delta_j=2^j$. The number $\delta_j$ is the only way the scale reaches the space side: it appears in the weights $(1+\delta_j\D)^{\pm s}$ below.
+
+\subsection*{Lorentz spaces}
+For a $\tau$-measurable operator $z$ let $\mu(t;z)$ be its generalized singular value function \cite{FK}, and for $1<r<\infty$
+\[
+\|z\|_{\Lor r1\M}=\int_0^\infty\mu(t;z)\,t^{\frac1r-1}\,dt,\qquad
+\|z\|_{\Lor r\infty\M}=\sup_{t>0}t^{\frac1r}\mu(t;z).
+\]
+We use three facts from \cite{FK}: $|\tau(ab)|\le\int_0^\infty\mu(t;a)\mu(t;b)\,dt$; $\mu(t;ab)\le\|a\|\,\mu(t;b)$; and $\mu(t;z^*)=\mu(t;z)$. By (A5), $\tau\big(\chi_{[0,R]}(\delta\D)\big)\le C_{\rm vol}(R/\delta)^n$, hence $\|(1+\delta\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C_{\rm vol}^{s/n}\,\delta^{-s}$ for every $\delta>0$.
+
+\begin{lemma}[Exponents]\label{L:exponent}
+\lean{GSSpectral.holder_exponent}\leanok
+Let $0<s<n$, $r=\frac ns$ and $r'=\frac r{r-1}$. Then $\frac1{r'}-1=-\frac sn$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$\frac1{r'}=\frac{r-1}r=1-\frac sn$.
+\end{proof}
+
+\subsection*{The Bessel potential and the smoothness constant}
+For $\delta>0$ the Bessel potential at scale $\delta$,
+\[
+\J^s_\delta=(1+\delta^2\D^2)^{s/2},
+\]
+is a positive self-adjoint operator affiliated with $\M$. By Definition~\ref{D:Fourier}(iv) it acts on $\Mh$ through the Fourier structure: for $b$ in its domain, $\J^s_\delta b\in\Mh$ is determined by
+\[
+\Fi[\J^s_\delta b]=\J^s_\delta\cdot\Fi[b],\qquad\text{that is,}\qquad \J^s_\delta b=\F\big[(1+\delta^2\D^2)^{s/2}\,\Fi[b]\big].
+\]
+This mirrors the action of multipliers: $A$ is affiliated with $\Mh$ and acts on $\M$, while $\J^s_\delta$ is affiliated with $\M$ and acts on $\Mh$. For $VN(\Rn)$, $\J^s_\delta$ is multiplication by $(1+4\pi^2\delta^2|h|^2)^{s/2}$, and its action on $\Mh=L^\infty(\Rn)$ is $(I-\delta^2\Delta)^{s/2}$.
+For $A$ as in (A3) define
+\begin{equation}\label{E:K}
+K(A)=\sup_{j\in\Z}\ \delta_j^{-s}\,\big\|\J^s_{\delta_j}\big[\Ps jA\big]\big\|_{\Lor{\frac ns}1\Mh}.
+\end{equation}
+The symbol piece $\Ps jA$ is measured at its own scale $\delta_j$, and the factor $\delta_j^{-s}$ normalizes the Lorentz norm to the base band $E_0$: for a function $\varphi$ on $X$ and constant Jacobian, $\|\varphi\circ T_j^{-1}\|_{L^{n/s,1}(\mu)}=\delta_j^{s}\|\varphi\|_{L^{n/s,1}(\mu)}$. For $\M=VN(\Rn)$, \eqref{E:K} is the constant of \cite{GS} (see the companion document).
+
+\section{Three lemmas}
+
+\begin{lemma}[Hausdorff--Young in Lorentz spaces]\label{L:HY}
+\uses{D:Fourier}
+For $1<r<2$ there is $C_r$ such that
+\[
+\|\Fi[b]\|_{\Lor{r'}1\M}\le C_r\|b\|_{\Lor r1\Mh}.
+\]
+\end{lemma}
+
+\begin{proof}
+By Definition~\ref{D:Fourier}(i) and (iii), $\Fi$ is bounded $L^1(\Mh)\to L^\infty(\M)$ and $L^2(\Mh)\to L^2(\M)$. Let $\theta=2/r'\in(0,1)$. Real interpolation of noncommutative $L^p$ spaces \cite{PX} gives $(L^1(\Mh),L^2(\Mh))_{\theta,1}=\Lor r1\Mh$ and $(L^\infty(\M),L^2(\M))_{\theta,1}=\Lor{r'}1\M$, with equivalent norms, since $\frac1r=1-\frac\theta2$ and $\frac1{r'}=\frac\theta2$.
+\end{proof}
+
+\begin{lemma}[Decomposition into scales]\label{L:decomp}
+\uses{L:repro}
+For $x,y\in L^2(\M)$ put $X_j=\Th jx$ and $Y_j=\Th jy$. Then
+\[
+\ip{Ax}{y}=\lim_{N\to\infty}\sum_{|j|\le N}\ip{\Ps jAX_j}{Y_j}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\Psi_i\ge0$ and $\sum_i\Psi_i=1$ a.e., the partial sums $\sum_{|j|\le N}\Ps j$ are bounded by $1$ and converge strongly to the identity on $L^2(\Mh)$; by \eqref{E:Parseval}, $\ip{Ax}{y}=\lim_N\sum_{|j|\le N}\ip{\Ps jAx}{y}$. By the reproducing identity \eqref{E:repro}, $\Ps j=\Ps j\Th j=\Th j\Ps j$. The operators $\Th j$ are self-adjoint and commute with the decomposable operator $A$. Therefore
+\[
+\ip{\Ps jAx}{y}=\ip{\Th j\Ps jA\Th jx}{y}=\ip{\Ps jA\Th jx}{\Th jy}=\ip{\Ps jAX_j}{Y_j}.
+\]
+\end{proof}
+
+\begin{lemma}[One scale]\label{L:scale}
+\uses{D:Fourier,D:LP}
+Let $x,y\in L^2(\M)$, $j\in\Z$, and $X_j=\Th jx$, $Y_j=\Th jy$. For a measurable set $B\subseteq X$ write $\widehat{\chi_B}=\int_X^\oplus\chi_B\,d\mu$, and let $\nu_j$ be the complex measure on the spectrum
+\[
+\nu_j(B)=\tauh\Big(\F[Y_j]^*\;\widehat{\chi_B}\,A\;\F[X_j]\Big),\qquad B\subseteq X .
+\]
+\begin{enumerate}
+\item[(a)] \emph{(On the spectrum.)} With $(T_j^*\nu)(B)=\nu(T_jB)$,
+\begin{align}
+\ip{\Ps jAX_j}{Y_j}
+&=\int_X\Psi_j\,d\nu_j\label{S:spec}\\
+&=\int_{E_0}\Psi\;d\big(T_j^*\nu_j\big).\label{S:base}
+\end{align}
+\item[(b)] \emph{(On $\M$.)} Put
+\begin{gather*}
+\G_j(x,y)=\Fi\Big[\F[Y_j]\;\F[X_j]^*\Big]\in\M,\\
+W_j=(1+\delta_j\D)^{-s}\,\G_j(x,y),\qquad
+K_j=(1+\delta_j\D)^{s}\,\Fi\big[\Ps jA\big].
+\end{gather*}
+If $K(A)<\infty$, then
+\begin{align}
+\ip{\Ps jAX_j}{Y_j}
+&=\tau\Big(\G_j(x,y)^*\;\Fi\big[\Ps jA\big]\Big)\label{S:kernel}\\
+&=\tau\big(W_j^*K_j\big).\label{S:weight}
+\end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\eqref{S:spec}: by \eqref{E:Parseval} and $\F[\Ps jAX_j]=\Ps jA\,\F[X_j]$, the left side equals
+\[
+\tauh\big(\F[Y_j]^*\,\Ps jA\,\F[X_j]\big).
+\] Since $B\mapsto\widehat{\chi_B}$ is a projection-valued measure commuting with $A$, $\nu_j$ is a complex measure of total variation at most $\|A\|\,\|X_j\|_2\|Y_j\|_2$, and $\tauh\big(\F[Y_j]^*\,\widehat\varphi A\,\F[X_j]\big)=\int_X\varphi\,d\nu_j$ for bounded $\varphi$, with $\widehat\varphi=\int^\oplus_X\varphi\,d\mu$. Take $\varphi=\Psi_j$.
+
+\eqref{S:base}: since $\Psi_j=\Psi\circ T_j^{-1}$, $\int_X\Psi\circ T_j^{-1}\,d\nu_j=\int_X\Psi\,d(T_j^*\nu_j)$ by the definition of the image measure, and $\Psi$ is supported in $E_0$. This is the change of variables $\xi=2^j\xi'$ of \cite[(2.16)]{GS}, done along $T_j$ from the base band. Only the scalar measure $\nu_j$ is moved; neither $A$ nor the elements of $\Mh$ are transported, so no identification of fibres over $X$ is needed. On $\Rn$, $d\nu_j=\sigma\,\widehat{f_j}\,\overline{\widehat{g_j}}\,d\xi$ with $f_j=\Delta_j^\Theta x$ and $g_j=\Delta_j^\Theta y$, and
+\[
+d\big(T_j^*\nu_j\big)(\xi')=2^{jn}\,\sigma(2^j\xi')\,\widehat{f_j}(2^j\xi')\,\overline{\widehat{g_j}(2^j\xi')}\,d\xi' .
+\]
+So the Jacobian $2^{jn}$ of \cite{GS} sits inside $T_j^*\nu_j$, and the symbol appears as $\widehat\Psi(\xi')\,\sigma(2^j\xi')$, the piece measured by $K$.
+
+\eqref{S:kernel}: put $c=\F[Y_j]$, $b=\F[X_j]$ and $B=\Ps jA$. By traciality, $\tauh(c^*Bb)=\tauh\big((cb^*)^*B\big)$, and the second identity in \eqref{E:Parseval} with $cb^*$ and $B$ gives $\tau\big(\Fi[cb^*]^*\Fi[B]\big)$. This step replaces Fourier inversion and translations in \cite{GS}: the data enter only through $\G_j$, the symbol only through its kernel $\Fi[\Ps jA]$.
+
+To justify it: $cb^*\in L^1(\Mh)$ and $B\in L^1\cap L^\infty(\Mh)$, since $\mu(E_j)<\infty$ and $A$ is bounded. Moreover $\Fi[B]\in L^1(\M)$: indeed $\Fi[B]=(1+\delta_j\D)^{-s}K_j$, where $(1+\delta_j\D)^{-s}\in\Lor{\frac ns}\infty\M$ by (A5) and $K_j\in\Lor{(\frac ns)'}1\M$ by \eqref{E:Kj} below, so H\"older's inequality in Lorentz spaces applies. Approximating $cb^*$ in $L^1$ by elements of $L^1\cap L^2$, the left side converges because $B$ is bounded, and the right side converges because $\Fi$ is contractive $L^1\to L^\infty$ and $\Fi[B]\in L^1$.
+
+\eqref{S:weight} inserts $(1+\delta_j\D)^{-s}(1+\delta_j\D)^s$ and uses that $(1+\delta_j\D)^{-s}$ is self-adjoint. The scale of the weight is the scale $\delta_j$ of the band $E_j$.
+\end{proof}
+
+\begin{remark}
+Part (a) and part (b) are two readings of the same pairing. Part (a) moves it to the base band $E_0$ along $T_j$ and is the counterpart of \cite[(2.14)--(2.16)]{GS}. Part (b) moves it to $\M$ and is the counterpart of \cite[(2.17)--(2.18)]{GS}. The estimate below uses only part (b). Part (a) explains its normalization: passing from $E_j$ to $E_0$ is what turns the scale-$j$ quantities $\delta_j^{-s}\|\J^s_{\delta_j}[\Ps jA]\|$ and $\delta_j^{s}\|W_j\|$ into unit-scale quantities, as in the case $\M=VN(\Rn)$ (companion document).
+\end{remark}
+
+\begin{lemma}[Weight comparison]\label{L:weight}
+\lean{GSSpectral.weight_cmp}\leanok
+For $\delta,t,s\ge0$,
+\[
+(1+\delta t)^s\le2^{s/2}\,(1+\delta^2t^2)^{s/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+\leanok
+Put $u=\delta t\ge0$. Then $2(1+u^2)-(1+u)^2=(u-1)^2\ge0$, so $(1+u)^2\le2(1+u^2)$. Raising both sides to the power $\frac s2\ge0$ gives $(1+u)^s\le2^{s/2}(1+u^2)^{s/2}$, and $u^2=\delta^2t^2$.
+\end{proof}
+
+\begin{lemma}[Kernel bound]\label{L:kernel}
+\uses{L:HY,L:weight}
+For all $j$, with $C_{n/s}$ from Lemma~\ref{L:HY},
+\[
+\|K_j\|_{\Lor{(\frac ns)'}1\M}\le 2^{s/2}C_{n/s}\,\delta_j^{s}\,K(A).
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{L:weight}, the function $t\mapsto(1+\delta t)^s(1+\delta^2t^2)^{-s/2}$ is bounded by $2^{s/2}$ on $[0,\infty)$. Hence, by functional calculus, $\mu(t;ab)\le\|a\|\mu(t;b)$, $(1+\delta_j^2\D^2)^{s/2}\Fi[b]=\Fi[\J^s_{\delta_j}b]$ (Definition~\ref{D:Fourier}(iv)) and Lemma~\ref{L:HY}, we get for $b=\Ps jA$
+\begin{equation}\label{E:Kj}
+\|K_j\|_{\Lor{(\frac ns)'}1\M}\le 2^{s/2}\big\|\Fi[\J^s_{\delta_j}b]\big\|_{\Lor{(\frac ns)'}1\M}\le 2^{s/2}C_{n/s}\|\J^s_{\delta_j}b\|_{\Lor{\frac ns}1\Mh}\le 2^{s/2}C_{n/s}\,\delta_j^s\,K(A).
+\end{equation}
+This is the analogue of the weight comparison and the Hausdorff--Young step in \cite{GS}.
+\end{proof}
+
+\section{The correlation hypothesis and the endpoint estimate}
+
+\begin{hypothesis}[Correlation estimate $(\mathrm C_p)$]\label{H:corr}
+\lean{GSSpectral.EndpointData.Cp}\leanok
+Let $1<p<\infty$. There is $C_{\rm corr}$ such that for all $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$,
+\[
+\sum_{j\in\Z}\delta_j^{s}\,\big\|(1+\delta_j\D)^{-s}\,\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}\le C_{\rm corr}\,\|x\|_{L^p(\M)}\,\|y\|_{L^{p'}(\M)}.
+\]
+\end{hypothesis}
+
+In Lean, $(\mathrm C_p)$ is the predicate \texttt{EndpointData.Cp}. It is a hypothesis of Theorem~\ref{T:main} and is not proved in general; Section~\ref{S:proofC} records what is known.
+
+\begin{theorem}[Endpoint estimate]\label{T:main}
+\lean{GSSpectral.EndpointData.endpoint}\leanok
+\uses{L:decomp,L:scale,L:kernel,L:exponent,H:corr}
+Assume (A1)--(A5), let $s\in(\frac n2,n)$ and $1<p<\infty$, and assume $(\mathrm C_p)$. Then for all $x\in L^2\cap L^p(\M)$,
+\[
+\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,K(A)\,\|x\|_{L^p(\M)}.
+\]
+\end{theorem}
+
+\begin{proof}
+\leanok
+Put $c=2^{s/2}C_{n/s}K(A)\ge0$ and fix $x\in L^2\cap L^p(\M)$.
+
+\emph{Step 1: one scale.} For every $j$ and every $y\in L^2\cap L^{p'}(\M)$, Lemma~\ref{L:scale}(b) gives $\ip{\Ps jAX_j}{Y_j}=\tau(W_j^*K_j)$. By the trace inequality, $\mu(t;W_j^*)=\mu(t;W_j)$ and Lemma~\ref{L:exponent},
+\begin{equation}\label{E:Holder}
+|\tau(W_j^*K_j)|\le\int_0^\infty\mu(t;W_j)\mu(t;K_j)\,dt
+\le\|W_j\|_{\Lor{\frac ns}\infty\M}\,\|K_j\|_{\Lor{(\frac ns)'}1\M}.
+\end{equation}
+This is the H\"older step of \cite{GS}, applied to a trace instead of at a point. With Lemma~\ref{L:kernel},
+\begin{equation}\label{E:onescale}
+\big|\ip{\Ps jAX_j}{Y_j}\big|\le\|W_j\|_{\Lor{\frac ns}\infty\M}\cdot2^{s/2}C_{n/s}\,\delta_j^s\,K(A)=c\,\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}.
+\end{equation}
+
+\emph{Step 2: summation.} Let $y\in L^2\cap L^{p'}(\M)$ with $\|y\|_{L^{p'}}\le1$. By $(\mathrm C_p)$ the series $\sum_j\delta_j^s\|W_j\|_{\Lor{\frac ns}\infty\M}$ converges, and by \eqref{E:onescale} and comparison so does $\sum_j|\ip{\Ps jAX_j}{Y_j}|$. By Lemma~\ref{L:decomp} and the triangle inequality,
+\begin{align*}
+|\ip{Ax}{y}|&\le\sum_{j\in\Z}\big|\ip{\Ps jAX_j}{Y_j}\big|
+\le\sum_{j\in\Z}c\,\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}
+=c\sum_{j\in\Z}\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}\\
+&\le c\,C_{\rm corr}\,\|x\|_{L^p(\M)}\|y\|_{L^{p'}(\M)}
+\le c\,C_{\rm corr}\,\|x\|_{L^p(\M)} .
+\end{align*}
+
+\emph{Step 3: norming.} Since $L^2\cap L^{p'}(\M)$ is norming for $L^p(\M)$ and $c\,C_{\rm corr}\|x\|_{L^p}\ge0$, Step~2 gives $\|Ax\|_{L^p(\M)}\le c\,C_{\rm corr}\|x\|_{L^p(\M)}=2^{s/2}C_{n/s}C_{\rm corr}K(A)\|x\|_{L^p(\M)}$.
+\end{proof}
+
+\section{Proof of Hypothesis~\ref{H:corr}: what is established}\label{S:proofC}
+
+On $\Rn$ and on stratified Lie groups, $(\mathrm C_p)$ is proved in the companion document by the argument of \cite{GS}. The correlation is an average over base points $v$ of $g_j(v)$ times translates of $f_j$. Minkowski's inequality moves the weak norm inside the average; \cite[Lemma~2.1]{GS} bounds the weighted translates at each point $v$ by a maximal function; and the sum over $j$ is controlled by the Fefferman--Stein inequality and the upper Littlewood--Paley bound. In this section we prove $(\mathrm C_2)$ for every Fourier structure and show that $(\mathrm C_p)$ interpolates. The case of a noncommutative $\M$ is discussed at the end.
+
+\subsection{The case $p=2$}
+
+\begin{proposition}\label{P:C2}
+\lean{GSSpectral.C2Data.C2}\leanok
+\uses{H:corr,L:orth}
+Under (A1)--(A5), Hypothesis $(\mathrm C_2)$ holds with $C_{\rm corr}=3\,C_{\rm vol}^{s/n}$.
+\end{proposition}
+
+\begin{proof}
+\leanok
+Let $x,y\in L^2(\M)$ and put $C_w=C_{\rm vol}^{s/n}$. Since $p=2$, also $p'=2$.
+
+\emph{Step 1: each scale.} By $\mu(t;ab)\le\mu(t;a)\|b\|$ and the bound $\|(1+\delta\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C_w\delta^{-s}$ from Section~1,
+\[
+\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}\le C_w\,\|\G_j(x,y)\|_{\M}.
+\]
+By Definition~\ref{D:Fourier}(i), extended to $L^1(\Mh)$, and by the Cauchy--Schwarz and Plancherel inequalities, $\|\G_j(x,y)\|_{\M}\le\|\F[Y_j]\F[X_j]^*\|_{L^1(\Mh)}\le\|X_j\|_2\|Y_j\|_2$. Hence
+\[
+\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}\le C_w\,\|X_j\|_2\,\|Y_j\|_2 .
+\]
+
+\emph{Step 2: almost orthogonality.} By Lemma~\ref{L:orth} and Plancherel,
+\[
+\sum_j\|X_j\|_2^2=\tauh\Big(\F[x]^*\Big(\sum_j\Th j^{\,2}\Big)\F[x]\Big)\le3\|x\|_2^2,
+\]
+and likewise $\sum_j\|Y_j\|_2^2\le3\|y\|_2^2$.
+
+\emph{Step 3: Cauchy--Schwarz in $j$.} By Steps 1 and 2 and the Cauchy--Schwarz inequality for series, all series below converge and
+\begin{align*}
+\sum_j\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}
+&\le C_w\sum_j\|X_j\|_2\|Y_j\|_2
+\le C_w\Big(\sum_j\|X_j\|_2^2\Big)^{\frac12}\Big(\sum_j\|Y_j\|_2^2\Big)^{\frac12}\\
+&\le C_w\big(3\|x\|_2^2\big)^{\frac12}\big(3\|y\|_2^2\big)^{\frac12}
+=3\,C_w\,\|x\|_2\,\|y\|_2 .
+\end{align*}
+\end{proof}
+
+\subsection{Interpolation}
+
+\begin{proposition}\label{P:interp}
+\uses{P:C2}
+Assume (A1)--(A5). If $(\mathrm C_{p_0})$ holds for some $p_0\in(1,\infty)$, then $(\mathrm C_p)$ holds for every $p$ between $2$ and $p_0$.
+\end{proposition}
+
+\begin{proof}
+Since $\frac ns>1$, $|||z|||=\sup_{t>0}t^{\frac sn-1}\int_0^t\mu(r;z)\,dr$ is a norm on $\Lor{\frac ns}\infty\M$, by the subadditivity of $z\mapsto\int_0^t\mu(r;z)\,dr$ \cite{FK}. It satisfies $\|z\|_{\Lor{\frac ns}\infty\M}\le|||z|||\le(\frac ns)'\|z\|_{\Lor{\frac ns}\infty\M}$. Let $\mathcal X$ be $\Lor{\frac ns}\infty\M$ with this norm, and define
+\[
+T(x,y)=\big(\delta_j^s\,W_j(x,y)\big)_{j\in\Z}.
+\]
+Then $(\mathrm C_p)$ is equivalent, up to the factor $(\frac ns)'$, to the boundedness of $T$ from $L^p(\M)\times L^{p'}(\M)$ to $\ell^1(\mathcal X)$.
+
+The map $T$ is linear in $y$ and conjugate-linear in $x$. So it is bilinear on $\overline{L^p(\M)}\times L^{p'}(\M)$, where $\overline E$ is the complex conjugate of a Banach space $E$. Complex interpolation commutes with conjugation: $[\overline{E_0},\overline{E_1}]_\theta=\overline{[E_0,E_1]_\theta}$ isometrically. Indeed, if $F$ is analytic into $\overline E$ on the strip, then $z\mapsto F(\bar z)$ is analytic into $E$, and the strip is invariant under $z\mapsto\bar z$. Moreover, $[L^2(\M),L^{p_0}(\M)]_\theta=L^{p_\theta}(\M)$ with $\frac1{p_\theta}=\frac{1-\theta}2+\frac\theta{p_0}$ \cite{PX}, and dually $[L^2,L^{p_0'}]_\theta=L^{p_\theta'}$. By Proposition~\ref{P:C2} and the bilinear complex interpolation theorem \cite[Theorem~4.4.1]{BL}, $T$ is bounded on $(L^2\cap L^{p_0})\times(L^2\cap L^{p_0'})$ in the $L^{p_\theta}\times L^{p_\theta'}$ norms.
+
+To pass to all $x\in L^2\cap L^{p_\theta}(\M)$, approximate $x$ in $L^2$ and in $L^{p_\theta}$ by $x_k=x\,\chi_{[1/k,k]}(|x|)\in L^2\cap L^{p_0}$. By the proof of Proposition~\ref{P:C2}, each $W_j(\cdot,y)$ is continuous from $L^2$ to $\Lor{\frac ns}\infty\M$, so Fatou's lemma in $j$ gives the bound for $x$. Approximate $y$ in the same way.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{P:interp} reduces the general problem to a single exponent on each side of $2$. In general $(\mathrm C_p)$ and $(\mathrm C_{p'})$ are not obviously equivalent, because the relation between $\Fi[b^*]$ and $\Fi[b]^*$ depends on the Fourier structure. On $\Rn$ it is a reflection.
+\end{remark}
+
+\subsection{Noncommutative $\M$: what remains}
+
+The proofs of $(\mathrm C_p)$ on $\Rn$ and on stratified Lie groups (companion document) use three facts that have no direct analogue when $\M$ is noncommutative:
+\begin{enumerate}
+\item the correlation is an average over base points $v$ of products $g_j(v)\cdot\overline{f_j(\cdot\,v)}$, which allows Minkowski's inequality;
+\item at each base point $v$, \cite[Lemma~2.1]{GS} bounds the weighted translates by $M_{L^q}f_j(v)$, a pointwise maximal function with $q<2$;
+\item the Fefferman--Stein inequality in $L^{p/q}(\ell^{2/q})$.
+\end{enumerate}
+If $\M$ carries a trace-preserving action $\beta$ of $\Rn$ compatible with the Fourier structure, the natural correlation is the scalar function $c_j(h)=\tau\big(Y_j^*\,\beta_h(X_j)\big)$ on $\Rn$. Facts (1)--(3) can then be replaced by the exponent $q=2$ (allowed since $s>\frac n2$), the factorization of kernels through ball averages, the Kadison--Schwarz inequality for columns and rows, and the dual Doob inequality. This route requires restating Theorem~\ref{T:main} with the kernel on the translation group $\Rn$ instead of $\Fi[\Ps jA]\in\M$, and it is not carried out here. For a Fourier structure without any symmetry of this kind, we do not expect $(\mathrm C_p)$, $p\ne2$, to follow from (A1)--(A5) alone. An additional axiom expressing convolution by a positive kernel as an average of automorphisms, or at least as a completely positive map satisfying a maximal inequality, appears necessary.
+
+\section{Remarks}
+
+\begin{remark}[What replaced what]
+Compared with \cite{GS}:
+\begin{enumerate}
+\item The pointwise identity for $\Delta_jT_\sigma f(x)$ is replaced by Lemma~\ref{L:scale}, which pairs with the test element $\Th jy$ at each scale.
+\item The change of variables $\xi=2^j\xi'$ becomes the change of variables along $T_j$ of the scalar measure $\nu_j$, from the base band $E_0$ (Lemma~\ref{L:scale}(a)). No dilation operators are used. The scale reaches $\M$ only through the number $\delta_j$ in \eqref{E:delta}.
+\item Fourier inversion and translations are replaced by the Parseval identity used twice. The translation integral reappears only in the model, as the correlation $\G_j(x,y)(h)=\int_{\Rn}g_j(v+h)\,\overline{f_j(v)}\,dv$ (companion document).
+\item Lorentz H\"older applied at a point is replaced by the trace inequality \eqref{E:Holder}.
+\item Hausdorff--Young in Lorentz spaces holds for any Fourier structure (Lemma~\ref{L:HY}).
+\item Lemma~2.1, the Fefferman--Stein inequality and the lower Littlewood--Paley bound are combined into $(\mathrm C_p)$. The lower Littlewood--Paley bound is no longer needed: the decomposition of Lemma~\ref{L:decomp} uses only the partition of unity, and $(\mathrm C_p)$ uses only upper bounds.
+\item The separate duality argument for $p<2$ disappears, because $(\mathrm C_p)$ is symmetric in $x$ and $y$.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[General $\M$]
+Under (A1)--(A5), Lemmas~\ref{L:HY}--\ref{L:kernel} and Theorem~\ref{T:main} hold for any semifinite $\M$, with no commutativity, no group action, and no identification of the fibres of $\Mh$ over $X$. Hypothesis $(\mathrm C_p)$ is the only analytic input; Section~\ref{S:proofC} records what is proved about it. In the proof of $(\mathrm C_p)$ on $\Rn$ (companion document) it is the one place where points of $\Rn$ are used: Minkowski's inequality in $v$ and the maximal function at $v$. A proof of $(\mathrm C_p)$ for noncommutative $\M$ would therefore be a bilinear, translation-free form of \cite[Lemma~2.1]{GS} combined with a square-function estimate, and this is the problem the noncommutative theorem reduces to.
+\end{remark}
+
+\begin{remark}[Interpolation]
+Section~3 of \cite{GS} acts only on the symbol pieces $\varphi_j$, through Ryff maps and Lorentz estimates for scalar functions, together with the pairing $F(z)=\tau\big(A_{\sigma_z}(x_z)\,y_z^*\big)$. It therefore extends the endpoint estimate to $\big|\frac1p-\frac12\big|<\frac sn$ in this setting as well, as long as the symbols are scalar.
+\end{remark}
+
+\begin{thebibliography}{99}
+\bibitem{ART} R.~Akylzhanov, M.~Ruzhansky and K.~Tulenov, \emph{H\"ormander--Mikhlin type theorem on non-commutative spaces}, arXiv:2503.01240 (2025).
+\bibitem{BL} J.~Bergh and J.~L\"ofstr\"om, \emph{Interpolation Spaces. An Introduction}, Springer, Berlin, 1976.
+\bibitem{FK} T.~Fack and H.~Kosaki, \emph{Generalized $s$-numbers of $\tau$-measurable operators}, Pacific J.\ Math.\ \textbf{123} (1986), 269--300.
+\bibitem{GS} L.~Grafakos and L.~Slav\'ikov\'a, \emph{A sharp version of the H\"ormander multiplier theorem}, arXiv:1706.06507.
+\bibitem{PX} G.~Pisier and Q.~Xu, \emph{Non-commutative $L^p$-spaces}, in: Handbook of the Geometry of Banach Spaces, Vol.~2, North-Holland, Amsterdam, 2003, 1459--1517.
+\end{thebibliography}

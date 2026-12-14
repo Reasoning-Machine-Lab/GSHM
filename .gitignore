@@ -1,0 +1,21 @@
+# Lean / Lake
+/.lake/
+# Python env for leanblueprint
+/.venv/
+# Blueprint build outputs (regenerate with `make blueprint`)
+/blueprint/web/
+/blueprint/web-examples/
+/blueprint/print/
+/blueprint/lean_decls*
+/blueprint/src/*.paux
+/blueprint/src/*.aux
+/blueprint/src/*.log
+/blueprint/src/*.out
+/blueprint/src/*.toc
+/blueprint/src/*.fls
+/blueprint/src/*.fdb_latexmk
+/blueprint/src/*.synctex.gz
+/blueprint/src/*.xdv
+# Release archives (attach to the GitHub release instead)
+/dist/
+.DS_Store

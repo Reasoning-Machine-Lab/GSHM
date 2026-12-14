@@ -1,0 +1,13 @@
+{
+  "title": "GSSpectral: Lean 4 checks for the Grafakos–Slavíková endpoint estimate via spectral calculus and Fourier structures",
+  "upload_type": "software",
+  "description": "Lean 4 / Mathlib formalization accompanying the note 'The Grafakos–Slavíková endpoint estimate via spectral calculus and Fourier structures'. Elementary lemmas are proved from Mathlib; the main theorem, Proposition 5.1, Proposition 5.5 and Corollary 5.6 are checked as deductions from explicitly stated analytic hypotheses. See VERIFICATION.md for the axiom audit and CONTRIBUTIONS.md for the division of human and automated contributions.",
+  "creators": [
+    { "name": "Akylzhanov, TODO", "affiliation": "TODO", "orcid": "TODO-or-remove" }
+  ],
+  "keywords": ["Lean 4", "Mathlib", "formal verification", "harmonic analysis", "Fourier structures"],
+  "license": "Apache-2.0",
+  "related_identifiers": [
+    { "relation": "isSupplementTo", "identifier": "arXiv:TODO", "scheme": "arxiv" }
+  ]
+}

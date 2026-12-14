@@ -1,0 +1,9 @@
+# Python tooling for the blueprint only (not a Python package).
+[project]
+name = "gs-spectral-blueprint"
+version = "0"
+requires-python = ">=3.12,<3.14"
+dependencies = ["leanblueprint"]
+
+[tool.uv]
+package = false
