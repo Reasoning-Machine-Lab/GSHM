@@ -89,12 +89,27 @@ Hypothesis~\ref{GS:H12}, then Lemma~\ref{GS:L21} for $\Delta_j^\Theta f$ (the fi
 
 \begin{hypothesis}[Littlewood--Paley]\label{GS:HLP}
 \uses{GS:data}
-$\|T_\sigma f\|_{L^p}\le C\|(\sum_j|\Delta_jT_\sigma f|^2)^{1/2}\|_{L^p}$ and $\|(\sum_j|\Delta_j^\Theta f|^2)^{1/2}\|_{L^p}\le C\|f\|_{L^p}$ for $1<p<\infty$. The square-function norm is monotone and homogeneous. In Lean: the fields \texttt{lp\_lower}, \texttt{lp\_upper} and \texttt{sq\_le}.
+For $1<p<\infty$,
+\begin{align*}
+\|T_\sigma f\|_{L^p}
+&\le C\,\Big\|\Big(\sum_j|\Delta_jT_\sigma f|^2\Big)^{\frac12}\Big\|_{L^p},\\
+\Big\|\Big(\sum_j|\Delta_j^\Theta f|^2\Big)^{\frac12}\Big\|_{L^p}
+&\le C\,\|f\|_{L^p}.
+\end{align*}
+The square-function norm is monotone and homogeneous. In Lean: the
+fields \texttt{lp\_lower}, \texttt{lp\_upper} and \texttt{sq\_le}.
 \end{hypothesis}
 
 \begin{hypothesis}[Fefferman--Stein]\label{GS:HFS}
 \uses{GS:data}
-For $p\ge2>q$, $\|(\sum_j(M_{L^q}F_j)^2)^{1/2}\|_{L^p}\le C\|(\sum_j|F_j|^2)^{1/2}\|_{L^p}$; this is the Fefferman--Stein inequality in $L^{p/q}(\ell^{2/q})$ applied to $|F_j|^q$, valid because $\frac pq>1$ and $\frac2q>1$. In Lean: the field \texttt{fs}.
+For $p\ge2>q$,
+\[
+\Big\|\Big(\sum_j(M_{L^q}F_j)^2\Big)^{\frac12}\Big\|_{L^p}
+\le C\,\Big\|\Big(\sum_j|F_j|^2\Big)^{\frac12}\Big\|_{L^p}.
+\]
+This is the Fefferman--Stein inequality in $L^{p/q}(\ell^{2/q})$ applied
+to $(|F_j|^q)_j$, valid because $\frac pq>1$ and $\frac2q>1$. In Lean:
+the field \texttt{fs}.
 \end{hypothesis}
 
 \begin{theorem}[{\cite[Theorem~2.2]{GS}}]\label{GS:T22}
@@ -104,13 +119,115 @@ Let $1<p<\infty$ and $s\in(\frac n2,n)$. Then $\|T_\sigma f\|_{L^p}\le C\,K\,\|f
 \end{theorem}
 
 \begin{proof}
-Let $p\ge2$ (\texttt{endpoint\_ge\_two}). By the lower Littlewood--Paley bound, Proposition~\ref{GS:pw} and the monotonicity of the square function, then Fefferman--Stein and the upper Littlewood--Paley bound,
+\emph{Setup.} Since $s>\frac n2$, we have $\frac ns<2$; fix $q\in(\frac ns,2)$.
+Write $f_j=\Delta_j^\Theta f$, and for a sequence $G=(G_j)_{j\in\Z}$
+of functions put
 \[
-\|T_\sigma f\|_{L^p}\le C\Big\|\Big(\sum_j|\Delta_jT_\sigma f|^2\Big)^{\frac12}\Big\|_{L^p}\le CK\Big\|\Big(\sum_j(M_{L^q}\Delta_j^\Theta f)^2\Big)^{\frac12}\Big\|_{L^p}\le CK\Big\|\Big(\sum_j|\Delta_j^\Theta f|^2\Big)^{\frac12}\Big\|_{L^p}\le CK\|f\|_{L^p}.
+\mathcal S_p(G)=\Big\|\Big(\sum_{j\in\Z}|G_j|^2\Big)^{\frac12}\Big\|_{L^p}.
 \]
-For $1<p<2$ (GS6, \texttt{endpoint\_dual}): the adjoint of $T_\sigma$ is $T_{\bar\sigma}$, which has the same constant $K$, and $p'>2$, so the case $p'\ge2$ applies to $T_{\bar\sigma}$ on $L^{p'}$ and duality gives the bound on $L^p$. In Lean the duality step is the hypothesis \texttt{hdual} of \texttt{endpoint\_dual}.
+The constants are $C_{\rm LP}$ (lower Littlewood--Paley bound for
+$\Delta_j$), $C_{21}$ (Lemma~\ref{GS:L21}), $C_K$
+(Hypothesis~\ref{GS:H4}), $C_{\rm FS}$ (Hypothesis~\ref{GS:HFS}) and
+$C_{\rm LP}^\Theta$ (upper Littlewood--Paley bound for $\Delta_j^\Theta$).
+
+\medskip
+\emph{Case $p\ge2$} (\texttt{endpoint\_ge\_two}).
+
+\emph{Step 1: lower Littlewood--Paley bound.}
+Since $T_\sigma f=\sum_j\Delta_jT_\sigma f$, Hypothesis~\ref{GS:HLP} gives
+\[
+\|T_\sigma f\|_{L^p}\le C_{\rm LP}\,\mathcal S_p\big(\Delta_jT_\sigma f\big).
+\]
+
+\emph{Step 2: the pointwise bound.}
+By Proposition~\ref{GS:pw}, for every $j$ and every $x$,
+\[
+|\Delta_jT_\sigma f(x)|\le C_{21}C_K\,K\;M_{L^q}f_j(x).
+\]
+The square-function norm is monotone and homogeneous
+(Hypothesis~\ref{GS:HLP}), so
+\[
+\mathcal S_p\big(\Delta_jT_\sigma f\big)
+\le C_{21}C_K\,K\;\mathcal S_p\big(M_{L^q}f_j\big).
+\]
+This is the only step in which $\sigma$ enters. The bound is pointwise
+in $x$ and is taken \emph{before} any norm; the Fourier-structure proof
+changes the order at exactly this point.
+
+\emph{Step 3: Fefferman--Stein.}
+Since $M_{L^q}f_j=(M|f_j|^q)^{1/q}$,
+\begin{align*}
+\mathcal S_p\big(M_{L^q}f_j\big)
+&=\Big\|\Big(\sum_j\big(M|f_j|^q\big)^{\frac2q}\Big)^{\frac12}
+  \Big\|_{L^p}\\
+&=\Big\|\Big(\sum_j\big(M|f_j|^q\big)^{\frac2q}\Big)^{\frac q2}
+  \Big\|_{L^{p/q}}^{\frac1q}.
+\end{align*}
+Here $\frac pq\ge\frac2q>1$, because $q<2\le p$. The Fefferman--Stein
+inequality in $L^{p/q}(\ell^{2/q})$, applied to $(|f_j|^q)_j$, and the
+same rewriting in reverse give
+\begin{align*}
+\mathcal S_p\big(M_{L^q}f_j\big)
+&\le C\,\Big\|\Big(\sum_j|f_j|^{2}\Big)^{\frac q2}
+  \Big\|_{L^{p/q}}^{\frac1q}\\
+&=C_{\rm FS}\;\mathcal S_p(f_j),
+\end{align*}
+where $C_{\rm FS}$ is the $\frac1q$-th power of the
+Fefferman--Stein constant (Hypothesis~\ref{GS:HFS}).
+
+\emph{Step 4: upper Littlewood--Paley bound.}
+By Hypothesis~\ref{GS:HLP} for $\Theta$,
+\[
+\mathcal S_p(f_j)=\mathcal S_p\big(\Delta_j^\Theta f\big)
+\le C_{\rm LP}^\Theta\,\|f\|_{L^p}.
+\]
+
+\emph{Conclusion.} Steps 1--4 give
+\begin{align*}
+\|T_\sigma f\|_{L^p}
+&\le C_{\rm LP}\,\mathcal S_p\big(\Delta_jT_\sigma f\big)\\
+&\le C_{\rm LP}\cdot C_{21}C_K\,K\;\mathcal S_p\big(M_{L^q}f_j\big)\\
+&\le C_{\rm LP}\cdot C_{21}C_K\,K\cdot C_{\rm FS}\;\mathcal S_p(f_j)\\
+&\le C_{\rm LP}\cdot C_{21}C_K\,K\cdot C_{\rm FS}\cdot
+  C_{\rm LP}^\Theta\,\|f\|_{L^p}.
+\end{align*}
+This is the constant of \texttt{endpoint\_ge\_two}.
+
+\medskip
+\emph{Case $1<p<2$} (GS6, \texttt{endpoint\_dual}).
+
+\emph{Step 1: the adjoint.} By Plancherel, for Schwartz $f$ and $g$,
+\[
+\langle T_\sigma f,g\rangle=\langle f,T_{\bar\sigma}g\rangle .
+\]
+
+\emph{Step 2: the same constant.} We may take $\widehat\Psi$ real-valued.
+The operator $(I-\Delta)^{s/2}$ is a Fourier multiplier with a real,
+even symbol, so it commutes with complex conjugation. The Lorentz norm
+is invariant under conjugation. Hence
+\[
+\big\|(I-\Delta)^{\frac s2}\big[\widehat\Psi\,\bar\sigma(2^j\cdot)\big]
+\big\|_{\Lor{\frac ns}1\Rn}
+=\big\|(I-\Delta)^{\frac s2}\big[\widehat\Psi\,\sigma(2^j\cdot)\big]
+\big\|_{\Lor{\frac ns}1\Rn}
+\]
+for every $j$, and $\bar\sigma$ has the same constant $K$ as $\sigma$.
+
+\emph{Step 3: duality.} Since $p<2$, we have $p'>2$. The first case,
+applied to $T_{\bar\sigma}$ on $L^{p'}$, gives
+$\|T_{\bar\sigma}g\|_{L^{p'}}\le C\,K\,\|g\|_{L^{p'}}$. Therefore
+\begin{align*}
+\|T_\sigma f\|_{L^p}
+&=\sup_{\|g\|_{L^{p'}}\le1}\big|\langle f,T_{\bar\sigma}g\rangle\big|\\
+&\le\|f\|_{L^p}\sup_{\|g\|_{L^{p'}}\le1}\|T_{\bar\sigma}g\|_{L^{p'}}\\
+&\le C\,K\,\|f\|_{L^p},
+\end{align*}
+with the constant $C$ of the case $p'\ge2$. In Lean, this duality step
+is the hypothesis \texttt{hdual} of \texttt{endpoint\_dual}.
 \end{proof}
 
 \begin{thebibliography}{9}
-\bibitem{GS} L.~Grafakos and L.~Slav\'ikov\'a, \emph{A sharp version of the H\"ormander multiplier theorem}, arXiv:1706.06507.
+\bibitem{GS} L.~Grafakos and L.~Slav\'ikov\'a,
+\emph{A sharp version of the H\"ormander multiplier theorem},
+arXiv:1706.06507.
 \end{thebibliography}
