@@ -4,6 +4,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Order.Interval.Finset.Defs
 public import Mathlib.Algebra.Order.Group.Int
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 
 /-!
 # Reproducing identity and almost orthogonality on the spectrum
@@ -13,7 +14,9 @@ Pointwise statements about a Littlewood–Paley decomposition on a set `X`
 
 * `reproducing` : `Θ_j · Ψ_j = Ψ_j` (identity (1.2) / Remark 1.3 of the note);
 * `theta_le_one`, `sum_theta`, `sum_theta_sq_le` : `0 ≤ Θ_j ≤ 1`, `∑_j Θ_j = 3`,
-  `∑_j Θ_j² ≤ 3` (used in Proposition 5.1).
+  `∑_j Θ_j² ≤ 3` (used in Proposition 5.1);
+* `sum_lintegral_theta_sq_le` : the integrated form `∑_j ∫ Θ_j² g dμ ≤ 3 ∫ g dμ`, which with
+  `g = |𝓕[x]|²` and Plancherel is the square-function bound on `L²` (blueprint `P:LP2`).
 
 ## A correction found while formalizing
 The note's Definition 1.2 only requires `E_i ∩ E_{i+2} = ∅`. That does **not** imply
@@ -114,6 +117,28 @@ theorem sum_theta_sq_le (x : X) :
   refine ⟨hs, ?_⟩
   calc ∑' j, D.Θ j x ^ 2 ≤ ∑' j, D.Θ j x := hs.tsum_le_tsum hle hsum.summable
     _ = 3 := hsum.tsum_eq
+
+open MeasureTheory in
+/-- **Square function on `L²`** (blueprint `P:LP2`): for every measurable `g ≥ 0` on the
+spectrum, `∑_j ∫ Θ_j² g dμ ≤ 3 ∫ g dμ`. With `g = |𝓕[x]|²` and Plancherel this reads
+`∑_j ‖Θ̂_j x‖₂² ≤ 3 ‖x‖₂²`. -/
+theorem sum_lintegral_theta_sq_le [MeasurableSpace X] (μ : Measure X)
+    (hΨ : ∀ i, Measurable (D.Ψ i)) {g : X → ENNReal} (hg : Measurable g) :
+    ∑' j, ∫⁻ x, ENNReal.ofReal (D.Θ j x ^ 2) * g x ∂μ ≤ 3 * ∫⁻ x, g x ∂μ := by
+  have hΘ : ∀ j, Measurable (D.Θ j) := fun j =>
+    Finset.measurable_sum _ fun k _ => hΨ (j + k)
+  have hpt : ∀ x, ∑' j, ENNReal.ofReal (D.Θ j x ^ 2) ≤ 3 := fun x => by
+    obtain ⟨hs, hle⟩ := D.sum_theta_sq_le x
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun j => sq_nonneg _) hs]
+    simpa using ENNReal.ofReal_le_ofReal hle
+  calc ∑' j, ∫⁻ x, ENNReal.ofReal (D.Θ j x ^ 2) * g x ∂μ
+      = ∫⁻ x, ∑' j, ENNReal.ofReal (D.Θ j x ^ 2) * g x ∂μ :=
+        (lintegral_tsum fun j =>
+          ((ENNReal.measurable_ofReal.comp ((hΘ j).pow_const 2)).mul hg).aemeasurable).symm
+    _ = ∫⁻ x, (∑' j, ENNReal.ofReal (D.Θ j x ^ 2)) * g x ∂μ := by
+        simp_rw [ENNReal.tsum_mul_right]
+    _ ≤ ∫⁻ x, 3 * g x ∂μ := lintegral_mono fun x => by gcongr; exact hpt x
+    _ = 3 * ∫⁻ x, g x ∂μ := lintegral_const_mul 3 hg
 
 end LPData
 

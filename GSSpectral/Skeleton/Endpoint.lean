@@ -66,9 +66,12 @@ structure EndpointData (p : ℝ) where
   /-- Lemma 2.2 (decomposition into scales) with the triangle inequality -/
   decomp : ∀ x y, Summable (fun j => pairScale j x y) →
     pairAbs x y ≤ ∑' j, pairScale j x y
-  /-- Lemma 2.3(b) (`⟨Ψ̂_j A X_j, Y_j⟩ = τ(W_j^* K_j)`) with the Hölder step (3.1) -/
+  /-- Lemma 2.3(b) (`⟨Ψ̂_j A X_j, Y_j⟩ = τ(W_j^* K_j)`) with the Hölder step (3.1); the
+  counterpart of the kernel formula and the Lorentz Hölder step in the proof of
+  Grafakos–Slavíková Theorem 2.2 -/
   holder : ∀ j x y, pairScale j x y ≤ normW j x y * normK j
-  /-- Lemma 2.5 (kernel bound) -/
+  /-- Lemma 2.5 (kernel bound); the counterpart of the Grafakos–Slavíková bound
+  `‖(1+|y|)^s k_j‖_{L^{(n/s)',1}} ≤ C K` -/
   kernel : ∀ j, normK j ≤ 2 ^ (s / 2) * CHY * δ j ^ s * KA
   /-- `L² ∩ L^{p'}` is norming for `Lᵖ` -/
   norming : ∀ x B, 0 ≤ B → (∀ y, normY y ≤ 1 → pairAbs x y ≤ B) → normAx x ≤ B

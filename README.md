@@ -14,7 +14,7 @@ GSSpectral/
   Skeleton/                      deductions; analytic inputs are structure fields
     Endpoint.lean                Theorem 3.2 from Lemmas 2.2, 2.3, 2.5, (3.1) and (C_p)
     CTwo.lean                    Proposition 5.1: (C_2) with constant 3·C_vol^{s/n}
-    Stratified.lean              Proposition 5.5 and Corollary 5.6 (deduction)
+    Correlation.lean             (C_p) from Lemma 2.1', Fefferman–Stein, Littlewood–Paley (deduction)
   Audit.lean                     #print axioms for every main result
 scripts/                         audit.sh (-> VERIFICATION.md), archive.sh (-> dist/)
 blueprint/src/                   content.tex (main), examples.tex (companion)
@@ -65,7 +65,7 @@ Publishing (GitHub release, Zenodo DOI, arXiv): see `RELEASE.md`.
 * `Skeleton/` checks the *deductions*: quantifiers, the order of the steps, the scale
   factors `δ_j^{±s}` and all constants. The analytic results used (Parseval, the trace
   inequality, Hausdorff–Young, Minkowski, Lemma 5.4, Fefferman–Stein, Littlewood–Paley)
-  are explicit fields of the structures `EndpointData`, `C2Data`, `StratData`, each with a
+  are explicit fields of the structures `EndpointData`, `C2Data`, `CorrData`, each with a
   docstring pointing to the step of the note it represents. They are not proved here.
 
 ## Finding
