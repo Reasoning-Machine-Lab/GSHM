@@ -1,0 +1,116 @@
+% !TEX root = print_classical.tex
+
+\noindent
+Companion to the main blueprint \emph{The Grafakos--Slav\'ikov\'a endpoint estimate via spectral calculus and Fourier structures}. This document records the classical proof of the endpoint estimate, \cite[Lemma~2.1 and Theorem~2.2]{GS}, in the order and notation of the paper. It is the reference against which each step of the Fourier-structure proof is compared. Only the endpoint $s\in(\frac n2,n)$ is treated; the interpolation argument of \cite[Section~3]{GS} is not.
+
+\paragraph{Formalization status.}
+Lemma~\ref{GS:L21} is proved in Lean from Mathlib, with no hypotheses beyond those of the statement. Theorem~\ref{GS:T22} is checked in Lean as a deduction: the steps marked \emph{Hypothesis} below are the fields of the structure \texttt{GSSpectral.Classical.GSData}, and Lean checks their order and the constants. The field for Lemma~2.1 is the statement proved in Lemma~\ref{GS:L21}.
+
+\section{Setting}
+
+Let $\Psi$ be a Schwartz function on $\Rn$ with $\widehat\Psi$ supported in $\{\frac12<|\xi|<2\}$ and $\sum_{j\in\Z}\widehat\Psi(2^{-j}\xi)=1$ for $\xi\ne0$. Put $\widehat\Theta(\xi)=\widehat\Psi(\xi/2)+\widehat\Psi(\xi)+\widehat\Psi(2\xi)$, which equals $1$ on the support of $\widehat\Psi$. Let $\Delta_j$ and $\Delta_j^\Theta$ be the Littlewood--Paley operators of $\Psi$ and $\Theta$, so $\Delta_j=\Delta_j\Delta_j^\Theta$. For a bounded $\sigma$ put $T_\sigma f=(\widehat f\sigma)^\vee$,
+\[
+K=\sup_{j\in\Z}\big\|(I-\Delta)^{\frac s2}\big[\widehat\Psi\,\sigma(2^j\cdot)\big]\big\|_{\Lor{\frac ns}1\Rn},\qquad k_j=\big[\widehat\Psi\,\sigma(2^j\cdot)\big]^\vee .
+\]
+For $q\ge1$, $M_{L^q}f(x)=\sup_{r>0}\big(|B(x,r)|^{-1}\int_{B(x,r)}|f|^q\big)^{1/q}$, and $\|h\|_{\Lor{\frac ns}\infty\Rn}=\sup_{a>0}a\,|\{|h|>a\}|^{\frac sn}$.
+
+\begin{definition}[Data of the proof of Theorem~2.2]\label{GS:data}
+\lean{GSSpectral.Classical.GSData}\leanok
+For fixed $p$: the quantities $|\Delta_jT_\sigma f(x)|$, $|\Delta_j^\Theta f(x)|$, $M_{L^q}(\Delta_j^\Theta f)(x)$, the weighted norm $\big\|(\Delta_j^\Theta f)(x+2^{-j}y)/(1+|y|)^s\big\|_{\Lor{\frac ns}\infty{\Rn_y}}$, the kernel norm $\|(1+|y|)^sk_j\|_{\Lor{(\frac ns)'}1\Rn}$, the square-function norm $\|(\sum_j|G_j|^2)^{1/2}\|_{L^p}$, and the constants of the steps below.
+\end{definition}
+
+\section{Lemma 2.1}
+
+Mathlib has neither $\Lor{\frac ns}\infty\Rn$ nor $M_{L^q}$, so the Lean statements write both out: the weak norm through its distribution function, for each $a$, and $M_{L^q}g(x)\le A$ as $\int_{B(x,r)}g^q\le A^q|B(x,r)|$ for all $r>0$. The Lean statements hold for any additive Haar measure on a finite-dimensional real normed space, with $n$ its dimension; Lebesgue measure on $\Rn$ is the case of the paper.
+
+\begin{lemma}[{\cite[(2.4)]{GS}}: Lemma 2.1 at $j=0$, $x=0$]\label{GS:L21o}
+\lean{GSSpectral.Classical.lemma21_origin}\leanok
+Let $0<s<n$ and $q>\frac ns$. There is $C=C(n,s,q)<\infty$ such that for every measurable $g\ge0$ on $\Rn$ and every $A\in[0,\infty]$ with $\int_{B(0,r)}g^q\le A^q|B(0,r)|$ for all $r>0$,
+\[
+a\,\Big|\Big\{y:\ \frac{g(y)}{(1+|y|)^s}>a\Big\}\Big|^{\frac sn}\le C\,A\qquad\text{for all }a\in[0,\infty].
+\]
+\end{lemma}
+
+\begin{proof}
+The cases $a\in\{0,\infty\}$ and $A=\infty$ are trivial, and $A=0$ follows from the case $A>0$ by letting $A\downarrow0$. Let $0<a,A<\infty$, put $R=(A/a)^{1/s}$ and denote the set on the left by $S$. If $y\in S$ and $|y|\ge R$, choose $k\ge0$ with $2^kR\le|y|<2^{k+1}R$; then $g(y)>a(1+|y|)^s\ge a(2^kR)^s=A\,2^{ks}$. Hence
+\[
+S\subset B(0,R)\cup\bigcup_{k\ge0}T_k,\qquad T_k=\{y\in B(0,2^{k+1}R):\ g(y)>A\,2^{ks}\}.
+\]
+By Chebyshev's inequality and the hypothesis, $|T_k|\le (A2^{ks})^{-q}A^q|B(0,2^{k+1}R)|=2^nR^n|B_1|\,r^k$ with $r=2^{n-sq}<1$. Summing the geometric series,
+\[
+|S|\le |B_1|\,R^n\Big(1+\frac{2^n}{1-r}\Big),
+\]
+and $a\,|S|^{\frac sn}\le a\,R^s\big(|B_1|(1+\frac{2^n}{1-r})\big)^{\frac sn}=C\,A$.
+\end{proof}
+
+\begin{remark}
+\cite{GS} normalize $M_{L^q}g(0)=1$ and split $\Rn$ into $B_1$ and the annuli $B_{2^{k+1}}\setminus B_{2^k}$, using the embedding $L^q(B_1)\hookrightarrow\Lor{\frac ns}\infty{B_1}$ on $B_1$. The proof above makes the same estimate with the ball $B(0,R)$, $R=(A/a)^{1/s}$, chosen for each level $a$, so that no division by $A$ and no embedding are needed.
+\end{remark}
+
+\begin{lemma}[{\cite[Lemma~2.1]{GS}}]\label{GS:L21}
+\lean{GSSpectral.Classical.lemma21}\leanok
+\uses{GS:L21o}
+Let $0<s<n$ and $q>\frac ns$. There is $C=C(n,s,q)$ such that for every measurable $f\ge0$, $x\in\Rn$, $j\in\Z$ and $A\ge M_{L^q}f(x)$,
+\[
+a\,\Big|\Big\{y:\ \frac{f(x+2^{-j}y)}{(1+|y|)^s}>a\Big\}\Big|^{\frac sn}\le C\,A\qquad\text{for all }a,
+\]
+that is, $\big\|f(x+2^{-j}y)/(1+|y|)^s\big\|_{\Lor{\frac ns}\infty{\Rn_y}}\le C\,M_{L^q}f(x)$.
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{GS:L21o} to $g(y)=f(x+2^{-j}y)$. The map $y\mapsto x+2^{-j}y$ sends $B(0,r)$ onto $B(x,2^{-j}r)$ and multiplies Lebesgue measure by $2^{-jn}$, so $\int_{B(0,r)}g^q=2^{jn}\int_{B(x,2^{-j}r)}f^q\le A^q|B(0,r)|$ \cite[(2.2)--(2.3)]{GS}.
+\end{proof}
+
+\section{Theorem 2.2}
+
+\begin{hypothesis}[GS1--GS2: kernel formula and H\"older at a point]\label{GS:H12}
+\uses{GS:data}
+$\Delta_jT_\sigma f(x)=\int_{\Rn}(\Delta_j^\Theta f)(x+2^{-j}y)\,k_j(y)\,dy$, hence by H\"older's inequality in $\Lor{\frac ns}\infty{\Rn_y}\times\Lor{(\frac ns)'}1{\Rn_y}$,
+\[
+|\Delta_jT_\sigma f(x)|\le\Big\|\frac{(\Delta_j^\Theta f)(x+2^{-j}y)}{(1+|y|)^s}\Big\|_{\Lor{\frac ns}\infty{\Rn_y}}\big\|(1+|y|)^sk_j\big\|_{\Lor{(\frac ns)'}1\Rn}.
+\]
+In Lean: the field \texttt{GS12}.
+\end{hypothesis}
+
+\begin{hypothesis}[GS4: kernel bound]\label{GS:H4}
+\uses{GS:data}
+$\|(1+|y|)^sk_j\|_{\Lor{(\frac ns)'}1\Rn}\le C\,K$ for every $j$: the weight comparison $(1+|y|)^s\le2^{s/2}(1+|y|^2)^{s/2}$ (proved in Lean as \texttt{GSSpectral.weight\_cmp}), Hausdorff--Young in Lorentz spaces and Bessel potentials. In Lean: the field \texttt{GS4}.
+\end{hypothesis}
+
+\begin{proposition}[The pointwise bound]\label{GS:pw}
+\lean{GSSpectral.Classical.GSData.pointwise}\leanok
+\uses{GS:H12,GS:L21,GS:H4}
+Let $s\in(\frac n2,n)$ and $q\in(\frac ns,2)$. Then $|\Delta_jT_\sigma f(x)|\le C\,K\,M_{L^q}(\Delta_j^\Theta f)(x)$ for all $j$ and $x$.
+\end{proposition}
+
+\begin{proof}
+Hypothesis~\ref{GS:H12}, then Lemma~\ref{GS:L21} for $\Delta_j^\Theta f$ (the field \texttt{GS3}), then Hypothesis~\ref{GS:H4}.
+\end{proof}
+
+\begin{hypothesis}[Littlewood--Paley]\label{GS:HLP}
+\uses{GS:data}
+$\|T_\sigma f\|_{L^p}\le C\|(\sum_j|\Delta_jT_\sigma f|^2)^{1/2}\|_{L^p}$ and $\|(\sum_j|\Delta_j^\Theta f|^2)^{1/2}\|_{L^p}\le C\|f\|_{L^p}$ for $1<p<\infty$. The square-function norm is monotone and homogeneous. In Lean: the fields \texttt{lp\_lower}, \texttt{lp\_upper} and \texttt{sq\_le}.
+\end{hypothesis}
+
+\begin{hypothesis}[Fefferman--Stein]\label{GS:HFS}
+\uses{GS:data}
+For $p\ge2>q$, $\|(\sum_j(M_{L^q}F_j)^2)^{1/2}\|_{L^p}\le C\|(\sum_j|F_j|^2)^{1/2}\|_{L^p}$; this is the Fefferman--Stein inequality in $L^{p/q}(\ell^{2/q})$ applied to $|F_j|^q$, valid because $\frac pq>1$ and $\frac2q>1$. In Lean: the field \texttt{fs}.
+\end{hypothesis}
+
+\begin{theorem}[{\cite[Theorem~2.2]{GS}}]\label{GS:T22}
+\lean{GSSpectral.Classical.GSData.endpoint_ge_two, GSSpectral.Classical.GSData.endpoint_dual}\leanok
+\uses{GS:pw,GS:HLP,GS:HFS}
+Let $1<p<\infty$ and $s\in(\frac n2,n)$. Then $\|T_\sigma f\|_{L^p}\le C\,K\,\|f\|_{L^p}$.
+\end{theorem}
+
+\begin{proof}
+Let $p\ge2$ (\texttt{endpoint\_ge\_two}). By the lower Littlewood--Paley bound, Proposition~\ref{GS:pw} and the monotonicity of the square function, then Fefferman--Stein and the upper Littlewood--Paley bound,
+\[
+\|T_\sigma f\|_{L^p}\le C\Big\|\Big(\sum_j|\Delta_jT_\sigma f|^2\Big)^{\frac12}\Big\|_{L^p}\le CK\Big\|\Big(\sum_j(M_{L^q}\Delta_j^\Theta f)^2\Big)^{\frac12}\Big\|_{L^p}\le CK\Big\|\Big(\sum_j|\Delta_j^\Theta f|^2\Big)^{\frac12}\Big\|_{L^p}\le CK\|f\|_{L^p}.
+\]
+For $1<p<2$ (GS6, \texttt{endpoint\_dual}): the adjoint of $T_\sigma$ is $T_{\bar\sigma}$, which has the same constant $K$, and $p'>2$, so the case $p'\ge2$ applies to $T_{\bar\sigma}$ on $L^{p'}$ and duality gives the bound on $L^p$. In Lean the duality step is the hypothesis \texttt{hdual} of \texttt{endpoint\_dual}.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{GS} L.~Grafakos and L.~Slav\'ikov\'a, \emph{A sharp version of the H\"ormander multiplier theorem}, arXiv:1706.06507.
+\end{thebibliography}

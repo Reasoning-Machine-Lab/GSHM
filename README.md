@@ -15,22 +15,27 @@ GSSpectral/
     Endpoint.lean                P:reduce: endpoint from L:decomp, L:scale, L:kernel, E:Holder and (C_p)
     CTwo.lean                    P:C2: (C_2) with constant 3·C_vol^{s/n}
     Correlation.lean             P:Cp: (C_p) from C:maxW + H:mink, H:FS, L:LPup; T:main (deductions)
+  Classical/                     the classical proof of Grafakos–Slavíková (reference)
+    Lemma21.lean                 GS Lemma 2.1 on any finite-dim. space with Haar measure (proved)
+    Endpoint.lean                GS Theorem 2.2 as a deduction (GSData)
   Audit.lean                     #print axioms for every main result
 scripts/                         audit.sh (-> docs/VERIFICATION.md), archive.sh (-> dist/)
-blueprint/src/                   content.tex (main), examples.tex (companion)
+blueprint/src/                   content.tex (main), examples.tex (companion), classical.tex (GS proof)
 blueprint/pyproject.toml         Python env for leanblueprint (uv)
 docs/                            VERIFICATION.md (audit log), RELEASE.md, CONTRIBUTIONS.md
 ```
 
 ## Blueprint
 
-Two LaTeX documents in `blueprint/src/`:
+Three LaTeX documents in `blueprint/src/`:
 
 * `content.tex`: the main proof. A: main theorem `T:main` and roadmap; B: framework and
   Littlewood–Paley identities; C: scale-localized estimates; D: proof of the correlation
   estimate `(C_p)` (and `(C_2)`); E: one-scale bound and summation; F: examples, interpolation,
   noncommutative case. Appendices: Lean status table, comparison with Grafakos–Slavíková.
 * `examples.tex`: the companion, covering the cases `M = VN(R^n)` and stratified Lie groups.
+* `classical.tex`: the classical proof (Grafakos–Slavíková Lemma 2.1 and Theorem 2.2) in the
+  paper's order and notation, the reference for the Fourier-structure proof.
 
 Every checked result carries `\lean{...}` and `\leanok`; the analytic inputs carry no
 `\leanok`, so each dependency graph shows exactly what Lean checks.
@@ -47,7 +52,7 @@ make setup                        # blueprint/.venv with leanblueprint (uv), pre
 ```bash
 make lean          # lake build (Audit.lean prints the axiom list)
 make pdf           # blueprint/print/print.pdf and print_examples.pdf
-make web           # blueprint/web/ and blueprint/web-examples/
+make web           # blueprint/web/, blueprint/web-examples/, blueprint/web-classical/
 make blueprint     # pdf + web + checkdecls for both documents
 make serve         # browse the web versions at http://localhost:8000/web/
 make watch-pdf     # live PDF rebuild while editing
@@ -73,6 +78,10 @@ Publishing (GitHub release, Zenodo DOI, arXiv): see `docs/RELEASE.md`.
   Littlewood–Paley)
   are explicit fields of the structures `EndpointData`, `C2Data`, `CorrData`, each with a
   docstring pointing to the step of the note it represents. They are not proved here.
+* `Classical/` mirrors the classical proof: Lemma 2.1 is proved from Mathlib (the weak norm and
+  the maximal function written out); Theorem 2.2 is a deduction whose inputs (kernel formula,
+  Lorentz Hölder, kernel bound, Littlewood–Paley, Fefferman–Stein, duality) are fields of
+  `GSData`.
 
 ## Finding
 

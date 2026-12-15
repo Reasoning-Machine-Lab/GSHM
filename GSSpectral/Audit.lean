@@ -3,6 +3,8 @@ import GSSpectral.Elementary.Weights
 import GSSpectral.Skeleton.Endpoint
 import GSSpectral.Skeleton.CTwo
 import GSSpectral.Skeleton.Correlation
+import GSSpectral.Classical.Lemma21
+import GSSpectral.Classical.Endpoint
 
 /-! Axiom audit: every result below should depend only on `propext`, `Classical.choice`
 and `Quot.sound`. All analytic inputs are explicit hypotheses (structure fields). -/
@@ -16,3 +18,8 @@ and `Quot.sound`. All analytic inputs are explicit hypotheses (structure fields)
 #print axioms GSSpectral.C2Data.C2
 #print axioms GSSpectral.CorrData.Cp_holds
 #print axioms GSSpectral.CorrData.endpoint_corr
+#print axioms GSSpectral.Classical.lemma21_origin
+#print axioms GSSpectral.Classical.lemma21
+#print axioms GSSpectral.Classical.GSData.pointwise
+#print axioms GSSpectral.Classical.GSData.endpoint_ge_two
+#print axioms GSSpectral.Classical.GSData.endpoint_dual

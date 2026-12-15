@@ -5,6 +5,7 @@
 # Blueprint build outputs (regenerate with `make blueprint`)
 /blueprint/web/
 /blueprint/web-examples/
+/blueprint/web-classical/
 /blueprint/print/
 /blueprint/lean_decls*
 /blueprint/src/*.paux
