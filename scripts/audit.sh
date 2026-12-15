@@ -49,7 +49,7 @@ if checker_out=$(lake env leanchecker $modules 2>&1); then checker=PASS; else ch
   echo
   echo "\`GSSpectral/Elementary\` is proved from Mathlib. \`GSSpectral/Skeleton\` checks deductions:"
   echo "the analytic inputs (Parseval, trace inequality, Hausdorff–Young, GS Lemma 2.1 at the origin, Minkowski,"
-  echo "Fefferman–Stein, Littlewood–Paley) are fields of \`EndpointData\`, \`C2Data\`, \`CorrData\`"
+  echo "Fefferman–Stein, Littlewood–Paley) are fields of \`EndpointData\`, \`CorrData\`"
   echo "and are **not** proved here. \"Standard axioms only\" means no gaps beyond those"
   echo "explicitly stated hypotheses. \`GSSpectral/Classical\`: GS Lemma 2.1 is proved from Mathlib;"
   echo "GS Theorem 2.2 is a deduction from the fields of \`GSData\`."

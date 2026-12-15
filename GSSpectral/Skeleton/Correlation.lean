@@ -19,9 +19,17 @@ fields of `CorrData`, named after the blueprint nodes:
 * `fs` — Hypothesis `H:FS` (Fefferman–Stein): `‖(𝔐 X_j)‖_{L^p(ℓ²_c)} ≤ C_FS ‖(X_j)‖_{L^p(ℓ²_c)}`;
 * `lpX`, `lpY` — Lemma `L:LPup` (upper Littlewood–Paley bound) on `L^p` and on `L^{p'}`.
 
-This is the case `p ≥ 2`. For `p < 2` the same structure is instantiated with the roles of
-`x` and `y` exchanged in `max_step`, `colHolder` and `fs` (the maximal function acts on the
-`y` side); the deduction below is the same.
+This is the case `p ≥ 2`. For `p < 2` the blueprint exchanges the roles of `x` and `y`: the
+maximal function, and with it Fefferman–Stein, acts on the `y` side. The fields `fs` and `lpX`
+are stated on the `x` side, so this case is represented by instantiating the same structure with
+`I j x y = τ(|X_j| · 𝔐 Y_j)`, `SqMX = SqX = ‖(X_j)‖_{L^p(ℓ²_c)}`, `CFS = 1`,
+`SqY y = ‖(𝔐 Y_j)‖_{L^{p'}(ℓ²_c)}`, and `lpY` the composition of Fefferman–Stein with the
+Littlewood–Paley bound on `L^{p'}`, so `CLPY = C_FS · C_LP(p')`. The constant
+`C₁ · CFS · CLPX · CLPY` is the same as in the blueprint. No separate Lean statement for
+`p < 2` is given.
+
+`max_step` bundles a result proved in the blueprint for every `𝓜` (Corollary `C:maxW`) with a
+hypothesis (Hypothesis `H:mink`); Lean does not separate them.
 
 On stratified Lie groups (and on `ℝⁿ`) every field is a known theorem; see the companion
 blueprint.
@@ -94,8 +102,9 @@ theorem Cp_holds : D.Cp (H.C₁ * H.CFS * H.CLPX * H.CLPY) := by
         exact mul_le_mul (H.lpY y) hMX (H.SqMX_nonneg x) (mul_nonneg H.CLPY_nonneg hYn)
     _ = H.C₁ * H.CFS * H.CLPX * H.CLPY * D.normX x * D.normY y := by ring
 
-/-- **Endpoint estimate from Lemma 2.1 at the origin, Minkowski, Fefferman–Stein and Littlewood–Paley**:
-Theorem `T:main` combined with Proposition `P:Cp`. -/
+/-- **Theorem `T:main`** (endpoint estimate from Lemma 2.1 at the origin, Minkowski,
+Fefferman–Stein and Littlewood–Paley): Proposition `P:reduce` (`EndpointData.endpoint`) applied
+to Proposition `P:Cp` (`Cp_holds`). -/
 theorem endpoint_corr (x : D.EX) :
     D.normAx x ≤
       2 ^ (D.s / 2) * D.CHY * (H.C₁ * H.CFS * H.CLPX * H.CLPY) * D.KA * D.normX x :=

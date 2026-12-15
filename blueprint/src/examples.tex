@@ -1,7 +1,7 @@
 % !TEX root = print_examples.tex
 
 \noindent
-Companion to the main blueprint \emph{The Grafakos--Slav\'ikov\'a endpoint estimate via spectral calculus and Fourier structures}. The main blueprint proves the endpoint estimate for any Fourier structure satisfying (A1)--(A5) from the correlation estimate $(\mathrm C_p)$. It proves $(\mathrm C_p)$ in turn (Proposition~\ref{P:Cp}) following \cite{GS}: \cite[Lemma~2.1]{GS}, which the main blueprint proves for every $\M$ at the origin (Lemma~\ref{L:GS21} below), Minkowski's inequality over base points, the Fefferman--Stein inequality (Hypothesis \emph{Fefferman--Stein}) and the upper Littlewood--Paley bound, which follows from a Rademacher multiplier bound. Here we verify these statements, and hence $(\mathrm C_p)$, in two examples: $\M=VN(\Rn)$, which recovers \cite[Theorem~2.2]{GS}, and stratified Lie groups. Notation ($\delta_j$, $\J^s_\delta$, $K(A)$, $X_j$, $Y_j$, $\G_j$, $W_j$, $C_{n/s}$) is that of the main blueprint.
+Companion to the main blueprint \emph{The Grafakos--Slav\'ikov\'a endpoint estimate via spectral calculus and Fourier structures}. The main blueprint proves the endpoint estimate (Theorem~\ref{T:main}) for any Fourier structure satisfying (A1)--(A5): it reduces the estimate to the correlation estimate $(\mathrm C_p)$ and proves $(\mathrm C_p)$ (Proposition~\ref{P:Cp}) following \cite{GS}, from \cite[Lemma~2.1]{GS}, which the main blueprint proves for every $\M$ at the origin (Lemma~\ref{L:GS21} below), Minkowski's inequality over base points, the Fefferman--Stein inequality (Hypothesis \emph{Fefferman--Stein}) and the upper Littlewood--Paley bound, which follows from a Rademacher multiplier bound. Apart from Lemma~\ref{L:GS21}, which holds for every $\M$, these are the hypotheses (H1)--(H3) of Theorem~\ref{T:main} below. Here we verify them, and hence $(\mathrm C_p)$ and the endpoint estimate, in two examples: $\M=VN(\Rn)$, which recovers \cite[Theorem~2.2]{GS}, and stratified Lie groups. Notation ($\delta_j$, $\J^s_\delta$, $K(A)$, $X_j$, $Y_j$, $\G_j$, $W_j$, $C_{n/s}$) is that of the main blueprint.
 
 \paragraph{Formalization status.}
 Proposition~\ref{P:G} and Corollary~\ref{C:G} are checked in Lean as deductions: Lemma~\ref{L:GS21} with Minkowski's inequality, the Fefferman--Stein inequality and the Littlewood--Paley bounds are hypotheses of the Lean statements (the fields \texttt{max\_step}, \texttt{fs}, \texttt{lpX} and \texttt{lpY} of the structure \texttt{CorrData}; the Cauchy--Schwarz and H\"older step is the field \texttt{colHolder}). As in the main blueprint, $x$ and $y$ range over separate classes and $1<p<\infty$ is a hypothesis. The $\Rn$ case is not formalized.
@@ -16,7 +16,7 @@ Let $1<p<\infty$. We say that $(\mathrm C_p)$ holds with constant $C_{\rm corr}$
 \]
 \end{definition}
 
-In Lean, $(\mathrm C_p)$ is the predicate \texttt{EndpointData.Cp}. It is the input of Theorem~\ref{T:main}. In the main blueprint, Proposition~\ref{P:Cp} derives it from Lemma~2.1 at the origin, Minkowski's inequality, Fefferman--Stein and Littlewood--Paley; Propositions~\ref{P:VN} and~\ref{P:G} verify these for $\Rn$ and for stratified Lie groups.
+In Lean, $(\mathrm C_p)$ is the predicate \texttt{EndpointData.Cp}. It is not a hypothesis of Theorem~\ref{T:main}: in the main blueprint the endpoint estimate is first deduced from $(\mathrm C_p)$ (Proposition \emph{Endpoint estimate from $(\mathrm C_p)$}, \texttt{EndpointData.endpoint}), and Proposition~\ref{P:Cp} derives $(\mathrm C_p)$ from \cite[Lemma~2.1]{GS} at the origin, Minkowski's inequality, Fefferman--Stein and Littlewood--Paley. Propositions~\ref{P:VN} and~\ref{P:G} verify these for $\Rn$ and for stratified Lie groups.
 
 \begin{lemma}[{\cite[Lemma~2.1]{GS}} at the origin, main blueprint]\label{L:GS21}
 Assume (A5), $0<s<n$ and $\frac ns<q\le2$. For a $\tau$-measurable $z$ put
@@ -42,13 +42,16 @@ Then $(\mathrm C_p)$ holds with $C_{\rm corr}=C_1C_{\rm FS}C_{\rm LP}(p)C_{\rm L
 The proof applies Lemma~\ref{L:GS21} to $z=\G_j(x,y)^*$, so that $\delta_j^s\|(1+\delta_j\D)^{-s}\G_j(x,y)\|\le C_q\,\mathfrak M_q(\G_j(x,y)^*)$, then (H1), sums over $j$, applies Cauchy--Schwarz in $j$ and H\"older's inequality in the trace, and then (H2) and (H3). Here $\M$ is commutative, so the square functions are the classical ones.
 
 \begin{theorem}[Endpoint estimate, main blueprint]\label{T:main}
-\lean{GSSpectral.EndpointData.endpoint}\leanok
-\uses{D:corr}
-Assume (A1)--(A5), let $s\in(\frac n2,n)$ and $1<p<\infty$, and assume $(\mathrm C_p)$. Then for all $x\in L^2\cap L^p(\M)$,
+\lean{GSSpectral.CorrData.endpoint_corr}\leanok
+\uses{P:Cp}
+Assume (A1)--(A5), let $s\in(\frac n2,n)$, $q\in(\frac ns,2)$ and $2\le p<\infty$, and assume (H1)--(H3) of Proposition~\ref{P:Cp}. Then for all $x\in L^2\cap L^p(\M)$,
 \[
-\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,K(A)\,\|x\|_{L^p(\M)}.
+\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,K(A)\,\|x\|_{L^p(\M)},\qquad C_{\rm corr}=C_1C_{\rm FS}C_{\rm LP}(p)C_{\rm LP}(p').
 \]
+For $1<p<2$ the same holds with the roles of $(x,p)$ and $(y,p')$ exchanged.
 \end{theorem}
+
+In the main blueprint, Theorem~\ref{T:main} is the combination of Proposition~\ref{P:Cp} with the endpoint estimate from $(\mathrm C_p)$ (\texttt{EndpointData.endpoint}), which assumes $(\mathrm C_p)$ instead of (H1)--(H3).
 
 
 \section{The case $\M=VN(\Rn)$}\label{S:VN}
@@ -160,7 +163,7 @@ In the notation of Proposition~\ref{P:Cp}, Step~1 is Lemma~\ref{L:GS21} followed
 =C_1C_XC_Y\,\|x\|_{L^p(G)}\|y\|_{L^{p'}(G)} .
 \end{align*}
 
-\emph{Case $p<2$.} Use the first form in \eqref{E:GjG}, in which the translation falls on $g_j\in L^{p'}$ with $p'>2>q$. Steps 1--3 apply with the roles of $x$ and $y$ exchanged: the maximal function, and with it the Fefferman--Stein inequality, now acts on the $y$ side, and the conclusion is the same chain.
+\emph{Case $p<2$.} Use the first form in \eqref{E:GjG}, in which the translation falls on $g_j\in L^{p'}$ with $p'>2>q$. Steps 1--3 apply with the roles of $x$ and $y$ exchanged: the maximal function, and with it the Fefferman--Stein inequality, now acts on the $y$ side, and the conclusion is the same chain. In Lean the fields \texttt{fs} and \texttt{lpX} of \texttt{CorrData} are stated on the $x$ side, so this case is represented with \texttt{CFS = 1}, \texttt{SqMX = SqX} $=\|(X_j)\|_{L^p(\ell^2)}$, \texttt{SqY} $=\|(M_{L^q}g_j)\|_{L^{p'}(\ell^2)}$ and \texttt{CLPY} $=C_{\rm FS}C_{\rm LP}(p')$; the constant is the same.
 \end{proof}
 
 \begin{corollary}\label{C:G}

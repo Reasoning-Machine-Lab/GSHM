@@ -12,14 +12,14 @@ public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 Pointwise statements about a Littlewood–Paley decomposition on a set `X`
 (the spectrum of the abelian algebra `𝒵` in the note `gs_spectral_proof`).
 
-* `reproducing` : `Θ_j · Ψ_j = Ψ_j` (identity (1.2) / Remark 1.3 of the note);
+* `reproducing` : `Θ_j · Ψ_j = Ψ_j` (Lemma `L:repro`, identity `E:repro`; Remark `R:Theta`);
 * `theta_le_one`, `sum_theta`, `sum_theta_sq_le` : `0 ≤ Θ_j ≤ 1`, `∑_j Θ_j = 3`,
-  `∑_j Θ_j² ≤ 3` (used in Proposition 5.1);
+  `∑_j Θ_j² ≤ 3` (Lemma `L:orth`);
 * `sum_lintegral_theta_sq_le` : the integrated form `∑_j ∫ Θ_j² g dμ ≤ 3 ∫ g dμ`, which with
-  `g = |𝓕[x]|²` and Plancherel is the square-function bound on `L²` (blueprint `P:LP2`).
+  `g = |𝓕[x]|²` and Plancherel is the square-function bound on `L²` (not a node of the current blueprint; kept for the `L²` square-function bound).
 
 ## A correction found while formalizing
-The note's Definition 1.2 only requires `E_i ∩ E_{i+2} = ∅`. That does **not** imply
+The earlier version of Definition `D:LP` (see Remark `R:gap`) only required `E_i ∩ E_{i+2} = ∅`. That does **not** imply
 that only `Ψ_{j-1}, Ψ_j, Ψ_{j+1}` can be nonzero on `E_j`: e.g. `E_0 ∩ E_3 ≠ ∅` is
 allowed. The proof needs `E_i ∩ E_k = ∅` whenever `|i - k| ≥ 2`, which is the
 hypothesis `disj` below (true for dyadic annuli).
@@ -84,7 +84,7 @@ lemma theta_eq_one_on_band (j : ℤ) (x : X) (hx : x ∈ D.E j) : D.Θ j x = 1 :
     hasSum_sum_of_ne_finset_zero (f := fun k => D.Ψ (j + k) x) (s := Icc (-1 : ℤ) 1) hzero
   exact h1.unique (D.hasSum_shift j x)
 
-/-- **Reproducing identity** `Θ_j Ψ_j = Ψ_j` (identity (1.2) of the note). -/
+/-- **Reproducing identity** `Θ_j Ψ_j = Ψ_j` (Lemma `L:repro`, identity `E:repro`). -/
 theorem reproducing (j : ℤ) (x : X) : D.Θ j x * D.Ψ j x = D.Ψ j x := by
   by_cases hx : x ∈ D.E j
   · rw [D.theta_eq_one_on_band j x hx, one_mul]
@@ -104,7 +104,7 @@ theorem sum_theta (x : X) : HasSum (fun j => D.Θ j x) 3 := by
   rw [h3] at h
   exact h
 
-/-- **Almost orthogonality** `∑_j Θ_j(x)² ≤ 3` (used in Proposition 5.1). -/
+/-- **Almost orthogonality** `∑_j Θ_j(x)² ≤ 3` (Lemma `L:orth`). -/
 theorem sum_theta_sq_le (x : X) :
     Summable (fun j => D.Θ j x ^ 2) ∧ ∑' j, D.Θ j x ^ 2 ≤ 3 := by
   have hle : ∀ j, D.Θ j x ^ 2 ≤ D.Θ j x := fun j => by
@@ -119,7 +119,7 @@ theorem sum_theta_sq_le (x : X) :
     _ = 3 := hsum.tsum_eq
 
 open MeasureTheory in
-/-- **Square function on `L²`** (blueprint `P:LP2`): for every measurable `g ≥ 0` on the
+/-- **Square function on `L²`** (not a node of the current blueprint): for every measurable `g ≥ 0` on the
 spectrum, `∑_j ∫ Θ_j² g dμ ≤ 3 ∫ g dμ`. With `g = |𝓕[x]|²` and Plancherel this reads
 `∑_j ‖Θ̂_j x‖₂² ≤ 3 ‖x‖₂²`. -/
 theorem sum_lintegral_theta_sq_le [MeasurableSpace X] (μ : Measure X)

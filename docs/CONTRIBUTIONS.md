@@ -12,7 +12,7 @@ automated tools. Fill this in honestly: it is what protects the human credit.
 ## Mathematical content
 
 - Fourier-structure framework, statements, proof strategy: TODO (human / assisted?)
-- Choice of what is proved vs. taken as hypothesis (`EndpointData`, `C2Data`, `CorrData`): TODO
+- Choice of what is proved vs. taken as hypothesis (`EndpointData`, `CorrData`): TODO
 - The finding about Definition `D:LP`, Remark `R:gap` (`E_i ∩ E_k = ∅` for `|i−k| ≥ 2`): TODO
 
 ## Formalization

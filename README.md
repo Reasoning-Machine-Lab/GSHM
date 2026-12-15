@@ -13,7 +13,6 @@ GSSpectral/
     Weights.lean                 (1+δt)^s ≤ 2^{s/2}(1+δ²t²)^{s/2};  1/(n/s)' − 1 = −s/n
   Skeleton/                      deductions; analytic inputs are structure fields
     Endpoint.lean                P:reduce: endpoint from L:decomp, L:scale, L:kernel, E:Holder and (C_p)
-    CTwo.lean                    P:C2: (C_2) with constant 3·C_vol^{s/n}
     Correlation.lean             P:Cp: (C_p) from C:maxW + H:mink, H:FS, L:LPup; T:main (deductions)
   Classical/                     the classical proof of Grafakos–Slavíková (reference)
     Lemma21.lean                 GS Lemma 2.1 on any finite-dim. space with Haar measure (proved)
@@ -29,10 +28,12 @@ docs/                            VERIFICATION.md (audit log), RELEASE.md, CONTRI
 
 Three LaTeX documents in `blueprint/src/`:
 
-* `content.tex`: the main proof. A: main theorem `T:main` and roadmap; B: framework and
-  Littlewood–Paley identities; C: scale-localized estimates; D: proof of the correlation
-  estimate `(C_p)` (and `(C_2)`); E: one-scale bound and summation; F: examples, interpolation,
-  noncommutative case. Appendices: Lean status table, comparison with Grafakos–Slavíková.
+* `content.tex`: the main proof, grouped by technique. Section 1: setting (Fourier structure,
+  Littlewood–Paley decomposition over an abelian subalgebra); 2: scale decomposition and kernel
+  bound; 3: estimates by the maximal operator (Grafakos–Slavíková Lemma 2.1 at the origin,
+  Minkowski, pointwise bound); 4: Littlewood–Paley and Fefferman–Stein; 5: the endpoint theorem
+  and its proof in the four steps of Grafakos–Slavíková Theorem 2.2.
+  Appendices: Lean status table, comparison with the classical reference.
 * `examples.tex`: the companion, covering the cases `M = VN(R^n)` and stratified Lie groups.
 * `classical.tex`: the classical proof (Grafakos–Slavíková Lemma 2.1 and Theorem 2.2) in the
   paper's order and notation, the reference for the Fourier-structure proof.
@@ -76,7 +77,7 @@ Publishing (GitHub release, Zenodo DOI, arXiv): see `docs/RELEASE.md`.
   factors `δ_j^{±s}` and all constants. The analytic results used (Parseval, the trace
   inequality, Hausdorff–Young, Grafakos–Slavíková Lemma 2.1 at the origin, Minkowski, Fefferman–Stein,
   Littlewood–Paley)
-  are explicit fields of the structures `EndpointData`, `C2Data`, `CorrData`, each with a
+  are explicit fields of the structures `EndpointData`, `CorrData`, each with a
   docstring pointing to the step of the note it represents. They are not proved here.
 * `Classical/` mirrors the classical proof: Lemma 2.1 is proved from Mathlib (the weak norm and
   the maximal function written out); Theorem 2.2 is a deduction whose inputs (kernel formula,

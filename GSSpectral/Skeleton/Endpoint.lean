@@ -4,25 +4,32 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Theorem 3.2 (endpoint estimate) as a deduction
+# Endpoint estimate from `(C_p)` (blueprint `P:reduce`) as a deduction
 
-The structure `EndpointData` records the scalar quantities in the proof of Theorem 3.2 of
-the note `gs_spectral_proof` and, as fields, the results of Section 2 that the proof uses.
+The structure `EndpointData` records the scalar quantities in the proof of Proposition `P:reduce`
+of the blueprint (`blueprint/src/content.tex`) and, as fields, the scale-localized results
+(blueprint Section `S:C`) that the proof uses.
 No global axioms are introduced: every input is an explicit hypothesis, so
 `#print axioms endpoint` shows only Lean's own axioms.
 
-What is checked: the deduction of Theorem 3.2 from Lemmas 2.2, 2.3, 2.5, the Hölder
-step (3.1), the norming property of `L^{p'}` and Hypothesis `(C_p)`, including the
-bookkeeping of the scale factors `δ_j^{± s}` and of the constants.
+What is checked: the deduction of Proposition `P:reduce` from Lemmas `L:decomp`, `L:scale`(b),
+`L:kernel`, the Hölder step `E:Holder` (together: Lemma `L:onescale`, the local step `hscale`),
+the norming property of `L^{p'}` and the correlation estimate `(C_p)` (Definition `D:corr`),
+including the bookkeeping of the scale factors `δ_j^{± s}` and of the constants.
 
-What is *not* checked: the fields themselves (they are the analytic content of Section 2).
+`(C_p)` is a hypothesis (`hCp`) here. It is derived from the fields of `CorrData` in
+`Correlation.lean` (`CorrData.Cp_holds`, Proposition `P:Cp`), and `CorrData.endpoint_corr`
+is Theorem `T:main`.
+
+What is *not* checked: the fields themselves (they are proved on paper in the blueprint,
+Section `S:C`, not in Lean).
 -/
 
 @[expose] public section
 
 namespace GSSpectral
 
-/-- Quantities and inputs of Theorem 3.2 for a fixed exponent `p`.
+/-- Quantities and inputs of Proposition `P:reduce` for a fixed exponent `p`.
 
 `x` ranges over `EX` (`L² ∩ Lᵖ(𝓜)` in the note) and the test element `y` over `EY`
 (`L² ∩ L^{p'}(𝓜)`); `normX` and `normY` are the `Lᵖ` and `L^{p'}` norms. The field `hp`
@@ -54,7 +61,7 @@ structure EndpointData (p : ℝ) where
   s : ℝ
   /-- the smoothness constant `K(A)` -/
   KA : ℝ
-  /-- the Hausdorff–Young constant `C_{n/s}` of Lemma 2.1 -/
+  /-- the Hausdorff–Young constant `C_{n/s}` of Lemma `L:HY` -/
   CHY : ℝ
   normX_nonneg : ∀ x, 0 ≤ normX x
   normY_nonneg : ∀ y, 0 ≤ normY y
@@ -63,14 +70,15 @@ structure EndpointData (p : ℝ) where
   δ_pos : ∀ j, 0 < δ j
   KA_nonneg : 0 ≤ KA
   CHY_nonneg : 0 ≤ CHY
-  /-- Lemma 2.2 (decomposition into scales) with the triangle inequality -/
+  /-- Lemma `L:decomp` (decomposition into scales) with the triangle inequality -/
   decomp : ∀ x y, Summable (fun j => pairScale j x y) →
     pairAbs x y ≤ ∑' j, pairScale j x y
-  /-- Lemma 2.3(b) (`⟨Ψ̂_j A X_j, Y_j⟩ = τ(W_j^* K_j)`) with the Hölder step (3.1); the
+  /-- Lemma `L:scale`(b) (`⟨Ψ̂_j A X_j, Y_j⟩ = τ(W_j^* K_j)`) with the Hölder step `E:Holder`
+  (Lemma `L:onescale`; its exponent identity is `holder_exponent`, not used here); the
   counterpart of the kernel formula and the Lorentz Hölder step in the proof of
   Grafakos–Slavíková Theorem 2.2 -/
   holder : ∀ j x y, pairScale j x y ≤ normW j x y * normK j
-  /-- Lemma 2.5 (kernel bound); the counterpart of the Grafakos–Slavíková bound
+  /-- Lemma `L:kernel` (kernel bound); the counterpart of the Grafakos–Slavíková bound
   `‖(1+|y|)^s k_j‖_{L^{(n/s)',1}} ≤ C K` -/
   kernel : ∀ j, normK j ≤ 2 ^ (s / 2) * CHY * δ j ^ s * KA
   /-- `L² ∩ L^{p'}` is norming for `Lᵖ` -/
@@ -80,12 +88,13 @@ namespace EndpointData
 
 variable {p : ℝ}
 
-/-- **Hypothesis 3.1** `(C_p)` with constant `Ccorr`. -/
+/-- **Definition `D:corr`**: the correlation estimate `(C_p)` with constant `Ccorr`. A predicate,
+not a field: `CorrData.Cp_holds` (Proposition `P:Cp`) derives it from structure fields. -/
 def Cp (D : EndpointData p) (Ccorr : ℝ) : Prop :=
   ∀ x y, Summable (fun j => D.δ j ^ D.s * D.normW j x y) ∧
     ∑' j, D.δ j ^ D.s * D.normW j x y ≤ Ccorr * D.normX x * D.normY y
 
-/-- **Theorem 3.2** (endpoint estimate):
+/-- **Proposition `P:reduce`** (endpoint estimate from `(C_p)`):
 `‖A x‖_p ≤ 2^{s/2} C_{n/s} C_corr K(A) ‖x‖_p`. -/
 theorem endpoint (D : EndpointData p) (Ccorr : ℝ) (hC : 0 ≤ Ccorr) (hCp : D.Cp Ccorr)
     (x : D.EX) :
