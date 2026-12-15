@@ -29,7 +29,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
 
       - name: Python env (leanblueprint, plasTeX)
-        run: uv sync
+        run: uv sync --project blueprint
 
       - name: Blueprint (both PDFs, both web versions, checkdecls for both)
         run: make blueprint
@@ -38,7 +38,7 @@ jobs:
         if: always()
         with:
           name: verification-log
-          path: VERIFICATION.md
+          path: docs/VERIFICATION.md
 
       - uses: actions/upload-artifact@v4
         with:

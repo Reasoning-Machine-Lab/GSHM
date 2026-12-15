@@ -2,8 +2,8 @@
 # Run `make help` for the list of targets.
 
 SHELL      := /bin/bash
-VENV       := .venv/bin
 BP         := blueprint
+VENV       := $(BP)/.venv/bin
 PORT       ?= 8000
 VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 GRAPHVIZ   := $(shell brew --prefix graphviz 2>/dev/null)
@@ -19,7 +19,7 @@ help:            ## list targets
 
 setup:           ## one-time: python env (leanblueprint) + prebuilt Mathlib
 	@command -v dot >/dev/null || { echo "run: brew install graphviz pkgconf"; exit 1; }
-	CFLAGS="-I$(GRAPHVIZ)/include" LDFLAGS="-L$(GRAPHVIZ)/lib" uv sync
+	CFLAGS="-I$(GRAPHVIZ)/include" LDFLAGS="-L$(GRAPHVIZ)/lib" uv sync --project $(BP)
 	lake exe cache get
 
 lean:            ## build the Lean library
@@ -53,15 +53,15 @@ serve:           ## browse http://localhost:$(PORT)/web/ and /web-examples/
 watch-pdf:       ## rebuild both PDFs on every save
 	cd $(BP)/src && latexmk -pvc -output-directory=../print print.tex print_examples.tex
 
-audit: lean      ## write VERIFICATION.md (axioms, sorry scan, kernel replay)
+audit: lean      ## write docs/VERIFICATION.md (axioms, sorry scan, kernel replay)
 	scripts/audit.sh
 
 archive: lean    ## dist/: source tarball + compiled .olean archive (.tar.zst)
 	scripts/archive.sh $(VERSION)
 
 release-check: blueprint audit archive  ## everything a tagged release needs
-	@git diff --quiet -- VERIFICATION.md || echo "VERIFICATION.md changed: commit it before tagging"
-	@echo "Ready. See RELEASE.md for the publication steps."
+	@git diff --quiet -- docs/VERIFICATION.md || echo "docs/VERIFICATION.md changed: commit it before tagging"
+	@echo "Ready. See docs/RELEASE.md for the publication steps."
 
 all: lean blueprint  ## build everything
 

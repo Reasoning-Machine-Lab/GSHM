@@ -1,7 +1,7 @@
 # Lean / Lake
 /.lake/
 # Python env for leanblueprint
-/.venv/
+/blueprint/.venv/
 # Blueprint build outputs (regenerate with `make blueprint`)
 /blueprint/web/
 /blueprint/web-examples/
@@ -19,3 +19,5 @@
 # Release archives (attach to the GitHub release instead)
 /dist/
 .DS_Store
+# Third-party paper sources (not redistributed)
+/docs/references/

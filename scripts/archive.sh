@@ -12,6 +12,6 @@ mkdir -p dist
 git rev-parse HEAD >/dev/null 2>&1 || { echo "no commit yet: commit before archiving"; exit 1; }
 git archive --format=tar.gz --prefix="$name-$ver/" -o "dist/$name-$ver-src.tar.gz" HEAD
 tar --zstd -cf "dist/$name-$ver-oleans.tar.zst" \
-    lean-toolchain lake-manifest.json lakefile.toml VERIFICATION.md .lake/build
+    lean-toolchain lake-manifest.json lakefile.toml docs/VERIFICATION.md .lake/build
 (cd dist && shasum -a 256 "$name-$ver"-* > SHA256SUMS)
 ls -lh dist

@@ -1,6 +1,6 @@
 {
   "lean4.serverEnv": { "LAKE_ARTIFACT_CACHE": "1", "LAKE_RESTORE_ARTIFACTS": "1" },
-  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.defaultInterpreterPath": "${workspaceFolder}/blueprint/.venv/bin/python",
 
   "latex-workshop.latex.rootFile.useSubFile": false,
   "latex-workshop.latex.search.rootFiles.include": ["blueprint/src/print.tex", "blueprint/src/print_examples.tex"],
@@ -20,14 +20,14 @@
 
   "files.exclude": {
     "**/.lake": true,
-    ".venv": true,
+    "**/.venv": true,
     "blueprint/web": true,
     "blueprint/web-examples": true,
     "blueprint/src/*.paux": true
   },
   "search.exclude": {
     "**/.lake": true,
-    ".venv": true,
+    "**/.venv": true,
     "blueprint/web": true,
     "blueprint/web-examples": true,
     "blueprint/print": true,

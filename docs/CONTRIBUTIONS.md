@@ -13,7 +13,7 @@ automated tools. Fill this in honestly: it is what protects the human credit.
 
 - Fourier-structure framework, statements, proof strategy: TODO (human / assisted?)
 - Choice of what is proved vs. taken as hypothesis (`EndpointData`, `C2Data`, `CorrData`): TODO
-- The finding about Definition 1.2 (`E_i ∩ E_k = ∅` for `|i−k| ≥ 2`): TODO
+- The finding about Definition `D:LP`, Remark `R:gap` (`E_i ∩ E_k = ∅` for `|i−k| ≥ 2`): TODO
 
 ## Formalization
 
@@ -25,7 +25,7 @@ automated tools. Fill this in honestly: it is what protects the human credit.
 | `blueprint/src/content.tex` | TODO | — | TODO |
 
 Statements (what the theorems say) were checked by a human against the note: TODO yes/no, by whom.
-Correctness of the proofs is checked by the Lean kernel; see `VERIFICATION.md`.
+Correctness of the proofs is checked by the Lean kernel; see `VERIFICATION.md` (this folder).
 
 ## AI / automation used
 

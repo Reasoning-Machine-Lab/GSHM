@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Writes VERIFICATION.md: a reproducible audit of the formalization.
+# Writes docs/VERIFICATION.md: a reproducible audit of the formalization.
 #  1. `#print axioms` for every target theorem (GSSpectral/Audit.lean);
 #     only propext, Classical.choice, Quot.sound are allowed.
 #  2. no `sorry` / `admit` / `axiom` in the sources, and no sorryAx in any axiom list.
@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-OUT=VERIFICATION.md
+OUT=docs/VERIFICATION.md
 ALLOWED='propext|Classical.choice|Quot.sound'
 fail=0
 
@@ -48,7 +48,7 @@ if checker_out=$(lake env leanchecker $modules 2>&1); then checker=PASS; else ch
   echo "## Scope"
   echo
   echo "\`GSSpectral/Elementary\` is proved from Mathlib. \`GSSpectral/Skeleton\` checks deductions:"
-  echo "the analytic inputs (Parseval, trace inequality, Hausdorff–Young, Minkowski, Lemma 5.4,"
+  echo "the analytic inputs (Parseval, trace inequality, Hausdorff–Young, GS Lemma 2.1 at the origin, Minkowski,"
   echo "Fefferman–Stein, Littlewood–Paley) are fields of \`EndpointData\`, \`C2Data\`, \`CorrData\`"
   echo "and are **not** proved here. \"Standard axioms only\" means no gaps beyond those"
   echo "explicitly stated hypotheses."
