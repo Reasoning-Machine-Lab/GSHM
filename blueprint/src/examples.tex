@@ -21,25 +21,25 @@ In Lean, $(\mathrm C_p)$ is the predicate \texttt{EndpointData.Cp}. It is not a 
 \begin{lemma}[{\cite[Lemma~2.1]{GS}} at the origin, main blueprint]\label{L:GS21}
 Assume (A5), $0<s<n$ and $\frac ns<q\le2$. For a $\tau$-measurable $z$ put
 \[
-\mathfrak M_q(z)=\sup_{r>0}\Big(r^{-n}\,\big\|z\,\chi_{[0,r]}(\D)\big\|_{L^q(\M)}^q\Big)^{\frac1q},
+\Mx_q(z)=\sup_{r>0}\Big(r^{-n}\,\big\|z\,\chi_{[0,r]}(\D)\big\|_{L^q(\M)}^q\Big)^{\frac1q},
 \]
-the maximal operator at the origin. Then for every $\delta>0$, $\delta^s\|z(1+\delta\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C_q\,\mathfrak M_q(z)$, with $C_q=C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}$.
+the maximal operator at the origin. Then for every $\delta>0$, $\delta^s\|z(1+\delta\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C_q\,\Mx_q(z)$, with $C_q=C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}$.
 \end{lemma}
 
-The main blueprint proves Lemma~\ref{L:GS21} for every semifinite $\M$, from (A5) alone. On $\Rn$ and on $G$, $\mathfrak M_q(F)$ is a constant multiple of $M_{L^q}F$ at the origin. \cite[Lemma~2.1]{GS} at a point $v$ is the same statement for the translate $F(v+\cdot)$.
+The main blueprint proves Lemma~\ref{L:GS21} for every semifinite $\M$, from (A5) alone. On $\Rn$ and on $G$, $\Mx_q(F)$ is a constant multiple of $M_{L^q}F$ at the origin. \cite[Lemma~2.1]{GS} at a point $v$ is the same statement for the translate $F(v+\cdot)$.
 
 \begin{proposition}[$(\mathrm C_p)$ from the maximal bound, Fefferman--Stein and Littlewood--Paley, main blueprint]\label{P:Cp}
 \uses{D:corr,L:GS21}
-Let $2\le p<\infty$, and let $\mathfrak M$ assign to each $z$ a positive operator $\mathfrak Mz$. Assume
+Let $2\le p<\infty$, and let $\Mx$ assign to each $z$ a positive operator $\Mx z$. Assume
 \begin{enumerate}
-\item[(H1)] (Minkowski's inequality over base points) $\mathfrak M_q(\G_j(x,y)^*)\le C_2\,\tau(|Y_j|\,\mathfrak MX_j)$;
-\item[(H2)] (Fefferman--Stein) $\|(\sum_j(\mathfrak MX_j)^2)^{1/2}\|_{L^p}\le C_{\rm FS}\|(\sum_j|X_j|^2)^{1/2}\|_{L^p}$;
+\item[(H1)] (Minkowski's inequality over base points) $\Mx_q(\G_j(x,y)^*)\le C_2\,\tau(|Y_j|\,\Mx X_j)$;
+\item[(H2)] (Fefferman--Stein) $\|(\sum_j(\Mx X_j)^2)^{1/2}\|_{L^p}\le C_{\rm FS}\|(\sum_j|X_j|^2)^{1/2}\|_{L^p}$;
 \item[(H3)] (upper Littlewood--Paley bound) $\|(\sum_j|\Th jz|^2)^{1/2}\|_{L^r}\le C_{\rm LP}(r)\|z\|_{L^r}$ for $r=p,p'$.
 \end{enumerate}
 Then $(\mathrm C_p)$ holds with $C_{\rm corr}=C_1C_{\rm FS}C_{\rm LP}(p)C_{\rm LP}(p')$, $C_1=C_qC_2$. For $1<p<2$ the same holds with the roles of $(x,p)$ and $(y,p')$ exchanged.
 \end{proposition}
 
-The proof applies Lemma~\ref{L:GS21} to $z=\G_j(x,y)^*$, so that $\delta_j^s\|(1+\delta_j\D)^{-s}\G_j(x,y)\|\le C_q\,\mathfrak M_q(\G_j(x,y)^*)$, then (H1), sums over $j$, applies Cauchy--Schwarz in $j$ and H\"older's inequality in the trace, and then (H2) and (H3). Here $\M$ is commutative, so the square functions are the classical ones.
+The proof applies Lemma~\ref{L:GS21} to $z=\G_j(x,y)^*$, so that $\delta_j^s\|(1+\delta_j\D)^{-s}\G_j(x,y)\|\le C_q\,\Mx_q(\G_j(x,y)^*)$, then (H1), sums over $j$, applies Cauchy--Schwarz in $j$ and H\"older's inequality in the trace, and then (H2) and (H3). Here $\M$ is commutative, so the square functions are the classical ones.
 
 \begin{theorem}[Endpoint estimate, main blueprint]\label{T:main}
 \lean{GSSpectral.CorrData.endpoint_corr}\leanok
@@ -68,26 +68,26 @@ For $F,G\in L^2(\Rn)$ we have $\Fi\big[\widehat G\,\overline{\widehat F}\big](h)
 \]
 the correlation of the two Littlewood--Paley pieces: the translations of \cite{GS} appear here as an output of the Parseval identity. The integral also equals $\int_{\Rn}g_j(v)\,\overline{f_j(v-h)}\,dv$. Since $\D$ is multiplication by $2\pi|h|$, the maximal operator at the origin is
 \[
-\mathfrak M_q(F)=\sup_{r>0}\Big(r^{-n}\int_{2\pi|h|\le r}|F(h)|^q\,dh\Big)^{\frac1q}=(2\pi)^{-\frac nq}\,\omega_n^{\frac1q}\,M_{L^q}F(0).
+\Mx_q(F)=\sup_{r>0}\Big(r^{-n}\int_{2\pi|h|\le r}|F(h)|^q\,dh\Big)^{\frac1q}=(2\pi)^{-\frac nq}\,\omega_n^{\frac1q}\,M_{L^q}F(0).
 \]
 
 \begin{proposition}\label{P:VN}
 \uses{L:GS21,P:Cp}
-For $\M=VN(\Rn)$, $s\in(\frac n2,n)$ and every $1<p<\infty$, (H1)--(H3) of Proposition~\ref{P:Cp} hold with $\mathfrak M=M_{L^q}$, $q\in(\frac ns,2)$. Hence $(\mathrm C_p)$ holds.
+For $\M=VN(\Rn)$, $s\in(\frac n2,n)$ and every $1<p<\infty$, (H1)--(H3) of Proposition~\ref{P:Cp} hold with $\Mx=M_{L^q}$, $q\in(\frac ns,2)$. Hence $(\mathrm C_p)$ holds.
 \end{proposition}
 
 \begin{proof}
 The steps below verify, in order, Lemma~\ref{L:GS21} and (H1) (Minkowski), the Cauchy--Schwarz and H\"older step of Proposition~\ref{P:Cp}, and (H2), (H3) (Fefferman--Stein and Littlewood--Paley). (H3) holds by Mikhlin's multiplier theorem applied to $\sum_j\varepsilon_j\widehat\Theta(2^{-j}\cdot)$, uniformly in the signs, and Khintchine's inequality.
 Fix $q\in(\frac ns,2)$.
 
-\emph{Case $p\ge2$.} Use the form $\G_j(h)=\int g_j(v)\overline{f_j(v-h)}\,dv$, in which the translation falls on $f_j\in L^p$. By Lemma~\ref{L:GS21} with $z=\G_j^*$ and $\delta=\delta_j$, $\delta_j^s\|(1+\delta_j\D)^{-s}\G_j\|_{\Lor{\frac ns}\infty{}}\le C_q\,\mathfrak M_q(\G_j^*)$. For each $r>0$, Minkowski's inequality in $L^q(\{2\pi|h|\le r\})$ gives
+\emph{Case $p\ge2$.} Use the form $\G_j(h)=\int g_j(v)\overline{f_j(v-h)}\,dv$, in which the translation falls on $f_j\in L^p$. By Lemma~\ref{L:GS21} with $z=\G_j^*$ and $\delta=\delta_j$, $\delta_j^s\|(1+\delta_j\D)^{-s}\G_j\|_{\Lor{\frac ns}\infty{}}\le C_q\,\Mx_q(\G_j^*)$. For each $r>0$, Minkowski's inequality in $L^q(\{2\pi|h|\le r\})$ gives
 \[
 \Big(r^{-n}\int_{2\pi|h|\le r}|\G_j(h)|^q\,dh\Big)^{\frac1q}\le\int_{\Rn}|g_j(v)|\,\Big(r^{-n}\int_{2\pi|h|\le r}|f_j(v-h)|^q\,dh\Big)^{\frac1q}dv\le(2\pi)^{-\frac nq}\omega_n^{\frac1q}\int_{\Rn}|g_j(v)|\,M_{L^q}f_j(v)\,dv .
 \]
 Taking the supremum over $r$,
 \[
 \delta_j^s\big\|(1+\delta_j\D)^{-s}\G_j\big\|_{\Lor{\frac ns}\infty{}}
-\le C_q\,\mathfrak M_q(\G_j^*)
+\le C_q\,\Mx_q(\G_j^*)
 \le C\int_{\Rn}|g_j(v)|\,M_{L^q}f_j(v)\,dv .
 \]
 Summing over $j$ and applying the Cauchy--Schwarz inequality in $j$ and H\"older's inequality in $v$,
@@ -123,19 +123,19 @@ M_{L^q}f(w)=\sup_{r>0}\Big(\frac1{|B_r|}\int_{B_r}|f(uw)|^q\,du\Big)^{\frac1q}=\
 \]
 where $M$ is the Hardy--Littlewood maximal operator of the space of homogeneous type $(G,\rho,dh)$ with $\rho(u,w)=|uw^{-1}|$. Its balls $B_rw$ have measure $r^Q|B_1|$. The Fefferman--Stein inequality holds on spaces of homogeneous type \cite{GLY}.
 
-Since $\D=|h|$, the maximal operator at the origin of Lemma~\ref{L:GS21} (with $n=Q$) is $\mathfrak M_q(F)=\sup_{r>0}\big(r^{-Q}\int_{B_r}|F|^q\big)^{1/q}=|B_1|^{1/q}M_{L^q}F(e)$. The group dilations $\delta_r$ are not needed: Lemma~\ref{L:GS21} performs the reduction to $j=0$ through $\D\mapsto2^j\D$.
+Since $\D=|h|$, the maximal operator at the origin of Lemma~\ref{L:GS21} (with $n=Q$) is $\Mx_q(F)=\sup_{r>0}\big(r^{-Q}\int_{B_r}|F|^q\big)^{1/q}=|B_1|^{1/q}M_{L^q}F(e)$. The group dilations $\delta_r$ are not needed: Lemma~\ref{L:GS21} performs the reduction to $j=0$ through $\D\mapsto2^j\D$.
 
 \begin{proposition}\label{P:G}
 \lean{GSSpectral.CorrData.Cp_holds}\leanok
 \uses{L:GS21,P:Cp}
-In the setting above, with $s\in(\frac Q2,Q)$ and every $1<p<\infty$, (H1)--(H3) of Proposition~\ref{P:Cp} hold with $\mathfrak M=M_{L^q}$, $q\in(\frac Qs,2)$. Hence $(\mathrm C_p)$ holds.
+In the setting above, with $s\in(\frac Q2,Q)$ and every $1<p<\infty$, (H1)--(H3) of Proposition~\ref{P:Cp} hold with $\Mx=M_{L^q}$, $q\in(\frac Qs,2)$. Hence $(\mathrm C_p)$ holds.
 \end{proposition}
 
 \begin{proof}
 \leanok
 Fix $q\in(\frac Qs,2)$ and $x\in L^2\cap L^p(G)$, $y\in L^2\cap L^{p'}(G)$. We give the case $p\ge2$; the case $p<2$ is at the end.
 
-\emph{Step 1: Lemma~2.1 at the origin, then Minkowski.} By Lemma~\ref{L:GS21} with $z=\G_j^*$ and $\delta=\delta_j=2^j$, $\delta_j^s\|W_j\|_{\Lor{\frac Qs}\infty G}\le C_q\,\mathfrak M_q(\G_j^*)$. Use the second form in \eqref{E:GjG}. For each $r>0$, Minkowski's inequality in $L^q(B_r)$ and the substitution $u=h^{-1}$, which preserves Haar measure and $B_r$, give
+\emph{Step 1: Lemma~2.1 at the origin, then Minkowski.} By Lemma~\ref{L:GS21} with $z=\G_j^*$ and $\delta=\delta_j=2^j$, $\delta_j^s\|W_j\|_{\Lor{\frac Qs}\infty G}\le C_q\,\Mx_q(\G_j^*)$. Use the second form in \eqref{E:GjG}. For each $r>0$, Minkowski's inequality in $L^q(B_r)$ and the substitution $u=h^{-1}$, which preserves Haar measure and $B_r$, give
 \[
 \Big(r^{-Q}\int_{B_r}|\G_j(h)|^q\,dh\Big)^{\frac1q}\le\int_G|g_j(v)|\Big(r^{-Q}\int_{B_r}|f_j(uv)|^q\,du\Big)^{\frac1q}dv\le|B_1|^{\frac1q}\int_G|g_j(v)|\,M_{L^q}f_j(v)\,dv .
 \]
@@ -153,7 +153,7 @@ S_X(x)=\Big\|\Big(\sum_j(M_{L^q}f_j)^2\Big)^{\frac12}\Big\|_{L^p(G)} .
 
 \emph{Step 3: Fefferman--Stein and Littlewood--Paley.} By the Fefferman--Stein inequality \cite{GLY} in $L^{p/q}(\ell^{2/q})$, which applies since $\frac pq\ge\frac2q>1$, and the upper Littlewood--Paley bound on $L^p$, $S_X(x)\le C_X\|x\|_{L^p(G)}$. By the upper Littlewood--Paley bound on $L^{p'}$, $S_Y(y)\le C_Y\|y\|_{L^{p'}(G)}$. The Littlewood--Paley bound $\|(\sum_j|\Theta_j(L)z|^2)^{1/2}\|_{L^r(G)}\le C\|z\|_{L^r(G)}$, $1<r<\infty$, holds by the multiplier theorem of Christ \cite{Ch} and Mauceri--Meda \cite{MM} together with Khintchine's inequality: for signs $\varepsilon_j=\pm1$ the functions $\sum_j\varepsilon_j\Theta(4^{-j}\cdot)$ satisfy the hypothesis of that theorem uniformly in $(\varepsilon_j)$, for any order $>\frac Q2$. The theorem is stated for left-invariant sub-Laplacians; the inversion $f\mapsto f(\cdot^{-1})$ is an isometry of $L^r(G)$ that exchanges left- and right-invariant sub-Laplacians.
 
-In the notation of Proposition~\ref{P:Cp}, Step~1 is Lemma~\ref{L:GS21} followed by (H1) with $\mathfrak M=M_{L^q}$ and $C_2=|B_1|^{1/q}$, Step~2 is the Cauchy--Schwarz and H\"older step, and Step~3 is (H2) and (H3), with $C_X=C_{\rm FS}\,C_{\rm LP}(p)$ and $C_Y=C_{\rm LP}(p')$. In Lean they are the fields \texttt{max\_step}, \texttt{colHolder}, \texttt{fs}, \texttt{lpX} and \texttt{lpY} of \texttt{CorrData}.
+In the notation of Proposition~\ref{P:Cp}, Step~1 is Lemma~\ref{L:GS21} followed by (H1) with $\Mx=M_{L^q}$ and $C_2=|B_1|^{1/q}$, Step~2 is the Cauchy--Schwarz and H\"older step, and Step~3 is (H2) and (H3), with $C_X=C_{\rm FS}\,C_{\rm LP}(p)$ and $C_Y=C_{\rm LP}(p')$. In Lean they are the fields \texttt{max\_step}, \texttt{colHolder}, \texttt{fs}, \texttt{lpX} and \texttt{lpY} of \texttt{CorrData}.
 
 \emph{Conclusion.} By Steps 1--3, all series converge and
 \begin{align*}

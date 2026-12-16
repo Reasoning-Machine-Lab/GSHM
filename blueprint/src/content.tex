@@ -1,16 +1,139 @@
 % !TEX root = print.tex
 
+\begin{abstract}
+Grafakos and Slav\'ikov\'a proved a sharp form of the H\"ormander multiplier theorem: a Fourier multiplier on $\Rn$ is bounded on $L^p$ for every $1<p<\infty$ when its symbol, restricted to dyadic annuli and rescaled, lies uniformly in the Sobolev--Lorentz space $L^{n/s,1}_s$ with $\frac n2<s<n$. We study this estimate for multipliers on noncommutative $L^p$ spaces, without any group structure. The setting consists of two semifinite von Neumann algebras linked by a Fourier transform satisfying the Hausdorff--Young and Plancherel identities, a Littlewood--Paley decomposition of the spectrum of an abelian subalgebra on the frequency side, and a positive operator on the space side whose spectral projections have trace of polynomial growth. For multipliers decomposable over the spectrum we define an intrinsic smoothness constant $K(A)$. When the algebra is commutative, the classical proof carries over, given a Minkowski inequality over base points and a Fefferman--Stein inequality, both of which hold on $\Rn$ and on stratified Lie groups. For noncommutative algebras we show by a matrix-valued example that this route fails: the column Littlewood--Paley inequality fails for exponents below $2$, and the bilinear correlation estimate on which the proof rests is false for every $p>2$. We give a different proof, which bounds column and row square functions directly by duality against a positive test operator. It uses Littlewood--Paley inequalities in the intersection and sum norms, derived from the two-sided noncommutative Khintchine inequalities; it reduces the Fefferman--Stein inequality to a maximal inequality for ball averages, available from the noncommutative maximal ergodic theorem; and it assumes in addition a Cauchy--Schwarz inequality for correlations, which holds in the commutative case. Under these hypotheses $\|Ax\|_{L^p}\lesssim K(A)\|x\|_{L^p}$ for $2\le p<\infty$, and the same holds with $K(A^*)$ for $1<p<2$. The deductive structure of the argument is checked in Lean~4 with Mathlib.
+\end{abstract}
 
+\section{Introduction}\label{S:intro}
+
+\paragraph{Background.} The multiplier theorems of Mikhlin \cite{Mik} and H\"ormander \cite{Hor} give $L^p$ bounds, $1<p<\infty$, for a Fourier multiplier $T_\sigma$ on $\Rn$ from smoothness of its symbol on dyadic annuli: in H\"ormander's form, $\sup_j\|\sigma(2^j\cdot)\widehat\Psi\|_{L^2_s}<\infty$ with $s>\frac n2$. Calder\'on and Torchinsky \cite{CT} replaced $L^2_s$ by $L^r_s$ with $s>\frac nr$. Grafakos and Slav\'ikov\'a \cite{GS} reached the Lorentz--Sobolev space $L^{n/s,1}_s$: with
+\[
+K=\sup_{j\in\Z}\big\|(I-\Delta)^{s/2}\big[\widehat\Psi\,\sigma(2^j\cdot)\big]\big\|_{L^{n/s,1}(\Rn)} ,
+\]
+$T_\sigma$ is bounded on $L^p$ whenever $|\frac1p-\frac12|<\frac sn$, in particular for every $1<p<\infty$ when $\frac n2<s<n$. Their proof combines a pointwise estimate of each dyadic piece by the maximal function $M_{L^q}$ (their Lemma~2.1), the Fefferman--Stein inequality \cite{FS} and Littlewood--Paley theory.
+
+On the noncommutative side, Fourier multipliers have been studied on group von Neumann algebras by Junge, Mei and Parcet \cite{JMP}, on quantum tori by Chen, Xu and Yin \cite{CXY}, and on pairs of von Neumann algebras linked by a Fourier transform, the Fourier structures of Akylzhanov, Ruzhansky and Tulenov \cite{ART}; noncommutative Calder\'on--Zygmund theory was developed by Parcet \cite{Par}.
+
+\paragraph{The question.} Does the Grafakos--Slav\'ikov\'a condition, written intrinsically for a Fourier structure, control the norm of a multiplier on noncommutative $L^p$, for every $1<p<\infty$, using only the von Neumann algebra data: no group, no translations and no kernel?
+
+\paragraph{Setting.} Let $(\M,\Mh)$ be semifinite von Neumann algebras linked by a Fourier transform $\F$ that satisfies the Hausdorff--Young and Plancherel identities. An abelian subalgebra $\mathcal Z\subseteq\Mh$ has a spectrum $X$ carrying a Littlewood--Paley decomposition, with pieces $\Ps j$, $\Th j\in\mathcal Z$; a positive operator $\D$ affiliated with $\M$ (the length) has $\tau(\chi_{[0,R]}(\D))\le C_{\rm vol}R^n$. The scale of the band $E_j$ is $\delta_j=(\mu(E_j)/\mu(E_0))^{1/n}$, and for a multiplier $A$ decomposable over $X$ the smoothness constant is
+\[
+K(A)=\sup_{j\in\Z}\ \delta_j^{-s}\,\big\|\J^s_{\delta_j}\big[\Ps jA\big]\big\|_{L^{n/s,1}(\Mh)},
+\]
+where $\J^s_\delta$ is the Bessel potential of $\delta\D$ transported by $\F$. On $\Rn$ this is the constant $K$ above. The precise assumptions are (A1)--(A5) in Section~\ref{S:B}; Appendix~\ref{S:glossary} lists all notation.
+
+\paragraph{Main results.} The first theorem is the direct analogue of \cite{GS}.
+
+\begin{thmA}
+Let $s\in(\frac n2,n)$, $q\in(\frac ns,2)$ and $1<p<\infty$. Assume a Minkowski inequality over base points and a Fefferman--Stein inequality for a maximal function on $\M$, and the column Littlewood--Paley bound for $r=p$ and $r=p'$. Then $\|Ax\|_{L^p(\M)}\lesssim K(A)\,\|x\|_{L^p(\M)}$. This is Theorem~\ref{T:main} below.
+\end{thmA}
+
+The conditions of Theorem~A hold on $\Rn$, where the theorem recovers \cite{GS}, and on stratified Lie groups (companion document). For noncommutative $\M$ the column Littlewood--Paley bound below $2$ is not available, and the second theorem uses a different route.
+
+\begin{thmB}
+Let $s\in(\frac n2,n)$, $1<p<\infty$ and $p_\ast=\max(p,p')$. Assume the Rademacher multiplier bound for the pieces $\Th j$ on $L^{p_\ast}$, a Cauchy--Schwarz inequality for correlations, and a maximal inequality for the ball averages $\Pi_r$ defined by $\F$ and $\D$. Then $\|Ax\|_{L^p(\M)}\lesssim K(A)\,\|x\|_{L^p(\M)}$ for $2\le p<\infty$, and $\|Ax\|_{L^p(\M)}\lesssim K(A^*)\,\|x\|_{L^p(\M)}$ for $1<p<2$. This is Theorem~\ref{T:nc} below.
+\end{thmB}
+
+Both theorems rest on a Littlewood--Paley theory for the spectral decomposition, in the norms dictated by the noncommutative Khintchine inequalities: the intersection of the column and row norms for $r\ge2$, and their sum for $r<2$.
+
+\begin{thmC}
+Let $1<r<\infty$ and assume the Rademacher multiplier bound for the pieces $\Th j$ on $L^r$. Then $\|(\Th jz)\|\lesssim\|z\|_{L^r(\M)}$ and $\|z\|_{L^r(\M)}\lesssim\|(\Ps jz)\|$, where $\|\cdot\|$ is the $L^r(\M;\ell^2_{c\cap r})$ norm for $r\ge2$, the $L^r(\M;\ell^2_{c+r})$ norm for $r<2$, and the column norm when $\M$ is commutative. These are Theorems~\ref{T:LPup} and~\ref{T:LPlowdir} below.
+\end{thmC}
+
+\paragraph{An obstruction.} The classical proof does not extend to noncommutative $\M$. In the matrix-valued Fourier structure on $L^\infty(\R)\bar\otimes B(\ell^2)$ the column Littlewood--Paley bound fails for every $r<2$, and the bilinear correlation estimate $(\mathrm C_p)$ on which the proof of Theorem~A rests fails for every $p>2$ (Remark~\ref{R:Cpfails}). The obstruction is the passage to absolute values at each scale: a single row can have pieces whose moduli are spread over many diagonal entries. Theorem~B therefore needs a proof that never takes absolute values of the pieces.
+
+\paragraph{Ideas of the proof.} No Calder\'on--Zygmund theory is needed: the role of kernel estimates is played by a Littlewood--Paley theory on the spectrum. Three ideas carry the argument.
+\begin{enumerate}
+\item[(i)] \emph{Lemma~2.1 at the origin.} Balls are the spectral projections $\chi_{[0,r]}(\D)$, so the lemma of \cite{GS} holds in every semifinite $\M$ from the volume bound alone, and the scale $\delta_j$ is absorbed by the supremum over radii (Lemma~\ref{L:GS21}).
+\item[(ii)] \emph{Duality against one positive operator.} The column square function of the pieces $\Ps jAx$ is computed against a positive test operator $b$; each scale is then bounded by $\tau(|X_j|^2B)$ with a single maximal majorant $B$ of $b$, so the vector-valued Fefferman--Stein inequality reduces to a scalar maximal inequality (Proposition~\ref{P:sq}).
+\item[(iii)] \emph{Randomisation.} The lower Littlewood--Paley bound in the correct norm follows from the identity $\mathbb E\sum_k\varepsilon_k\Th k\sum_j\varepsilon_j\Ps jz=\sum_j\Ps jz$, the multiplier bound and the reverse Khintchine inequality, without duality (Theorem~\ref{T:LPlowdir}).
+\end{enumerate}
+
+\paragraph{Related work and limitations.} Our proof uses no Calder\'on--Zygmund theory: no kernel regularity, no Calder\'on--Zygmund decomposition and no BMO or semigroup machinery. In its place we develop a Littlewood--Paley theory for the spectral decomposition (Theorem~C) and a square-function argument by duality. We are aware of the techniques of Junge, Mei and Parcet \cite{JMP}, based on cocycles, cross products, semigroup BMO spaces and noncommutative Calder\'on--Zygmund theory \cite{Par}, and of the methods of Sukochev and coauthors for Rademacher averages in noncommutative symmetric spaces \cite{LMS}; our technique is different. The smoothness condition of Theorem~B is the Lorentz--Sobolev condition $K(A)<\infty$ with $\frac n2<s<n$, the same for all $1<p<\infty$. The H\"ormander--Mikhlin theorems of \cite{JMP} assume derivative conditions of Mikhlin type on a lifted symbol, and the theorem of \cite{ART} for Fourier structures assumes an $L^r$ condition with $\frac1r=2|\frac1p-\frac12|$, whose index depends on $p$. In this sense the condition of Theorem~B is weaker and its conclusion stronger, under the following hypotheses, which we state explicitly. The Cauchy--Schwarz inequality for correlations (Hypothesis~\ref{H:CS}) is proved here only in the commutative case and must be checked in each noncommutative Fourier structure. The maximal inequality (Hypothesis~\ref{H:NM}) follows from the noncommutative maximal ergodic theorem of Junge and Xu \cite{JX} when the ball averages are dominated by a symmetric Markov semigroup. For $1<p<2$ the constant is $K(A^*)$, which equals $K(A)$ on $\Rn$ (Remark~\ref{R:Astar}). Finally, Definition~\ref{D:LP} asks the maps $T_j$ to be bijections with bounded Radon--Nikod\'ym derivatives; on a purely atomic spectrum this forces all bands to have the same measure, so dyadic decompositions of $\Z^n$ are not covered.
+
+\paragraph{Formalisation.} The argument is accompanied by a Lean~4 development based on Mathlib. The elementary lemmas (the reproducing identity, almost orthogonality, the weight comparison, the exponent and power-mean inequalities) are proved in Lean. The deductions of Theorems~A and~C from their analytic inputs are checked in Lean, with those inputs stated as fields of structures, and only the standard axioms are used. Theorem~B is proved on paper. Section~\ref{S:status} and Appendix~\ref{S:lean} give the details.
+
+\paragraph{Organisation.} The text explains, step by step, the proof of Theorem~A, and shows for each step which step of the proof of Grafakos and Slav\'ikov\'a \cite[Lemma~2.1 and Theorem~2.2]{GS} it corresponds to and what changes. Section~\ref{S:map} states the theorem and gives a map of the proof. Section~\ref{S:B} contains the definitions and the Littlewood--Paley lemmas that the proof uses. Sections~\ref{S:C}--\ref{S:proof} follow the proof: the bound at one scale, the correlation estimate, and the summation over scales. Section~\ref{S:LPtheory} proves Theorem~C. Section~\ref{S:nc} proves Theorem~B. Section~\ref{S:status} is a status table. The appendices contain the glossary of notation (Appendix~\ref{S:glossary}), the Lean correspondence, the detailed comparison with \cite{GS} and the material that the theorems do not need. The classical proof itself is recorded step by step in the companion \emph{Classical reference} (\texttt{classical.tex}), whose nodes \texttt{GS:\dots} are cited below.
+
+Each step of the proof is preceded by five items: \emph{Goal} (what is proved), \emph{Uses} (which earlier results), \emph{Role} (why the theorem needs it), \emph{GS} (its classical counterpart) and \emph{Change} (what is different here).
+
+\section{The theorem and a map of the proof}\label{S:map}
+
+The setting (Section~\ref{S:B}) replaces $\Rn$ and its Fourier transform by a Fourier structure $(\M,\Mh)$, the multiplier $T_\sigma$ by an operator $A$ affiliated with $\Mh$, and the dyadic operators $\Delta_j$, $\Delta_j^\Theta$ by the Littlewood--Paley pieces $\Ps j$, $\Th j$ of the spectrum of an abelian subalgebra $\mathcal Z\subseteq\Mh$. The constant $K$ of \cite{GS} becomes $K(A)$ in \eqref{E:K}. The proof uses three analytic conditions that do not follow from the standing assumptions (A1)--(A5): Minkowski's inequality over base points (Hypothesis~\ref{H:mink}), the Fefferman--Stein inequality (Hypothesis~\ref{H:FS}), and the upper Littlewood--Paley bound (Lemma~\ref{L:LPup}). Each comes in two forms: in form~(x) the maximal function acts on $x$, and in form~(y) it acts on the test element $y$.
+
+For $1<r<\infty$ we write $r'=\frac r{r-1}$ for the conjugate exponent, so that $\frac1r+\frac1{r'}=1$; in particular $p'$, $t'$ and $u'$ below. All notation is listed in Appendix~\ref{S:glossary}.
+
+\begin{theorem}[Endpoint estimate; {\cite[Theorem~2.2]{GS}}]\label{T:main}
+\lean{GSSpectral.CorrData.endpoint_corr, GSSpectral.CorrData.endpoint_corr_dual}
+\uses{H:mink,H:FS,L:LPup}
+Assume (A1)--(A5). Let $s\in(\frac n2,n)$, $q\in(\frac ns,2)$ and $1<p<\infty$, and suppose $K(A)<\infty$. Assume Hypotheses~\ref{H:mink} and~\ref{H:FS} in the same form, (x) or (y), and the upper Littlewood--Paley bound (Lemma~\ref{L:LPup}) for $r=p$ and $r=p'$. Then for all $x\in L^2\cap L^p(\M)$,
+\[
+\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,K(A)\,\|x\|_{L^p(\M)},\qquad
+C_{\rm corr}=C_q\,C_2\,C_{\rm FS}\,C_{\rm LP}(p)\,C_{\rm LP}(p'),
+\]
+with $C_{n/s}$ from Lemma~\ref{L:HY}, $C_q$ from Corollary~\ref{C:maxW}, $C_2$ and $C_{\rm FS}$ from Hypotheses~\ref{H:mink} and~\ref{H:FS}, and $C_{\rm LP}$ from Lemma~\ref{L:LPup}.
+\end{theorem}
+
+The case $K(A)=\infty$ is trivial. On $\Rn$ and on stratified groups the conditions of form~(x) hold for $p\ge2$ and those of form~(y) for $p\le2$; Fefferman--Stein needs the exponent to exceed $q$, and $q<2$. The proof is in Section~\ref{S:proof}.
+
+For noncommutative $\M$ the upper Littlewood--Paley bound in the column norm can fail for $r<2$, and so can the correlation estimate $(\mathrm C_p)$ on which the proof rests (Remark~\ref{R:Cpfails}). Section~\ref{S:nc} proves the same $L^p$ bound by a square-function route (Theorem~\ref{T:nc}): it uses Littlewood--Paley bounds only for exponents $\ge2$, and replaces Hypotheses~\ref{H:mink} and~\ref{H:FS} by Hypotheses~\ref{H:CS} and~\ref{H:NM}.
+
+\paragraph{The proof in one line.}
+Fix $x\in L^2\cap L^p(\M)$ and a test element $y\in L^2\cap L^{p'}(\M)$ with $\|y\|_{L^{p'}}\le1$, and put $X_j=\Th jx$, $Y_j=\Th jy$. With $W_j$ the weighted correlation at scale $j$ (Lemma~\ref{L:scale}),
+\[
+|\ip{Ax}{y}|
+\ \overset{(1)}{\le}\ \sum_j\big|\ip{\Ps jAX_j}{Y_j}\big|
+\ \overset{(2)}{\lesssim}\ K(A)\sum_j\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}
+\ \overset{(3)}{\lesssim}\ K(A)\,\|x\|_{L^p(\M)},
+\]
+where (1) is the decomposition into scales (Lemma~\ref{L:decomp}), (2) the one-scale bound (Lemma~\ref{L:onescale}, Section~\ref{S:C}) and (3) the correlation estimate (Proposition~\ref{P:Cp}, Section~\ref{S:max}). The norming property of $L^2\cap L^{p'}(\M)$ then gives the theorem (Proposition~\ref{P:reduce}, Section~\ref{S:proof}). The middle quantity, the \emph{correlation estimate} $(\mathrm C_p)$ (Definition~\ref{D:corr}), is the point where the operator $A$ has been removed and only $x$ and $y$ remain.
+
+\paragraph{Steps and their classical counterparts.} Each row is one stage of the proof.
+
+\medskip
 \noindent
-We rewrite the proof of the endpoint estimate of Grafakos and Slav\'ikov\'a \cite[Lemma~2.1 and Theorem~2.2]{GS} in the language of Fourier structures on von Neumann algebras \cite{ART}. The exposition follows the line of \cite[Section~2]{GS}, as recorded step by step in the companion \emph{Classical reference} (\texttt{classical.tex}): Lemma~\ref{L:GS21} is \cite[Lemma~2.1]{GS} at the origin, Theorem~\ref{T:main} is \cite[Theorem~2.2]{GS}, and the proof of Theorem~\ref{T:main} runs through the same four steps: lower Littlewood--Paley bound, pointwise bound, Fefferman--Stein inequality, upper Littlewood--Paley bound. Only the setting is changed. $\Rn$ and its Fourier transform are replaced by a Fourier structure (Definition~\ref{D:Fourier}), and the dyadic operators $\Delta_j$ by a Littlewood--Paley decomposition of the spectrum of an abelian subalgebra $\mathcal Z\subseteq\Mh$ (Definition~\ref{D:LP} and (A2)).
+\begin{tabular}{|p{0.27\linewidth}|p{0.27\linewidth}|p{0.36\linewidth}|}
+\hline
+\textbf{Step here} & \textbf{Step in \cite{GS}} & \textbf{Change} \\ \hline
+One scale: Lemmas~\ref{L:scale}, \ref{L:kernel}, \ref{L:onescale} & kernel formula, H\"older at a point, kernel bound (\texttt{GS:H12}, \texttt{GS:H4}) & pairing with $Y_j$ instead of evaluation at a point \\
+Lemma~2.1: Lemma~\ref{L:GS21}, Corollary~\ref{C:maxW} & Lemma~2.1 (\texttt{GS:L21o}, \texttt{GS:L21}) & applied once, at the origin, to the correlation \\
+Correlation estimate: Proposition~\ref{P:Cp} & Steps~2--4 of Theorem~2.2 (\texttt{GS:pw}, \texttt{GS:HFS}, \texttt{GS:HLP}) & dual form; Minkowski over base points after Lemma~2.1 \\
+Summation: Lemma~\ref{L:decomp}, Proposition~\ref{P:reduce} & Step~1 of Theorem~2.2 (\texttt{GS:HLP}, lower bound) & duality used directly \\
+Case $p<2$: form~(y) & adjoint $T_{\bar\sigma}$ & roles of $x$ and $y$ exchanged \\ \hline
+\end{tabular}
 
-The material is grouped by technique. Section~\ref{S:B} sets up the structures. Section~\ref{S:C} decomposes the pairing $\ip{Ax}{y}$ into scales and bounds the kernel at each scale. Section~\ref{S:max} collects every inequality with a maximal operator on the right side: \cite[Lemma~2.1]{GS} at the origin, its consequence for the correlation, Minkowski's inequality over base points, and the resulting pointwise bound. Section~\ref{S:LP} collects the Littlewood--Paley inequalities for $\Ps j$, $\Th j$ and the Fefferman--Stein inequality. Section~\ref{S:proof} states the endpoint estimate and proves it with these two techniques. Where the new setting forces a departure from \cite{GS}, the text says so; there are two such places: the pointwise bound becomes a bound for a pairing (Section~\ref{S:pw}), and the case $p<2$ is not obtained from the adjoint (Section~\ref{S:proof}). Appendix~\ref{S:lean} gives the status of the Lean formalization, and Appendix~\ref{S:compare} compares the two proofs node by node.
+\paragraph{Dependency graph.} Results of the main text and what their proofs use.
 
-\paragraph{Dependencies.} Lemma~\ref{L:GS21} uses only (A5). The proof of Theorem~\ref{T:main} uses Lemma~\ref{L:decomp} (from Lemma~\ref{L:repro}), Lemma~\ref{L:scale}, Lemma~\ref{L:kernel} (from Lemmas~\ref{L:HY} and~\ref{L:weight}), Lemma~\ref{L:onescale} (with Lemma~\ref{L:exponent}), Corollary~\ref{C:maxW} (from Lemma~\ref{L:GS21}), Lemma~\ref{L:colHolder} and Lemma~\ref{L:LPup}, together with three analytic inputs that are not derived from (A1)--(A5): Hypothesis~\ref{H:MT} (through Lemma~\ref{L:LPup}), Hypothesis~\ref{H:mink} and Hypothesis~\ref{H:FS}. In Lean the theorem is split into Propositions~\ref{P:reduce} and~\ref{P:Cp} (Section~\ref{S:leangroup}).
+\medskip
+\noindent
+\begin{tabular}{|p{0.26\linewidth}|p{0.66\linewidth}|}
+\hline
+\textbf{Result} & \textbf{Uses} \\ \hline
+Lemma~\ref{L:repro} & Definition~\ref{D:LP}, (A2) \\
+Lemma~\ref{L:LPup} & Hypothesis~\ref{H:MT}; $\M$ commutative or $r\ge2$ \\
+Lemma~\ref{L:kernel} & Lemmas~\ref{L:HY}, \ref{L:weight} \\
+Lemma~\ref{L:scale} & Definitions~\ref{D:Fourier}, \ref{D:LP}; \eqref{E:weakweight}, Lemma~\ref{L:kernel} \\
+Lemma~\ref{L:onescale} & Lemmas~\ref{L:scale}, \ref{L:exponent}, \ref{L:kernel} \\
+Lemma~\ref{L:GS21} & Definition~\ref{D:maxo}, (A5) \\
+Corollary~\ref{C:maxW} & Lemma~\ref{L:GS21} \\
+Proposition~\ref{P:Cp} & Corollary~\ref{C:maxW}, Hypothesis~\ref{H:mink}, Lemma~\ref{L:colHolder}, Hypothesis~\ref{H:FS}, Lemma~\ref{L:LPup} ($r=p,p'$) \\
+Lemma~\ref{L:decomp} & Lemma~\ref{L:repro} \\
+Proposition~\ref{P:reduce} & Lemmas~\ref{L:decomp}, \ref{L:onescale}; Definition~\ref{D:corr} \\
+Theorem~\ref{T:main} & Propositions~\ref{P:reduce}, \ref{P:Cp} \\
+Lemma~\ref{L:onescale2} & Lemmas~\ref{L:scale}, \ref{L:onescale}, \ref{L:GS21} \\
+Lemma~\ref{L:vs} & Lemma~\ref{L:onescale2}, Hypothesis~\ref{H:CS} \\
+Proposition~\ref{P:sq} & Lemma~\ref{L:vs}, Hypothesis~\ref{H:NM} \\
+Theorem~\ref{T:LPlowdir} & Lemma~\ref{L:repro}, Hypotheses~\ref{H:MT}, \ref{H:Kh} \\
+Theorem~\ref{T:nc} & Lemma~\ref{L:repro}, Theorems~\ref{T:LPup}, \ref{T:LPlowdir}, Proposition~\ref{P:sq} \\ \hline
+\end{tabular}
 
-\section{Setting}\label{S:B}
+\section{Minimal definitions and Littlewood--Paley lemmas}\label{S:B}
 
-This section replaces the setting of \cite{GS} (classical reference, Section~1): the Fourier transform on $\Rn$, the operators $\Delta_j$ and $\Delta_j^\Theta$ with $\Delta_j=\Delta_j\Delta_j^\Theta$, the constant $K$, and the maximal function $M_{L^q}$.
+This section replaces the setting of \cite{GS} (classical reference, Section~1): the Fourier transform on $\Rn$, the operators $\Delta_j$ and $\Delta_j^\Theta$ with $\Delta_j=\Delta_j\Delta_j^\Theta$, the constant $K$, and the square functions.
+
+\paragraph{Convention.} $a\lesssim b$ means $a\le Cb$, where $C$ depends only on $n$, $s$, $q$, $p$, $C_{\rm vol}$ and the constants of the conditions in force. Constants are written out only where they enter the statement of Theorem~\ref{T:main}.
+
+\subsection{Fourier structure and spectral Littlewood--Paley decomposition}
 
 Let $\M$ and $\Mh$ be von Neumann algebras with normal semifinite faithful traces $\tau$ and $\tauh$, and put $\mathcal N_\tau(\M)=\{x\in\M:\tau(x^*x)<\infty\}$, and similarly for $\Mh$.
 
@@ -29,7 +152,7 @@ By (iii) and polarization we have the Parseval identities
 \ip{x}{y}:=\tau(y^*x)=\tauh\big(\F[y]^*\F[x]\big),\qquad
 \tau\big(\Fi[b]^*\Fi[a]\big)=\tauh(b^*a).
 \end{equation}
-By (iv), an operator $B$ affiliated with $\Mh$ acts on $\M$ through the Fourier structure, $\F[Bx]=B\,\F[x]$; this is how multipliers act on $\M$. By (i), (iii) and density, $\F$ and $\Fi$ extend to contractions $L^1\to L^\infty$ and to unitaries $L^2\to L^2$.
+By (iv), an operator $B$ affiliated with $\Mh$ acts on $\M$ through $\F[Bx]=B\,\F[x]$; this is how multipliers act on $\M$. By (i), (iii) and density, $\F$ and $\Fi$ extend to contractions $L^1\to L^\infty$ and to unitaries $L^2\to L^2$.
 
 \begin{definition}[Littlewood--Paley decomposition {\cite{ART}}]\label{D:LP}
 \lean{GSSpectral.LPData}\leanok
@@ -39,10 +162,6 @@ E_i\cap E_k=\emptyset\quad\text{whenever }|i-k|\ge2,\qquad T_j^{-1}(E_j)=E_0\qua
 \]
 We put $\Psi_j=\Psi\circ T_j^{-1}$ and $\Ps j=\int_X^\oplus\Psi_j\,d\mu$.
 \end{definition}
-
-\begin{remark}[A gap found during formalization]\label{R:gap}
-The earlier version of this note, following \cite{ART}, required only $E_i\cap E_{i+2}=\emptyset$. That is not enough for the reproducing identity (Lemma~\ref{L:repro}): it allows $E_0\cap E_3\neq\emptyset$, and then $\Psi_3$ may be nonzero on $E_0$, so that $\Theta_0\neq1$ there. The condition above holds for dyadic annuli. The gap was found when formalizing Lemma~\ref{L:repro}.
-\end{remark}
 
 \subsection*{Standing assumptions}
 \begin{enumerate}
@@ -61,10 +180,18 @@ These are the decomposable operators in $\mathcal Z\subseteq\Mh$ given by multip
 \item[(A5)] (Length) $\D$ is a positive self-adjoint operator affiliated with $\M$ such that $\tau\big(\chi_{[0,R]}(\D)\big)\le C_{\rm vol}R^n$ for all $R>0$, for some $n\ge1$.
 \end{enumerate}
 
+\begin{description}
+\item[Goal.] The reproducing identity $\Ps j=\Ps j\Th j$.
+\item[Uses.] Definition~\ref{D:LP} and the partition of unity in (A2).
+\item[Role.] It localizes the pairing $\ip{Ax}{y}$ to the scales (Lemma~\ref{L:decomp}).
+\item[GS.] $\Delta_j=\Delta_j\Delta_j^\Theta$, that is, $\widehat\Theta=1$ on the support of $\widehat\Psi$.
+\item[Change.] None in substance; the support condition becomes the disjointness condition of Definition~\ref{D:LP} on the spectrum.
+\end{description}
+
 \begin{lemma}[Reproducing identity]\label{L:repro}
 \lean{GSSpectral.LPData.reproducing}\leanok
 \uses{D:LP}
-For every $j\in\Z$ and every $x\in X$ at which the partition of unity holds, $\Theta_j(x)\,\Psi_j(x)=\Psi_j(x)$. Consequently
+For every $j\in\Z$ and every $\omega\in X$ at which the partition of unity holds, $\Theta_j(\omega)\,\Psi_j(\omega)=\Psi_j(\omega)$. Consequently
 \begin{equation}\label{E:repro}
 \Ps j=\Ps j\,\Th j=\Th j\,\Ps j .
 \end{equation}
@@ -72,123 +199,169 @@ For every $j\in\Z$ and every $x\in X$ at which the partition of unity holds, $\T
 
 \begin{proof}
 \leanok
-Fix $x$. If $x\notin E_j$, then $\Psi_j(x)=0$ and both sides vanish. Let $x\in E_j$. Shifting the index, the family $\big(\Psi_{j+k}(x)\big)_{k\in\Z}$ is nonnegative and sums to $1$. If $|k|\ge2$ and $\Psi_{j+k}(x)\neq0$, then $x\in E_j\cap E_{j+k}$, which is empty by Definition~\ref{D:LP}, since $|j-(j+k)|=|k|\ge2$. So only $k\in\{-1,0,1\}$ contribute, and
+Fix $\omega$. If $\omega\notin E_j$, then $\Psi_j(\omega)=0$ and both sides vanish. Let $\omega\in E_j$. Shifting the index, the family $\big(\Psi_{j+k}(\omega)\big)_{k\in\Z}$ is nonnegative and sums to $1$. If $|k|\ge2$ and $\Psi_{j+k}(\omega)\neq0$, then $\omega\in E_j\cap E_{j+k}$, which is empty by Definition~\ref{D:LP}, since $|j-(j+k)|=|k|\ge2$. So only $k\in\{-1,0,1\}$ contribute, and
 \[
-\Theta_j(x)=\sum_{k=-1}^{1}\Psi_{j+k}(x)=\sum_{k\in\Z}\Psi_{j+k}(x)=1 .
+\Theta_j(\omega)=\sum_{k=-1}^{1}\Psi_{j+k}(\omega)=\sum_{k\in\Z}\Psi_{j+k}(\omega)=1 .
 \]
-Hence $\Theta_j(x)\Psi_j(x)=\Psi_j(x)$. Taking direct integrals over $X$ gives \eqref{E:repro}; the products commute because $\mathcal Z$ is abelian.
+Hence $\Theta_j(\omega)\Psi_j(\omega)=\Psi_j(\omega)$. Taking direct integrals over $X$ gives \eqref{E:repro}; the products commute because $\mathcal Z$ is abelian.
 \end{proof}
-
-\noindent\emph{Used in:} Lemma~\ref{L:decomp}, hence Proposition~\ref{P:reduce} and Corollary~\ref{C:LPlow}.
-
-\begin{lemma}[Almost orthogonality]\label{L:orth}
-\lean{GSSpectral.LPData.sum_theta_sq_le, GSSpectral.LPData.theta_le_one, GSSpectral.LPData.sum_theta}\leanok
-\uses{D:LP}
-For every $x\in X$ at which the partition of unity holds, $0\le\Theta_j(x)\le1$ for all $j$, $\sum_j\Theta_j(x)=3$, and the series $\sum_j\Theta_j(x)^2$ converges with
-\[
-\sum_{j\in\Z}\Theta_j(x)^2\le3 .
-\]
-\end{lemma}
-
-\begin{proof}
-\leanok
-The number $\Theta_j(x)$ is the sum of three terms of the nonnegative family $\big(\Psi_{j+k}(x)\big)_{k\in\Z}$, which sums to $1$; hence $0\le\Theta_j(x)\le1$. Summing over $j$,
-\[
-\sum_{j}\Theta_j(x)=\sum_{k=-1}^{1}\ \sum_{j}\Psi_{j+k}(x)=3 .
-\]
-Since $0\le\Theta_j(x)\le1$, we have $\Theta_j(x)^2\le\Theta_j(x)$. By comparison, $\sum_j\Theta_j(x)^2$ converges and is at most $\sum_j\Theta_j(x)=3$.
-\end{proof}
-
-\noindent\emph{Used in:} the bound $C_{\rm MT}(2)=3$ after Hypothesis~\ref{H:MT}.
 
 \begin{remark}[Role of $\Th j$]\label{R:Theta}
-The identity \eqref{E:repro} is used for two reasons.
-\begin{enumerate}
-\item \emph{It localizes the data.} By \eqref{E:repro}, $\ip{\Ps jAx}{y}=\ip{\Ps jAX_j}{Y_j}$ with $X_j=\Th jx$ and $Y_j=\Th jy$ (Lemma~\ref{L:decomp}). At scale $j$ only the parts of $x$ and $y$ with frequencies near $E_j$ enter. Without this, the full elements $x$ and $y$ would appear at every scale, and the sum over $j$ in Definition~\ref{D:corr} would diverge. The operator $\Ps j$ cannot do this by itself, because $\Psi_j^2\neq\Psi_j$; a factor equal to $1$ on the support of $\Psi_j$ is needed, and $\Theta_j$ is the sum of the three neighbouring pieces.
-\item \emph{It moves across the pairing.} $\Th j$ is self-adjoint and commutes with $A$, so it can be placed on either element of the pairing. This is how $Y_j$ appears.
-\end{enumerate}
-On $\Rn$, \eqref{E:repro} is the statement that $\widehat\Theta=\widehat\Psi(\cdot/2)+\widehat\Psi+\widehat\Psi(2\,\cdot)$ equals $1$ on the support of $\widehat\Psi$ \cite{GS}.
+By \eqref{E:repro}, $\ip{\Ps jAx}{y}=\ip{\Ps jAX_j}{Y_j}$ with $X_j=\Th jx$ and $Y_j=\Th jy$: at scale $j$ only the parts of $x$ and $y$ with frequencies near $E_j$ enter. Without this, the full elements $x$ and $y$ would appear at every scale, and the sum over $j$ in Definition~\ref{D:corr} would diverge. The operator $\Ps j$ cannot do this by itself, because $\Psi_j^2\neq\Psi_j$. Since $\Th j$ is self-adjoint and commutes with $A$, it can be placed on either element of the pairing; this is how $Y_j$ appears.
 \end{remark}
 
-\subsection*{The scale of a band}
+\subsection{Scale, Lorentz spaces and the smoothness constant}
+
 The scale of the band $E_j$ relative to the base band $E_0$ is read off from the spectrum:
 \begin{equation}\label{E:delta}
 \delta_j=\Big(\frac{\mu(E_j)}{\mu(E_0)}\Big)^{1/n}.
 \end{equation}
-On $\Rn$, $\mu(E_j)=2^{jn}\mu(E_0)$, so $\delta_j=2^j$. The number $\delta_j$ is the only way the scale reaches the space side: it appears in the weights $(1+\delta_j\D)^{\pm s}$ below.
+On $\Rn$, $\mu(E_j)=2^{jn}\mu(E_0)$, so $\delta_j=2^j$. The scale reaches the space side only through $\delta_j$, in the weights $(1+\delta_j\D)^{\pm s}$ below.
 
-\subsection*{Lorentz spaces}
-For a $\tau$-measurable operator $z$ let $\mu(t;z)$ be its generalized singular value function \cite{FK}, and for $1<r<\infty$
+For a $\tau$-measurable operator $z$ let $\lambda(t;z)$ be its generalized singular value function \cite{FK} (denoted $\mu_t(z)$ there; we keep $\mu$ for the measure on $X$), and for $1<r<\infty$
 \[
-\|z\|_{\Lor r1\M}=\int_0^\infty\mu(t;z)\,t^{\frac1r-1}\,dt,\qquad
-\|z\|_{\Lor r\infty\M}=\sup_{t>0}t^{\frac1r}\mu(t;z).
+\|z\|_{\Lor r1\M}=\int_0^\infty\lambda(t;z)\,t^{\frac1r-1}\,dt,\qquad
+\|z\|_{\Lor r\infty\M}=\sup_{t>0}t^{\frac1r}\lambda(t;z).
 \]
-We use three facts from \cite{FK}: $|\tau(ab)|\le\int_0^\infty\mu(t;a)\mu(t;b)\,dt$; $\mu(t;ab)\le\|a\|\,\mu(t;b)$; and $\mu(t;z^*)=\mu(t;z)$. By (A5), $\tau\big(\chi_{[0,R]}(\delta\D)\big)\le C_{\rm vol}(R/\delta)^n$, hence
+We use three facts from \cite{FK}: $|\tau(ab)|\le\int_0^\infty\lambda(t;a)\lambda(t;b)\,dt$; $\lambda(t;ab)\le\|a\|\,\lambda(t;b)$; and $\lambda(t;z^*)=\lambda(t;z)$. By (A5), $\tau\big(\chi_{[0,R]}(\delta\D)\big)\le C_{\rm vol}(R/\delta)^n$, hence
 \begin{equation}\label{E:weakweight}
-\|(1+\delta\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C_{\rm vol}^{s/n}\,\delta^{-s}\qquad\text{for every }\delta>0.
+\|(1+\delta\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\lesssim\delta^{-s}\qquad\text{for every }\delta>0.
 \end{equation}
 
-\begin{lemma}[Exponents]\label{L:exponent}
-\lean{GSSpectral.holder_exponent}\leanok
-Let $0<s<n$, $r=\frac ns$ and $r'=\frac r{r-1}$. Then $\frac1{r'}-1=-\frac sn$.
+For $\delta>0$ the Bessel potential at scale $\delta$, $\J^s_\delta=(1+\delta^2\D^2)^{s/2}$, is a positive self-adjoint operator affiliated with $\M$. By Definition~\ref{D:Fourier}(iv) it acts on $\Mh$ through the Fourier structure: for $b$ in its domain,
+\[
+\J^s_\delta b=\F\big[(1+\delta^2\D^2)^{s/2}\,\Fi[b]\big].
+\]
+For $\M=VN(\Rn)$ this is $(I-\delta^2\Delta)^{s/2}$ on $\Mh=L^\infty(\Rn)$. For $A$ as in (A3) define
+\begin{equation}\label{E:K}
+K(A)=\sup_{j\in\Z}\ \delta_j^{-s}\,\big\|\J^s_{\delta_j}\big[\Ps jA\big]\big\|_{\Lor{\frac ns}1\Mh}.
+\end{equation}
+The symbol piece $\Ps jA$ is measured at its own scale $\delta_j$, and the factor $\delta_j^{-s}$ normalizes the Lorentz norm to the base band $E_0$. For $\M=VN(\Rn)$, \eqref{E:K} is the constant $K$ of \cite{GS} (companion document).
+
+\subsection{Square functions}
+
+For a family $(z_j)_{j\in\Z}$ in $L^r(\M)$, $1\le r<\infty$, put
+\[
+\|(z_j)\|_{L^r(\M;\ell^2_c)}=\sup_{N\ge0}\Big\|\Big(\sum_{|j|\le N}z_j^*z_j\Big)^{\frac12}\Big\|_{L^r(\M)}\in[0,\infty].
+\]
+The partial sums increase with $N$ and $t\mapsto t^{1/2}$ is operator monotone, so the supremum is a limit. If $\M$ is commutative, this is the classical norm $\|(\sum_j|z_j|^2)^{1/2}\|_{L^r}$. Since $|z|^2=z^*z$, the families $(z_j)$ and $(|z_j|)$ have the same norm.
+
+\begin{description}
+\item[Goal.] H\"older's inequality for column square functions.
+\item[Uses.] H\"older's inequality in $L^p(\M\otimes M_{2N+1})$.
+\item[Role.] It turns the sum over scales in Proposition~\ref{P:Cp} into a product of two square functions.
+\item[GS.] Cauchy--Schwarz in $j$ and H\"older in the space variable; it is hidden in the $L^p(\ell^2)$ chain of \texttt{GS:T22}.
+\item[Change.] Column square functions replace $(\sum_j|g_j|^2)^{1/2}$.
+\end{description}
+
+\begin{lemma}[H\"older's inequality for column square functions]\label{L:colHolder}
+Let $1<p<\infty$, and let $(a_j)$ and $(b_j)$ be families in $L^p(\M)$ and $L^{p'}(\M)$. Then
+\[
+\sum_{j\in\Z}\big|\tau(b_j^*a_j)\big|\le\|(b_j)\|_{L^{p'}(\M;\ell^2_c)}\,\|(a_j)\|_{L^p(\M;\ell^2_c)} .
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $N$ and choose $c_j\in\mathbb C$, $|c_j|=1$, with $|\tau(b_j^*a_j)|=\tau\big((c_jb_j)^*a_j\big)$. In $\M\otimes M_{2N+1}(\mathbb C)$ with the trace $\tau\otimes\mathrm{Tr}$ consider the columns $A=\sum_{|j|\le N}a_j\otimes e_{j0}$ and $B=\sum_{|j|\le N}c_jb_j\otimes e_{j0}$. Then $B^*A=\sum_{|j|\le N}(c_jb_j)^*a_j\otimes e_{00}$, $|A|=(\sum_{|j|\le N}a_j^*a_j)^{1/2}\otimes e_{00}$, and likewise for $|B|$. H\"older's inequality in $L^p(\M\otimes M_{2N+1})$ gives
+\[
+\sum_{|j|\le N}\big|\tau(b_j^*a_j)\big|=(\tau\otimes\mathrm{Tr})(B^*A)\le\|B\|_{p'}\|A\|_p\le\|(b_j)\|_{L^{p'}(\M;\ell^2_c)}\,\|(a_j)\|_{L^p(\M;\ell^2_c)} .
+\]
+Let $N\to\infty$.
+\end{proof}
+
+For $r\ne2$ the square function of $(\Th jz)$ is controlled by a multiplier bound, as in the classical proof.
+
+\begin{hypothesis}[Rademacher multipliers]\label{H:MT}
+Let $1<r<\infty$. There is $C_{\rm MT}(r)$ such that for all $N\ge0$, all signs $\varepsilon_j\in\{-1,1\}$ and all $z\in L^2\cap L^r(\M)$,
+\[
+\Big\|\sum_{|j|\le N}\varepsilon_j\,\Th jz\Big\|_{L^r(\M)}\le C_{\rm MT}(r)\,\|z\|_{L^r(\M)} .
+\]
+\end{hypothesis}
+
+For $r=2$ it holds with $C_{\rm MT}(2)=3$, since $|\sum_j\varepsilon_j\Theta_j|\le\sum_j\Theta_j=3$ (Lemma~\ref{L:orth}). For $r\neq2$ it is supplied by a multiplier theorem applied to the symbols $\sum_{|j|\le N}\varepsilon_j\Theta_j$, uniformly in $N$ and $\varepsilon$: Mikhlin's theorem on $\Rn$, the theorem of Christ and Mauceri--Meda on stratified groups (companion document), or a H\"ormander--Mikhlin type theorem such as that of \cite{ART} when its hypotheses hold uniformly. Theorem~\ref{T:main} itself cannot be used here, since its proof uses Lemma~\ref{L:LPup}.
+
+\begin{description}
+\item[Goal.] The upper Littlewood--Paley bound for $\Th j$.
+\item[Uses.] Hypothesis~\ref{H:MT}; Khintchine's inequality (classical, or Lust-Piquard's \cite{LuP} for $r\ge2$).
+\item[Role.] It closes the chain in Proposition~\ref{P:Cp}, once on $L^p$ and once on $L^{p'}$.
+\item[GS.] The upper bound of \texttt{GS:HLP}, by the same route.
+\item[Change.] The multiplier bound is a hypothesis for general $\M$. For noncommutative $\M$ and $r<2$ the lemma is not proved (Remark~\ref{R:LPnc}); Theorem~\ref{T:main} assumes it for $r=p$ and $r=p'$.
+\end{description}
+
+\begin{lemma}[Upper Littlewood--Paley bound]\label{L:LPup}
+\uses{H:MT}
+Let $1<r<\infty$ and assume Hypothesis~\ref{H:MT} for $r$. If $\M$ is commutative or $r\ge2$, there is $C_{\rm LP}(r)$ such that
+\[
+\|(\Th jz)\|_{L^r(\M;\ell^2_c)}\le C_{\rm LP}(r)\,\|z\|_{L^r(\M)},\qquad z\in L^2\cap L^r(\M).
+\]
+\end{lemma}
+
+\begin{proof}
+\uses{T:LPup}
+This is Theorem~\ref{T:LPup}(i), with $C_{\rm LP}(r)=C_{\rm K}(r)\,C_{\rm MT}(r)$. Its other input, Hypothesis~\ref{H:Kh}, is the Khintchine inequality: classical for commutative $\M$, and due to Lust-Piquard \cite{LuP} for $r\ge2$.
+\end{proof}
+
+\section{The one-scale estimate}\label{S:C}
+
+Throughout, fix $s\in(\frac n2,n)$ and $q\in(\frac ns,2)$; this is possible because $s>\frac n2$. For $x,y\in L^2(\M)$ put $X_j=\Th jx$ and $Y_j=\Th jy$; on $\Rn$ these are $f_j=\Delta_j^\Theta f$ and $g_j=\Delta_j^\Theta g$.
+
+This section bounds one term $\ip{\Ps jAX_j}{Y_j}$ of the decomposition by $K(A)$ times a quantity that depends on $x$ and $y$ only, the weighted correlation $\delta_j^s\|W_j\|$. The three ingredients are a bound for the kernel of $\Ps jA$ (Lemmas~\ref{L:HY}--\ref{L:kernel}), the kernel formula (Lemma~\ref{L:scale}) and H\"older's inequality (Lemma~\ref{L:onescale}).
+
+\begin{description}
+\item[Goal.] A bound for the weighted kernel $K_j=(1+\delta_j\D)^{s}\,\Fi[\Ps jA]$ by $\delta_j^sK(A)$.
+\item[Uses.] Hausdorff--Young in Lorentz spaces (Lemma~\ref{L:HY}), the weight comparison (Lemma~\ref{L:weight}), Definition~\ref{D:Fourier}(iv).
+\item[Role.] This is the only place where $A$ enters; after it, $A$ appears only through $K(A)$.
+\item[GS.] \texttt{GS:H4}: $\|(1+|y'|)^sk_j\|_{\Lor{(\frac ns)'}1\Rn}\le CK$, by the same two steps.
+\item[Change.] None in substance; $\Fi$ replaces the inverse Fourier transform and the scale is $\delta_j$.
+\end{description}
+
+\begin{lemma}[Hausdorff--Young in Lorentz spaces]\label{L:HY}
+\uses{D:Fourier}
+For $1<r<2$ there is $C_r$ such that
+\[
+\|\Fi[b]\|_{\Lor{r'}1\M}\le C_r\|b\|_{\Lor r1\Mh}.
+\]
+\end{lemma}
+
+\begin{proof}
+By Definition~\ref{D:Fourier}(i) and (iii), $\Fi$ is bounded $L^1(\Mh)\to L^\infty(\M)$ and $L^2(\Mh)\to L^2(\M)$. Let $\theta=2/r'\in(0,1)$. Real interpolation of noncommutative $L^p$ spaces \cite{PX} gives $(L^1(\Mh),L^2(\Mh))_{\theta,1}=\Lor r1\Mh$ and $(L^\infty(\M),L^2(\M))_{\theta,1}=\Lor{r'}1\M$, with equivalent norms, since $\frac1r=1-\frac\theta2$ and $\frac1{r'}=\frac\theta2$.
+\end{proof}
+
+\begin{lemma}[Weight comparison]\label{L:weight}
+\lean{GSSpectral.weight_cmp}\leanok
+For $\delta,t,s\ge0$,
+\[
+(1+\delta t)^s\le2^{s/2}\,(1+\delta^2t^2)^{s/2}.
+\]
 \end{lemma}
 
 \begin{proof}
 \leanok
-$\frac1{r'}=\frac{r-1}r=1-\frac sn$.
+Put $u=\delta t\ge0$. Then $2(1+u^2)-(1+u)^2=(u-1)^2\ge0$, so $(1+u)^2\le2(1+u^2)$. Raising both sides to the power $\frac s2\ge0$ gives $(1+u)^s\le2^{s/2}(1+u^2)^{s/2}$, and $u^2=\delta^2t^2$.
 \end{proof}
 
-\noindent\emph{Used in:} the H\"older step \eqref{E:Holder} of Lemma~\ref{L:onescale}.
-
-\subsection*{The Bessel potential and the smoothness constant}
-For $\delta>0$ the Bessel potential at scale $\delta$,
+\begin{lemma}[Kernel bound]\label{L:kernel}
+\uses{L:HY,L:weight}
+For all $j$, with $K_j=(1+\delta_j\D)^{s}\,\Fi\big[\Ps jA\big]$ and $C_{n/s}$ from Lemma~\ref{L:HY},
 \[
-\J^s_\delta=(1+\delta^2\D^2)^{s/2},
-\]
-is a positive self-adjoint operator affiliated with $\M$. By Definition~\ref{D:Fourier}(iv) it acts on $\Mh$ through the Fourier structure: for $b$ in its domain, $\J^s_\delta b\in\Mh$ is determined by
-\[
-\Fi[\J^s_\delta b]=\J^s_\delta\cdot\Fi[b],\qquad\text{that is,}\qquad \J^s_\delta b=\F\big[(1+\delta^2\D^2)^{s/2}\,\Fi[b]\big].
-\]
-This mirrors the action of multipliers: $A$ is affiliated with $\Mh$ and acts on $\M$, while $\J^s_\delta$ is affiliated with $\M$ and acts on $\Mh$. For $VN(\Rn)$, $\J^s_\delta$ is multiplication by $(1+4\pi^2\delta^2|h|^2)^{s/2}$, and its action on $\Mh=L^\infty(\Rn)$ is $(I-\delta^2\Delta)^{s/2}$.
-For $A$ as in (A3) define
-\begin{equation}\label{E:K}
-K(A)=\sup_{j\in\Z}\ \delta_j^{-s}\,\big\|\J^s_{\delta_j}\big[\Ps jA\big]\big\|_{\Lor{\frac ns}1\Mh}.
-\end{equation}
-The symbol piece $\Ps jA$ is measured at its own scale $\delta_j$, and the factor $\delta_j^{-s}$ normalizes the Lorentz norm to the base band $E_0$: for a function $\varphi$ on $X$ and constant Jacobian, $\|\varphi\circ T_j^{-1}\|_{L^{n/s,1}(\mu)}=\delta_j^{s}\|\varphi\|_{L^{n/s,1}(\mu)}$. For $\M=VN(\Rn)$, \eqref{E:K} is the constant of \cite{GS} (see the companion document).
-
-\subsection*{What the setting replaces}\label{S:replace}
-
-\begin{enumerate}
-\item \emph{Evaluation at a point} $x$ is replaced by pairing with the test element $Y_j=\Th jy$ at each scale (Lemma~\ref{L:scale}(b)). Lorentz H\"older at a point becomes the trace inequality \eqref{E:Holder}.
-\item \emph{The change of variables} $\xi=2^j\xi'$ becomes the change of variables along $T_j$ of a scalar measure on the spectrum, from the base band $E_0$ (Lemma~\ref{L:scale}(a)). No dilation operators are used; the scale reaches $\M$ only through the number $\delta_j$ in \eqref{E:delta}.
-\item \emph{Fourier inversion and translations} are replaced by the Parseval identity used twice (\eqref{S:kernel}). The data enter only through the correlation $\G_j(x,y)$, the symbol only through its kernel $\Fi[\Ps jA]$.
-\item \emph{Translations} reappear only in Hypothesis~\ref{H:mink} (Minkowski's inequality over base points) and in the maximal function of Hypothesis~\ref{H:FS}. On $\Rn$, $\G_j(x,y)(h)=\int_{\Rn}g_j(v+h)\,\overline{f_j(v)}\,dv$ (companion document).
-\end{enumerate}
-
-\section{Scale decomposition and the kernel bound}\label{S:C}
-
-Throughout, fix $s\in(\frac n2,n)$ and $q\in(\frac ns,2)$; this is possible because $s>\frac n2$. For $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$ (or $x,y\in L^2(\M)$ where stated) put $X_j=\Th jx$ and $Y_j=\Th jy$; on $\Rn$ these are $f_j=\Delta_j^\Theta f$ and $g_j=\Delta_j^\Theta y$.
-
-\emph{Classical:} nodes \texttt{GS:H12} and \texttt{GS:H4}, \cite[(2.14)--(2.18)]{GS}: $\Delta_jT_\sigma f(x)=\int_{\Rn}f_j(x+2^{-j}y')\,k_j(y')\,dy'$, H\"older's inequality at the point $x$, and the bound $\|(1+|y'|)^sk_j\|_{\Lor{(\frac ns)'}1\Rn}\le CK$ from the weight comparison, Hausdorff--Young in Lorentz spaces and Bessel potentials. Without points, $\Delta_jT_\sigma f$ is paired with a test element $y$: Lemma~\ref{L:decomp} localizes the pairing to the scales, Lemma~\ref{L:scale}(b) is the kernel formula, Lemmas~\ref{L:HY}--\ref{L:kernel} bound the kernel, and the H\"older step becomes the trace inequality \eqref{E:Holder} of Lemma~\ref{L:onescale}.
-
-\begin{lemma}[Decomposition into scales]\label{L:decomp}
-\uses{L:repro}
-For $x,y\in L^2(\M)$ put $X_j=\Th jx$ and $Y_j=\Th jy$. Then
-\[
-\ip{Ax}{y}=\lim_{N\to\infty}\sum_{|j|\le N}\ip{\Ps jAX_j}{Y_j}.
+\|K_j\|_{\Lor{(\frac ns)'}1\M}\le 2^{s/2}C_{n/s}\,\delta_j^{s}\,K(A).
 \]
 \end{lemma}
 
 \begin{proof}
-Since $\Psi_i\ge0$ and $\sum_i\Psi_i=1$ a.e., the partial sums $\sum_{|j|\le N}\Ps j$ are bounded by $1$ and converge strongly to the identity on $L^2(\Mh)$; by \eqref{E:Parseval}, $\ip{Ax}{y}=\lim_N\sum_{|j|\le N}\ip{\Ps jAx}{y}$. By the reproducing identity \eqref{E:repro}, $\Ps j=\Ps j\Th j=\Th j\Ps j$. The operators $\Th j$ are self-adjoint and commute with the decomposable operator $A$ (Remark~\ref{R:Theta}). Therefore
-\[
-\ip{\Ps jAx}{y}=\ip{\Th j\Ps jA\Th jx}{y}=\ip{\Ps jA\Th jx}{\Th jy}=\ip{\Ps jAX_j}{Y_j}.
-\]
+By Lemma~\ref{L:weight}, the function $t\mapsto(1+\delta t)^s(1+\delta^2t^2)^{-s/2}$ is bounded by $2^{s/2}$ on $[0,\infty)$. Hence, by functional calculus, $\lambda(t;ab)\le\|a\|\lambda(t;b)$, $(1+\delta_j^2\D^2)^{s/2}\Fi[b]=\Fi[\J^s_{\delta_j}b]$ (Definition~\ref{D:Fourier}(iv)) and Lemma~\ref{L:HY}, we get for $b=\Ps jA$
+\begin{equation}\label{E:Kj}
+\|K_j\|_{\Lor{(\frac ns)'}1\M}\le 2^{s/2}\big\|\Fi[\J^s_{\delta_j}b]\big\|_{\Lor{(\frac ns)'}1\M}\le 2^{s/2}C_{n/s}\|\J^s_{\delta_j}b\|_{\Lor{\frac ns}1\Mh}\le 2^{s/2}C_{n/s}\,\delta_j^s\,K(A).
+\end{equation}
 \end{proof}
 
-
-\noindent\emph{Used in:} Step~1 of the proof of Theorem~\ref{T:main} (Proposition~\ref{P:reduce} in Lean); Corollary~\ref{C:LPlow} with $A=I$.\\
-\emph{Classical:} $T_\sigma f=\sum_j\Delta_jT_\sigma f$ and $\Delta_j=\Delta_j\Delta_j^\Theta$, used inside the pairing $\ip{\cdot}{y}$ instead of pointwise.
+\begin{description}
+\item[Goal.] Write the term at scale $j$ as a trace pairing of the kernel $K_j$ with the weighted correlation $W_j$ of $x$ and $y$.
+\item[Uses.] The Parseval identities \eqref{E:Parseval}, Definition~\ref{D:Fourier}(iv); for the justification, \eqref{E:weakweight} and \eqref{E:Kj}.
+\item[Role.] It separates $A$ (in $K_j$) from $x,y$ (in $W_j$). The quantity $W_j$ is what the correlation estimate controls.
+\item[GS.] \texttt{GS:H12}: $\Delta_jT_\sigma f(x)=\int_{\Rn}f_j(x+2^{-j}y')\,k_j(y')\,dy'$, and the change of variables $\xi=2^j\xi'$ \cite[(2.14)--(2.18)]{GS}.
+\item[Change.] There are no points: $\Delta_jT_\sigma f$ is paired with the test element $Y_j$, and Fourier inversion and translations are replaced by the Parseval identity used twice. Part~(a), the change of variables, is done on a scalar measure on the spectrum and is not used in the estimates (Appendix~\ref{S:compare}).
+\end{description}
 
 \begin{lemma}[One scale]\label{L:scale}
 \uses{D:Fourier,D:LP}
@@ -222,264 +395,387 @@ If $K(A)<\infty$, then
 \eqref{S:spec}: by \eqref{E:Parseval} and $\F[\Ps jAX_j]=\Ps jA\,\F[X_j]$, the left side equals
 \[
 \tauh\big(\F[Y_j]^*\,\Ps jA\,\F[X_j]\big).
-\] Since $B\mapsto\widehat{\chi_B}$ is a projection-valued measure commuting with $A$, $\nu_j$ is a complex measure of total variation at most $\|A\|\,\|X_j\|_2\|Y_j\|_2$, and $\tauh\big(\F[Y_j]^*\,\widehat\varphi A\,\F[X_j]\big)=\int_X\varphi\,d\nu_j$ for bounded $\varphi$, with $\widehat\varphi=\int^\oplus_X\varphi\,d\mu$. Take $\varphi=\Psi_j$.
-
-\eqref{S:base}: since $\Psi_j=\Psi\circ T_j^{-1}$, $\int_X\Psi\circ T_j^{-1}\,d\nu_j=\int_X\Psi\,d(T_j^*\nu_j)$ by the definition of the image measure, and $\Psi$ is supported in $E_0$. Only the scalar measure $\nu_j$ is moved; neither $A$ nor the elements of $\Mh$ are transported, so no identification of fibres over $X$ is needed. On $\Rn$, $d\nu_j=\sigma\,\widehat{f_j}\,\overline{\widehat{g_j}}\,d\xi$ with $f_j=\Delta_j^\Theta x$ and $g_j=\Delta_j^\Theta y$, and
-\[
-d\big(T_j^*\nu_j\big)(\xi')=2^{jn}\,\sigma(2^j\xi')\,\widehat{f_j}(2^j\xi')\,\overline{\widehat{g_j}(2^j\xi')}\,d\xi' .
 \]
-So the Jacobian $2^{jn}$ of \cite{GS} sits inside $T_j^*\nu_j$, and the symbol appears as $\widehat\Psi(\xi')\,\sigma(2^j\xi')$, the piece measured by $K$.
+Since $B\mapsto\widehat{\chi_B}$ is a projection-valued measure commuting with $A$, $\nu_j$ is a complex measure of total variation at most $\|A\|\,\|X_j\|_2\|Y_j\|_2$, and $\tauh\big(\F[Y_j]^*\,\widehat\varphi A\,\F[X_j]\big)=\int_X\varphi\,d\nu_j$ for bounded $\varphi$, with $\widehat\varphi=\int^\oplus_X\varphi\,d\mu$. Take $\varphi=\Psi_j$.
+
+\eqref{S:base}: since $\Psi_j=\Psi\circ T_j^{-1}$, $\int_X\Psi\circ T_j^{-1}\,d\nu_j=\int_X\Psi\,d(T_j^*\nu_j)$ by the definition of the image measure, and $\Psi$ is supported in $E_0$. Only the scalar measure $\nu_j$ is moved; neither $A$ nor the elements of $\Mh$ are transported.
 
 \eqref{S:kernel}: put $c=\F[Y_j]$, $b=\F[X_j]$ and $B=\Ps jA$. By traciality, $\tauh(c^*Bb)=\tauh\big((cb^*)^*B\big)$, and the second identity in \eqref{E:Parseval} with $cb^*$ and $B$ gives $\tau\big(\Fi[cb^*]^*\Fi[B]\big)$.
 
-To justify it: $cb^*\in L^1(\Mh)$ and $B\in L^1\cap L^\infty(\Mh)$, since $\mu(E_j)<\infty$ and $A$ is bounded. Moreover $\Fi[B]\in L^1(\M)$: indeed $\Fi[B]=(1+\delta_j\D)^{-s}K_j$, where $(1+\delta_j\D)^{-s}\in\Lor{\frac ns}\infty\M$ by \eqref{E:weakweight} and $K_j\in\Lor{(\frac ns)'}1\M$ by \eqref{E:Kj} below, so H\"older's inequality in Lorentz spaces applies. Approximating $cb^*$ in $L^1$ by elements of $L^1\cap L^2$, the left side converges because $B$ is bounded, and the right side converges because $\Fi$ is contractive $L^1\to L^\infty$ and $\Fi[B]\in L^1$.
+To justify it: $cb^*\in L^1(\Mh)$ and $B\in L^1\cap L^\infty(\Mh)$, since $\mu(E_j)<\infty$ and $A$ is bounded. Moreover $\Fi[B]\in L^1(\M)$: indeed $\Fi[B]=(1+\delta_j\D)^{-s}K_j$, where $(1+\delta_j\D)^{-s}\in\Lor{\frac ns}\infty\M$ by \eqref{E:weakweight} and $K_j\in\Lor{(\frac ns)'}1\M$ by \eqref{E:Kj}, so H\"older's inequality in Lorentz spaces applies. Approximating $cb^*$ in $L^1$ by elements of $L^1\cap L^2$, the left side converges because $B$ is bounded, and the right side converges because $\Fi$ is contractive $L^1\to L^\infty$ and $\Fi[B]\in L^1$.
 
-\eqref{S:weight} inserts $(1+\delta_j\D)^{-s}(1+\delta_j\D)^s$ and uses that $(1+\delta_j\D)^{-s}$ is self-adjoint. The scale of the weight is the scale $\delta_j$ of the band $E_j$.
+\eqref{S:weight} inserts $(1+\delta_j\D)^{-s}(1+\delta_j\D)^s$ and uses that $(1+\delta_j\D)^{-s}$ is self-adjoint.
 \end{proof}
 
+\begin{description}
+\item[Goal.] $|\ip{\Ps jAX_j}{Y_j}|\le c\,\delta_j^s\|W_j\|_{\Lor{\frac ns}\infty\M}$ with $c=2^{s/2}C_{n/s}K(A)$.
+\item[Uses.] Lemma~\ref{L:scale}(b), Lemma~\ref{L:exponent}, Lemma~\ref{L:kernel}.
+\item[Role.] It is the first inequality of the proof (Proposition~\ref{P:reduce}): $A$ is replaced by $K(A)$, scale by scale.
+\item[GS.] H\"older's inequality in $\Lor{\frac ns}\infty{}\times\Lor{(\frac ns)'}1{}$ at a fixed point $x$ (\texttt{GS:H12}), combined with \texttt{GS:H4}.
+\item[Change.] H\"older is applied to a trace instead of at a point, in the same variable ($y'$ is the variable of $\M=VN(\Rn)$).
+\end{description}
 
-\noindent\emph{Used in:} part (b), identity \eqref{S:weight}, in Lemma~\ref{L:onescale}; $\G_j$ and $W_j$ enter Corollary~\ref{C:maxW} and Definition~\ref{D:corr}. Part (a) is not used in the estimates. It explains their normalization: passing from $E_j$ to $E_0$ is what turns the scale-$j$ quantities $\delta_j^{-s}\|\J^s_{\delta_j}[\Ps jA]\|$ and $\delta_j^{s}\|W_j\|$ into unit-scale quantities, as in the case $\M=VN(\Rn)$ (companion document).\\
-\emph{Classical:} (a) is the change of variables $\xi=2^j\xi'$ of \cite[(2.14)--(2.16)]{GS}, done along $T_j$ on the scalar measure $\nu_j$ instead of by dilation of functions. (b) is the kernel formula of \cite[(2.17)--(2.18)]{GS} (\texttt{GS:H12}), with Fourier inversion and translations replaced by the Parseval identity used twice, \eqref{S:kernel}.
-
-
-\begin{lemma}[Hausdorff--Young in Lorentz spaces]\label{L:HY}
-\uses{D:Fourier}
-For $1<r<2$ there is $C_r$ such that
-\[
-\|\Fi[b]\|_{\Lor{r'}1\M}\le C_r\|b\|_{\Lor r1\Mh}.
-\]
-\end{lemma}
-
-\begin{proof}
-By Definition~\ref{D:Fourier}(i) and (iii), $\Fi$ is bounded $L^1(\Mh)\to L^\infty(\M)$ and $L^2(\Mh)\to L^2(\M)$. Let $\theta=2/r'\in(0,1)$. Real interpolation of noncommutative $L^p$ spaces \cite{PX} gives $(L^1(\Mh),L^2(\Mh))_{\theta,1}=\Lor r1\Mh$ and $(L^\infty(\M),L^2(\M))_{\theta,1}=\Lor{r'}1\M$, with equivalent norms, since $\frac1r=1-\frac\theta2$ and $\frac1{r'}=\frac\theta2$.
-\end{proof}
-
-\noindent\emph{Used in:} Lemma~\ref{L:kernel} with $r=\frac ns$.
-
-\begin{lemma}[Weight comparison]\label{L:weight}
-\lean{GSSpectral.weight_cmp}\leanok
-For $\delta,t,s\ge0$,
-\[
-(1+\delta t)^s\le2^{s/2}\,(1+\delta^2t^2)^{s/2}.
-\]
+\begin{lemma}[Exponents]\label{L:exponent}
+\lean{GSSpectral.holder_exponent}\leanok
+Let $0<s<n$, $r=\frac ns$ and $r'=\frac r{r-1}$. Then $\frac1{r'}-1=-\frac sn$.
 \end{lemma}
 
 \begin{proof}
 \leanok
-Put $u=\delta t\ge0$. Then $2(1+u^2)-(1+u)^2=(u-1)^2\ge0$, so $(1+u)^2\le2(1+u^2)$. Raising both sides to the power $\frac s2\ge0$ gives $(1+u)^s\le2^{s/2}(1+u^2)^{s/2}$, and $u^2=\delta^2t^2$.
+$\frac1{r'}=\frac{r-1}r=1-\frac sn$.
 \end{proof}
-
-\noindent\emph{Used in:} Lemma~\ref{L:kernel}.
-
-\begin{lemma}[Kernel bound]\label{L:kernel}
-\uses{L:HY,L:weight}
-For all $j$, with $C_{n/s}$ from Lemma~\ref{L:HY},
-\[
-\|K_j\|_{\Lor{(\frac ns)'}1\M}\le 2^{s/2}C_{n/s}\,\delta_j^{s}\,K(A).
-\]
-\end{lemma}
-
-\begin{proof}
-By Lemma~\ref{L:weight}, the function $t\mapsto(1+\delta t)^s(1+\delta^2t^2)^{-s/2}$ is bounded by $2^{s/2}$ on $[0,\infty)$. Hence, by functional calculus, $\mu(t;ab)\le\|a\|\mu(t;b)$, $(1+\delta_j^2\D^2)^{s/2}\Fi[b]=\Fi[\J^s_{\delta_j}b]$ (Definition~\ref{D:Fourier}(iv)) and Lemma~\ref{L:HY}, we get for $b=\Ps jA$
-\begin{equation}\label{E:Kj}
-\|K_j\|_{\Lor{(\frac ns)'}1\M}\le 2^{s/2}\big\|\Fi[\J^s_{\delta_j}b]\big\|_{\Lor{(\frac ns)'}1\M}\le 2^{s/2}C_{n/s}\|\J^s_{\delta_j}b\|_{\Lor{\frac ns}1\Mh}\le 2^{s/2}C_{n/s}\,\delta_j^s\,K(A).
-\end{equation}
-\end{proof}
-
-\noindent\emph{Used in:} Lemma~\ref{L:onescale}; also in the justification of \eqref{S:kernel}.\\
-\emph{Classical:} \texttt{GS:H4}, the same two steps: Lemma~\ref{L:weight} is the comparison $(1+|y'|)^s\le2^{s/2}(1+|y'|^2)^{s/2}$, and Lemma~\ref{L:HY} is the Hausdorff--Young step.
 
 \begin{lemma}[One-scale bound]\label{L:onescale}
 \uses{L:scale,L:exponent,L:kernel}
-Let $x,y\in L^2(\M)$ and $j\in\Z$, with $W_j$ as in Lemma~\ref{L:scale}(b), and put $c=2^{s/2}C_{n/s}K(A)\ge0$. Then
+Let $x,y\in L^2(\M)$, $j\in\Z$ and $K(A)<\infty$, with $W_j$ as in Lemma~\ref{L:scale}(b), and put $c=2^{s/2}C_{n/s}K(A)\ge0$. Then
 \begin{equation}\label{E:onescale}
 \big|\ip{\Ps jAX_j}{Y_j}\big|\le c\,\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}.
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-Lemma~\ref{L:scale}(b) gives $\ip{\Ps jAX_j}{Y_j}=\tau(W_j^*K_j)$. By the trace inequality, $\mu(t;W_j^*)=\mu(t;W_j)$ and Lemma~\ref{L:exponent},
+Lemma~\ref{L:scale}(b) gives $\ip{\Ps jAX_j}{Y_j}=\tau(W_j^*K_j)$. By the trace inequality, $\lambda(t;W_j^*)=\lambda(t;W_j)$ and Lemma~\ref{L:exponent} (which identifies $t^{\frac1{r'}-1}$ in the $\Lor{r'}1{}$ norm with $t^{-\frac sn}$, $r=\frac ns$),
 \begin{equation}\label{E:Holder}
-|\tau(W_j^*K_j)|\le\int_0^\infty\mu(t;W_j)\mu(t;K_j)\,dt
+|\tau(W_j^*K_j)|\le\int_0^\infty\lambda(t;W_j)\lambda(t;K_j)\,dt
 \le\|W_j\|_{\Lor{\frac ns}\infty\M}\,\|K_j\|_{\Lor{(\frac ns)'}1\M}.
 \end{equation}
-With Lemma~\ref{L:kernel},
-\[
-\big|\ip{\Ps jAX_j}{Y_j}\big|\le\|W_j\|_{\Lor{\frac ns}\infty\M}\cdot2^{s/2}C_{n/s}\,\delta_j^s\,K(A)=c\,\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}.
-\]
+Lemma~\ref{L:kernel} bounds the last factor by $2^{s/2}C_{n/s}\delta_j^sK(A)$, which gives \eqref{E:onescale}.
 \end{proof}
 
-\noindent\emph{Used in:} \eqref{E:pw}, hence Step~2 of the proof of Theorem~\ref{T:main}; Proposition~\ref{P:reduce}. (In Lean this is the local step \texttt{hscale} in the proof of \texttt{EndpointData.endpoint}, from the fields \texttt{holder} and \texttt{kernel}; it is not a separate declaration.)\\
-\emph{Classical:} \texttt{GS:H12} with \texttt{GS:H4}. H\"older in $L^{\frac ns,\infty}\times L^{(\frac ns)',1}$ is applied to a trace instead of at a fixed point $x$, in the same variable ($y'$ is the variable of $\M=VN(\Rn)$).
+\section{The correlation estimate}\label{S:max}
 
+After Lemma~\ref{L:onescale}, the operator $A$ has disappeared, and what remains to bound is the sum over scales of the weighted correlations. This section proves that bound.
 
-\section{Estimates by the maximal operator}\label{S:max}
+\begin{definition}[Correlation estimate $(\mathrm C_p)$]\label{D:corr}
+\lean{GSSpectral.EndpointData.Cp}\leanok
+\uses{L:scale}
+Let $1<p<\infty$. We say that $(\mathrm C_p)$ holds with constant $C_{\rm corr}$ if for all $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$ the series below converges and
+\[
+\sum_{j\in\Z}\delta_j^{s}\,\big\|(1+\delta_j\D)^{-s}\,\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}\le C_{\rm corr}\,\|x\|_{L^p(\M)}\,\|y\|_{L^{p'}(\M)}.
+\]
+\end{definition}
 
-This section collects the inequalities whose right side is a maximal operator. They form a chain: \cite[Lemma~2.1]{GS} at the origin bounds a weighted Lorentz norm by the maximal operator at the origin $\mathfrak M_q$ (Lemma~\ref{L:GS21}); applied to the correlation $\G_j(x,y)$ it bounds $\delta_j^s\|W_j\|$ by $\mathfrak M_q(\G_j(x,y)^*)$ (Corollary~\ref{C:maxW}); Minkowski's inequality over base points bounds this by $\tau(|Y_j|\,\mathfrak MX_j)$, with a maximal function $\mathfrak M$ with moving centre (Hypothesis~\ref{H:mink}); with Lemma~\ref{L:onescale} the chain gives the pointwise bound \eqref{E:pw}.
+The summand is $\delta_j^s\|W_j\|_{\Lor{\frac ns}\infty\M}$ with $W_j$ from Lemma~\ref{L:scale}(b). In \cite{GS} this quantity has no name: there, Lemma~2.1 is applied at each point before any norm is taken (\texttt{GS:pw}).
 
-\emph{Classical:} nodes \texttt{GS:L21o}, \texttt{GS:L21} and \texttt{GS:pw}.
+\subsection{The analytic conditions}\label{S:cond}
 
-\cite{GS} reduce their Lemma~2.1 to $j=0$ and to the point $x=0$. Balls centred at the origin are available in every $\M$: they are the spectral projections $\chi_{[0,r]}(\D)$ of the length operator, and their trace is at most $C_{\rm vol}r^n$ by (A5). The maximal operator at the origin is therefore defined in general.
+The proof of $(\mathrm C_p)$ uses, besides results proved here, two conditions that do not follow from (A1)--(A5), and the upper Littlewood--Paley bound (Lemma~\ref{L:LPup}) for $r=p$ and $r=p'$, which is proved here only when $\M$ is commutative or $r\ge2$. The conditions involve a map $\Mx$ (the maximal function with moving centre) that assigns to every $z\in L^2\cap L^p(\M)$ in form~(x), resp.\ every $z\in L^2\cap L^{p'}(\M)$ in form~(y), a positive $\tau$-measurable operator $\Mx z$. On $\Rn$ and on stratified groups $\Mx=M_{L^q}$, and $(\Mx z)(v)$ is, up to a constant, the maximal operator at the origin (Definition~\ref{D:maxo}) of the translate of $z$ by $v$.
+
+\begin{hypothesis}[Minkowski's inequality over base points]\label{H:mink}
+Let $1<p<\infty$. There is $C_2$ such that for all $j\in\Z$, $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$,
+\begin{align*}
+\text{(x)}&\quad \Mx_q\big(\G_j(x,y)^*\big)\le C_2\,\tau\big(|Y_j|\;\Mx X_j\big),\qquad\text{resp.}\\
+\text{(y)}&\quad \Mx_q\big(\G_j(x,y)^*\big)\le C_2\,\tau\big(|X_j|\;\Mx Y_j\big).
+\end{align*}
+\end{hypothesis}
+
+On $\Rn$ the correlation is an average over base points, $\G_j(x,y)(h)=\int_{\Rn}g_j(v)\,\overline{f_j(v-h)}\,dv=\int_{\Rn}g_j(u+h)\,\overline{f_j(u)}\,du$, and Minkowski's inequality in $L^q(\{2\pi|h|\le r\})$ gives both forms (companion document). This is the only place where translations are used. Used in: \eqref{E:step1}.
+
+\begin{hypothesis}[Fefferman--Stein inequality]\label{H:FS}
+Let $1<p<\infty$. There is $C_{\rm FS}$ such that for all $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$,
+\begin{align*}
+\text{(x)}&\quad\|(\Mx X_j)\|_{L^p(\M;\ell^2_c)}\le C_{\rm FS}\,\|(X_j)\|_{L^p(\M;\ell^2_c)},\qquad\text{resp.}\\
+\text{(y)}&\quad\|(\Mx Y_j)\|_{L^{p'}(\M;\ell^2_c)}\le C_{\rm FS}\,\|(Y_j)\|_{L^{p'}(\M;\ell^2_c)}.
+\end{align*}
+\end{hypothesis}
+
+On $\Rn$ and on stratified groups this is the vector-valued Fefferman--Stein inequality in $L^{r/q}(\ell^{2/q})$ applied to $(|X_j|^q)$, resp.\ $(|Y_j|^q)$, with $r=p$, resp.\ $r=p'$; it is valid when $\frac rq>1$, in particular for $r\ge2$, since $\frac2q>1$. Used in: Step~(iii) of the proof of Proposition~\ref{P:Cp}.
+
+\subsection{Lemma 2.1 at the origin}
+
+\cite{GS} reduce their Lemma~2.1 to $j=0$ and to the point $x=0$. Balls centred at the origin are available in every $\M$: they are the spectral projections $\chi_{[0,r]}(\D)$ of the length operator, and their trace is at most $C_{\rm vol}r^n$ by (A5).
 
 \begin{definition}[Maximal operator at the origin]\label{D:maxo}
 For $q\ge1$ and a $\tau$-measurable operator $z$ put
 \[
-\mathfrak M_q(z)=\sup_{r>0}\Big(r^{-n}\,\big\|z\,\chi_{[0,r]}(\D)\big\|_{L^q(\M)}^q\Big)^{\frac1q}\in[0,\infty].
+\Mx_q(z)=\sup_{r>0}\Big(r^{-n}\,\big\|z\,\chi_{[0,r]}(\D)\big\|_{L^q(\M)}^q\Big)^{\frac1q}\in[0,\infty].
 \]
 \end{definition}
 
-On $\Rn$, where $\D$ is multiplication by $2\pi|h|$, $\mathfrak M_q(F)=(2\pi)^{-n/q}\omega_n^{1/q}\,M_{L^q}F(0)$; on a stratified group, with $\D=|h|$, $\mathfrak M_q(F)=|B_1|^{1/q}\,M_{L^q}F(e)$. The value at another point $v$ is $\mathfrak M_q$ of the translate $F(v+\cdot)$; this needs translations, which (A1)--(A5) do not provide.
+On $\Rn$, where $\D$ is multiplication by $2\pi|h|$, $\Mx_q(F)$ is a constant multiple of $M_{L^q}F(0)$; on a stratified group, with $\D=|h|$, of $M_{L^q}F(e)$.
 
+\begin{description}
+\item[Goal.] $\delta^s\|z(1+\delta\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\lesssim\Mx_q(z)$, uniformly in $\delta>0$.
+\item[Uses.] (A5) and Definition~\ref{D:maxo} only.
+\item[Role.] It bounds the weighted correlation at scale $j$ by a maximal quantity (Corollary~\ref{C:maxW}), which is the first step in the proof of $(\mathrm C_p)$.
+\item[GS.] Lemma~2.1 at $j=0$, $x=0$ (\cite[(2.4)]{GS}, \texttt{GS:L21o}), and its dilation part (\texttt{GS:L21}).
+\item[Change.] Balls $B(0,r)$ become $\chi_{[0,r]}(\D)$. The translation part of \texttt{GS:L21} has no counterpart, since (A1)--(A5) provide no translations; it is replaced by Hypothesis~\ref{H:mink}.
+\end{description}
 
 \begin{lemma}[{\cite[Lemma~2.1]{GS}} at the origin]\label{L:GS21}
 \uses{D:maxo}
 Assume (A5), $0<s<n$ and $\frac ns<q\le2$. There is $C(n,s,q)$ such that for every $\delta>0$ and every $\tau$-measurable $z$,
 \[
-\delta^s\,\big\|z\,(1+\delta\D)^{-s}\big\|_{\Lor{\frac ns}\infty\M}\le C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}\,\mathfrak M_q(z).
+\delta^s\,\big\|z\,(1+\delta\D)^{-s}\big\|_{\Lor{\frac ns}\infty\M}\le C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}\,\Mx_q(z).
 \]
 \end{lemma}
 
 \begin{proof}
-We use the following facts on generalized singular values \cite{FK}: $\mu(t_1+t_2;a+b)\le\mu(t_1;a)+\mu(t_2;b)$; $\mu(t;a)=\inf\{\|aE\|:E\text{ a projection},\ \tau(1-E)\le t\}$; Chebyshev's inequality $t\,\mu(t;a)^q\le\|a\|_q^q$; $\|ab\|_q\le\|a\|_q\|b\|$ for bounded $b$; and the $\rho$-triangle inequality $\|\sum_ka_k\|_\rho^\rho\le\sum_k\|a_k\|_\rho^\rho$ for $0<\rho\le1$, with the Fatou property for increasing sums of positive operators.
+In this proof $\lesssim$ hides constants that depend only on $n$, $s$ and $q$. We use the following facts on generalized singular values \cite{FK}: $\lambda(t_1+t_2;a+b)\le\lambda(t_1;a)+\lambda(t_2;b)$; $\lambda(t;a)=\inf\{\|aE\|:E\text{ a projection},\ \tau(1-E)\le t\}$; Chebyshev's inequality $t\,\lambda(t;a)^q\le\|a\|_q^q$; $\|ab\|_q\le\|a\|_q\|b\|$ for bounded $b$; and the $\rho$-triangle inequality $\|\sum_ka_k\|_\rho^\rho\le\sum_k\|a_k\|_\rho^\rho$ for positive $a_k$ and $0<\rho\le1$, with the Fatou property for increasing sums of positive operators.
 
 \emph{(a) Splitting, $\delta=1$.} Suppose $\tau(\chi_{[0,R]}(\D))\le VR^n$ for all $R>0$. For $K\in\Z$ put $Q_K=\chi_{[0,2^K)}(\D)$ and $P_k=\chi_{[2^k,2^{k+1})}(\D)$, so $1=Q_K+\sum_{k\ge K}P_k$. Let $w=z(1+\D)^{-s}$ and write $w=wQ_K+b$ with $b=w(1-Q_K)$.
 
-\emph{(b) The near part.} With $E=1-Q_K$ we have $wQ_KE=0$ and $\tau(1-E)=\tau(Q_K)\le V2^{Kn}$. Hence $\mu(t;wQ_K)=0$ for $t\ge V2^{Kn}$.
+\emph{(b) The near part.} With $E=1-Q_K$ we have $wQ_KE=0$ and $\tau(1-E)=\tau(Q_K)\le V2^{Kn}$. Hence $\lambda(t;wQ_K)=0$ for $t\ge V2^{Kn}$.
 
 \emph{(c) The far part (dyadic annuli).} Put $a_k=zP_k(1+\D)^{-s}$. Since the $P_k$ are orthogonal and commute with $\D$, $bb^*=\sum_{k\ge K}a_ka_k^*$. The $\rho$-triangle inequality with $\rho=\frac q2\le1$ gives $\|b\|_q^q=\|bb^*\|_{q/2}^{q/2}\le\sum_{k\ge K}\|a_ka_k^*\|_{q/2}^{q/2}=\sum_{k\ge K}\|a_k\|_q^q$. Since $a_k=z\,\chi_{[0,2^{k+1}]}(\D)\cdot P_k(1+\D)^{-s}$ and $\|P_k(1+\D)^{-s}\|\le2^{-ks}$,
 \[
-\|a_k\|_q\le2^{-ks}\,\big\|z\,\chi_{[0,2^{k+1}]}(\D)\big\|_q\le2^{-ks}\,2^{(k+1)n/q}\,\mathfrak M_q(z).
+\|a_k\|_q\le2^{-ks}\,\big\|z\,\chi_{[0,2^{k+1}]}(\D)\big\|_q\le2^{-ks}\,2^{(k+1)n/q}\,\Mx_q(z).
 \]
 Since $q>\frac ns$, the series is geometric:
 \[
-\|b\|_q^q\le\frac{2^n}{1-2^{\,n-sq}}\,2^{K(n-sq)}\,\mathfrak M_q(z)^q ,
-\qquad\text{and}\qquad \mu(t;b)\le t^{-\frac1q}\,\|b\|_q .
+\|b\|_q^q\lesssim2^{K(n-sq)}\,\Mx_q(z)^q ,
+\qquad\text{and}\qquad \lambda(t;b)\le t^{-\frac1q}\,\|b\|_q .
 \]
 
-\emph{(d) Choice of the scale $K$.} Fix $t>0$ and choose $K\in\Z$ with $V2^{Kn}\le\frac t2<V2^{(K+1)n}$. By (b), $\mu(\frac t2;wQ_K)=0$, so by (c)
+\emph{(d) Choice of the scale $K$.} Fix $t>0$ and choose $K\in\Z$ with $V2^{Kn}\le\frac t2<V2^{(K+1)n}$. By (b), $\lambda(\frac t2;wQ_K)=0$, so by (c)
 \[
-\mu(t;w)\le\mu(\tfrac t2;b)\le\big(\tfrac t2\big)^{-\frac1q}\Big(\frac{2^n}{1-2^{\,n-sq}}\Big)^{\frac1q}2^{K(\frac nq-s)}\,\mathfrak M_q(z).
+\lambda(t;w)\le\lambda(\tfrac t2;b)\lesssim t^{-\frac1q}\,2^{K(\frac nq-s)}\,\Mx_q(z).
 \]
-Since $\frac nq-s<0$ and $2^{K+1}>(\frac t{2V})^{1/n}$, we have $2^{K(\frac nq-s)}\le2^{s-\frac nq}(\frac t{2V})^{\frac1q-\frac sn}$. Therefore
+Since $\frac nq-s<0$ and $2^{K+1}>(\frac t{2V})^{1/n}$, we have $2^{K(\frac nq-s)}\lesssim(\frac tV)^{\frac1q-\frac sn}$. Therefore $t^{\frac sn}\lambda(t;w)\lesssim V^{\frac sn-\frac1q}\,\Mx_q(z)$ for every $t>0$, that is,
 \[
-t^{\frac sn}\,\mu(t;w)\le C(n,s,q)\,V^{\frac sn-\frac1q}\,\mathfrak M_q(z),\qquad C(n,s,q)=2^{\,s-\frac nq+\frac sn}\Big(\frac{2^n}{1-2^{\,n-sq}}\Big)^{\frac1q},
+\|z(1+\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C(n,s,q)\,V^{\frac sn-\frac1q}\,\Mx_q(z).
 \]
-for every $t>0$, that is $\|z(1+\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C(n,s,q)\,V^{\frac sn-\frac1q}\,\mathfrak M_q(z)$. Since $K$ runs over all of $\Z$, the separate estimate on the unit ball in \cite{GS} is not needed.
+Since $K$ runs over all of $\Z$, the separate estimate on the unit ball in \cite{GS} is not needed.
 
-\emph{(e) The dilation.} The operator $\delta\D$ satisfies (A5) with $V'=C_{\rm vol}\delta^{-n}$, since $\chi_{[0,R]}(\delta\D)=\chi_{[0,R/\delta]}(\D)$. For the same reason, the maximal operator defined with $\delta\D$ in place of $\D$ equals $\delta^{-n/q}\mathfrak M_q(z)$. Applying (d) to $\delta\D$,
+\emph{(e) The dilation.} The operator $\delta\D$ satisfies (A5) with $V'=C_{\rm vol}\delta^{-n}$, since $\chi_{[0,R]}(\delta\D)=\chi_{[0,R/\delta]}(\D)$. For the same reason, the maximal operator defined with $\delta\D$ in place of $\D$ equals $\delta^{-n/q}\Mx_q(z)$. Applying (d) to $\delta\D$,
 \[
-\big\|z(1+\delta\D)^{-s}\big\|_{\Lor{\frac ns}\infty\M}\le C(n,s,q)\,\big(C_{\rm vol}\delta^{-n}\big)^{\frac sn-\frac1q}\,\delta^{-\frac nq}\,\mathfrak M_q(z)=C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}\,\delta^{-s}\,\mathfrak M_q(z).
+\big\|z(1+\delta\D)^{-s}\big\|_{\Lor{\frac ns}\infty\M}\le C(n,s,q)\,\big(C_{\rm vol}\delta^{-n}\big)^{\frac sn-\frac1q}\,\delta^{-\frac nq}\,\Mx_q(z)=C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}\,\delta^{-s}\,\Mx_q(z).
 \]
 The factor $\delta^s$ cancels exactly.
 \end{proof}
 
-The spectral Littlewood--Paley decomposition fixes the scale $\delta_j$; the supremum over all radii $r$ in $\mathfrak M_q$ absorbs it, so the bound does not depend on $j$. For $z=1$ the lemma recovers the bound \eqref{E:weakweight}.
-
-\noindent\emph{Used in:} Corollary~\ref{C:maxW}, hence Step~2 of the proof of Theorem~\ref{T:main}.\\
-\emph{Classical:} parts (a)--(d) are \cite[(2.4)]{GS}, Lemma~2.1 at $j=0$ and $x=0$ (node \texttt{GS:L21o} of the classical reference), with the ball $B(0,r)$ replaced by the spectral projection $\chi_{[0,r]}(\D)$. Part~(e) is the dilation part of the change of variables $y\mapsto x+2^{-j}y$ of \cite[(2.2)--(2.3)]{GS} (node \texttt{GS:L21}). Its translation part has no counterpart, since (A1)--(A5) provide no translations; it is replaced by Hypothesis~\ref{H:mink} (Section~\ref{S:pw}).
+The scale $\delta_j$ fixed by the spectral Littlewood--Paley decomposition is absorbed by the supremum over all radii in $\Mx_q$, so the bound does not depend on $j$.
 
 \begin{corollary}[The weighted correlation is bounded by the maximal operator]\label{C:maxW}
 \uses{L:GS21}
 Assume (A5). For all $j\in\Z$, $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$,
 \[
-\delta_j^{s}\,\big\|(1+\delta_j\D)^{-s}\,\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}\le C_q\,\mathfrak M_q\big(\G_j(x,y)^*\big),\qquad C_q=C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}.
+\delta_j^{s}\,\big\|(1+\delta_j\D)^{-s}\,\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}\le C_q\,\Mx_q\big(\G_j(x,y)^*\big),\qquad C_q=C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}.
 \]
 \end{corollary}
 
 \begin{proof}
-Since $\mu(t;a^*)=\mu(t;a)$ \cite{FK}, the left side equals $\delta_j^s\|\G_j(x,y)^*(1+\delta_j\D)^{-s}\|_{\Lor{\frac ns}\infty\M}$. Apply Lemma~\ref{L:GS21} with $z=\G_j(x,y)^*$ and $\delta=\delta_j$.
+Since $\lambda(t;a^*)=\lambda(t;a)$ \cite{FK}, the left side equals $\delta_j^s\|\G_j(x,y)^*(1+\delta_j\D)^{-s}\|_{\Lor{\frac ns}\infty\M}$. Apply Lemma~\ref{L:GS21} with $z=\G_j(x,y)^*$ and $\delta=\delta_j$.
 \end{proof}
 
-\noindent\emph{Used in:} \eqref{E:pw} and \eqref{E:step1}. No base points are needed: \cite[Lemma~2.1]{GS} is applied once, at the origin, to the whole correlation.
+\subsection{Proof of the correlation estimate}
 
+\begin{description}
+\item[Goal.] $(\mathrm C_p)$ with $C_{\rm corr}=C_qC_2C_{\rm FS}C_{\rm LP}(p)C_{\rm LP}(p')$.
+\item[Uses.] Corollary~\ref{C:maxW} (proved), Lemma~\ref{L:colHolder} (proved), and the conditions of Section~\ref{S:cond}: Hypothesis~\ref{H:mink}, Hypothesis~\ref{H:FS}, Lemma~\ref{L:LPup} for $r=p$ and $r=p'$.
+\item[Role.] It is the second inequality of the proof of Theorem~\ref{T:main}: it bounds the sum of the one-scale bounds by $\|x\|_p\|y\|_{p'}$.
+\item[GS.] Steps~2--4 of \cite[Theorem~2.2]{GS}: the pointwise bound (\texttt{GS:pw}), Fefferman--Stein (\texttt{GS:HFS}) and the upper Littlewood--Paley bound (\texttt{GS:HLP}).
+\item[Change.] (1) Lemma~2.1 is applied once, at the origin, to the whole correlation, and the base points come back only afterwards, through Hypothesis~\ref{H:mink}; in \cite{GS} the order is the reverse. (2) The chain is in dual form: Lemma~\ref{L:colHolder} pairs a square function in $x$ with one in $y$, so the upper Littlewood--Paley bound is used also on $L^{p'}$. (3) For form~(y) the roles of $x$ and $y$ are exchanged, instead of the adjoint $T_{\bar\sigma}$ used by \cite{GS}.
+\end{description}
 
-To go from $\mathfrak M_q(\G_j(x,y)^*)$ to $x$ and $y$ separately, \cite{GS} use the maximal function with a moving centre. In general we fix a map $\mathfrak M$ that assigns to every $z\in L^2\cap L^r(\M)$ a positive $\tau$-measurable operator $\mathfrak Mz$. On $\Rn$ and on stratified groups, $\mathfrak M=M_{L^q}$, and $(\mathfrak Mz)(v)$ is, up to a constant, $\mathfrak M_q$ of the translate of $z$ by $v$. We state the two hypotheses for $p\ge2$; for $1<p<2$, exchange the roles of $(x,p)$ and $(y,p')$.
-
-\begin{hypothesis}[Minkowski's inequality over base points]\label{H:mink}
-Let $2\le p<\infty$. There is $C_2$ such that for all $j\in\Z$, $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$,
+\begin{proposition}[Correlation estimate]\label{P:Cp}
+\lean{GSSpectral.CorrData.Cp_holds}
+\uses{D:corr,H:mink,H:FS,L:LPup}
+Let $1<p<\infty$. Assume (A5), Hypotheses~\ref{H:mink} and~\ref{H:FS} in the same form, (x) or (y), and Lemma~\ref{L:LPup} for $r=p$ and $r=p'$. Then $(\mathrm C_p)$ holds with
 \[
-\mathfrak M_q\big(\G_j(x,y)^*\big)\le C_2\,\tau\big(|Y_j|\;\mathfrak MX_j\big).
+C_{\rm corr}=C_q\,C_2\,C_{\rm FS}\,C_{\rm LP}(p)\,C_{\rm LP}(p').
 \]
-\end{hypothesis}
+\end{proposition}
 
-On $\Rn$ the correlation is an average over base points, $\G_j(x,y)(h)=\int_{\Rn}g_j(v)\,\overline{f_j(v-h)}\,dv$, and Minkowski's inequality in $L^q(\{2\pi|h|\le r\})$ gives $\mathfrak M_q(\G_j(x,y)^*)\le C\int_{\Rn}|g_j|\,M_{L^q}f_j$ (companion document). Since $q\ge1$, $L^q$ is a Banach space and Minkowski's inequality holds with constant $1$. This is the only place where translations are used.
+\begin{proof}
+\uses{C:maxW,H:mink,L:colHolder,H:FS,L:LPup}
+Fix $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$. We give form~(x); form~(y) follows below.
 
-\noindent\emph{Used in:} \eqref{E:pw} and \eqref{E:step1}.
-
-\subsection{The pointwise bound}\label{S:pw}
-
-\emph{Classical:} node \texttt{GS:pw}, $|\Delta_jT_\sigma f(x)|\le C\,K\,M_{L^q}f_j(x)$, obtained by applying Lemma~2.1 at the point $x$. This is the first place where the line departs from \cite{GS}. Without points, Lemma~\ref{L:GS21} is applied once, at the origin, to the whole correlation $\G_j(x,y)$ (Corollary~\ref{C:maxW}), and the base points come back only afterwards, through the averaged Hypothesis~\ref{H:mink}. Combined with Lemma~\ref{L:onescale}, the result \eqref{E:pw} bounds the pairing $|\ip{\Ps jAX_j}{Y_j}|$ instead of $|\Delta_jT_\sigma f(x)|$.
-
-Combining Lemma~\ref{L:onescale}, Corollary~\ref{C:maxW} and Hypothesis~\ref{H:mink}, with $c=2^{s/2}C_{n/s}K(A)$: for all $j$, $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$, $2\le p<\infty$,
-\begin{equation}\label{E:pw}
-\big|\ip{\Ps jAX_j}{Y_j}\big|\le c\,\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}\le c\,C_q\,\mathfrak M_q\big(\G_j(x,y)^*\big)\le c\,C_q\,C_2\;\tau\big(|Y_j|\,\mathfrak MX_j\big).
+\emph{(i) Lemma~2.1 and Minkowski, at each scale.} Put $I_j=\tau(|Y_j|\,\Mx X_j)\ge0$. By Corollary~\ref{C:maxW} and Hypothesis~\ref{H:mink}(x),
+\begin{equation}\label{E:step1}
+\delta_j^s\|(1+\delta_j\D)^{-s}\G_j(x,y)\|_{\Lor{\frac ns}\infty\M}\le C_q\,\Mx_q(\G_j(x,y)^*)\le C_qC_2\,I_j .
 \end{equation}
-This is the pairing form of \texttt{GS:pw}. On $\Rn$ the right side is $c\,C_qC_2\int_{\Rn}|g_j|\,M_{L^q}f_j$ up to the normalization of $\mathfrak M$: the pointwise bound of \cite{GS}, integrated against $|g_j|$. The order of the two steps is reversed (Lemma~2.1 at the origin first, Minkowski over base points second), so Minkowski's inequality is needed only in the Banach space $L^q$ and not in $L^{\frac ns,\infty}$. The price is the averaged Hypothesis~\ref{H:mink}, which has no counterpart in the pointwise argument of \cite{GS} and is the one step that needs translations.
 
-
-\section{Littlewood--Paley and Fefferman--Stein inequalities}\label{S:LP}
-
-\emph{Classical:} nodes \texttt{GS:HLP} (lower and upper Littlewood--Paley bounds) and \texttt{GS:HFS} (Fefferman--Stein inequality).
-
-The proof of \cite[Theorem~2.2]{GS} uses four properties of the Littlewood--Paley operators: $\sum_j\Delta_j=I$, the reproducing identity $\Delta_j=\Delta_j\Delta_j^\Theta$, the upper square-function bound and the lower square-function bound. For $\Ps j$ and $\Th j$ the first two are (A2) and Lemma~\ref{L:repro}. This section proves the other two, and ends with the Fefferman--Stein inequality.
-
-\paragraph{Column square functions.} For a family $(z_j)_{j\in\Z}$ in $L^r(\M)$, $1\le r<\infty$, put
+\emph{(ii) Sum over scales.} By Lemma~\ref{L:colHolder} with $a_j=\Mx X_j$ and $b_j=|Y_j|$ (the families $(|Y_j|)$ and $(Y_j)$ have the same norm), the series $\sum_jI_j$ converges and
 \[
-\|(z_j)\|_{L^r(\M;\ell^2_c)}=\sup_{N\ge0}\Big\|\Big(\sum_{|j|\le N}z_j^*z_j\Big)^{\frac12}\Big\|_{L^r(\M)}\in[0,\infty].
+\sum_jI_j\le\|(Y_j)\|_{L^{p'}(\M;\ell^2_c)}\,\|(\Mx X_j)\|_{L^p(\M;\ell^2_c)} .
 \]
-The partial sums increase with $N$ and $t\mapsto t^{1/2}$ is operator monotone, so the supremum is a limit. If $\M$ is commutative, this is the classical norm $\|(\sum_j|z_j|^2)^{1/2}\|_{L^r}$. For $r=2$, $\|(z_j)\|_{L^2(\M;\ell^2_c)}^2=\sum_j\|z_j\|_2^2$. Since $|z|^2=z^*z$, the families $(z_j)$ and $(|z_j|)$ have the same norm.
 
-For $r\ne2$ the square function is controlled by a multiplier bound, as in the classical proof.
+\emph{(iii) Fefferman--Stein.} By Hypothesis~\ref{H:FS}(x), $\|(\Mx X_j)\|_{L^p(\M;\ell^2_c)}\le C_{\rm FS}\,\|(X_j)\|_{L^p(\M;\ell^2_c)}$.
 
-\begin{hypothesis}[Rademacher multipliers]\label{H:MT}
-Let $1<r<\infty$. There is $C_{\rm MT}(r)$ such that for all $N\ge0$, all signs $\varepsilon_j\in\{-1,1\}$ and all $z\in L^2\cap L^r(\M)$,
+\emph{(iv) Littlewood--Paley.} By Lemma~\ref{L:LPup} for $r=p$, $\|(X_j)\|_{L^p(\M;\ell^2_c)}\le C_{\rm LP}(p)\|x\|_{L^p(\M)}$, and for $r=p'$, $\|(Y_j)\|_{L^{p'}(\M;\ell^2_c)}\le C_{\rm LP}(p')\|y\|_{L^{p'}(\M)}$.
+
+By (i) and comparison, the series in $(\mathrm C_p)$ converges, and by (i)--(iv)
+\begin{align*}
+\sum_j\delta_j^s\,\big\|(1+\delta_j\D)^{-s}\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}&\le C_qC_2\sum_jI_j\\
+&\le C_q\,C_2\,C_{\rm FS}\,C_{\rm LP}(p)\,C_{\rm LP}(p')\,\|x\|_{L^p(\M)}\,\|y\|_{L^{p'}(\M)} .
+\end{align*}
+
+\emph{Form~(y).} Put $I_j=\tau(|X_j|\,\Mx Y_j)$. Step~(i) uses Hypothesis~\ref{H:mink}(y). Step~(ii) uses Lemma~\ref{L:colHolder} with $p'$ in place of $p$, $a_j=\Mx Y_j$ and $b_j=|X_j|$: $\sum_jI_j\le\|(X_j)\|_{L^p(\M;\ell^2_c)}\|(\Mx Y_j)\|_{L^{p'}(\M;\ell^2_c)}$. Step~(iii) uses Hypothesis~\ref{H:FS}(y). Step~(iv) is unchanged. The constant is the same.
+\end{proof}
+
+\section{Summation over scales and the end of the proof}\label{S:proof}
+
+\begin{description}
+\item[Goal.] $\ip{Ax}{y}=\lim_N\sum_{|j|\le N}\ip{\Ps jAX_j}{Y_j}$.
+\item[Uses.] The partition of unity (A2), Lemma~\ref{L:repro}, the Parseval identity \eqref{E:Parseval}.
+\item[Role.] It splits the pairing into the terms bounded in Lemma~\ref{L:onescale}.
+\item[GS.] $T_\sigma f=\sum_j\Delta_jT_\sigma f$ and $\Delta_j=\Delta_j\Delta_j^\Theta$, the identity behind the lower Littlewood--Paley bound (Step~1 of \cite[Theorem~2.2]{GS}, \texttt{GS:HLP}).
+\item[Change.] It is used inside the pairing with $y$, not pointwise.
+\end{description}
+
+\begin{lemma}[Decomposition into scales]\label{L:decomp}
+\uses{L:repro}
+For $x,y\in L^2(\M)$ put $X_j=\Th jx$ and $Y_j=\Th jy$. Then
 \[
-\Big\|\sum_{|j|\le N}\varepsilon_j\,\Th jz\Big\|_{L^r(\M)}\le C_{\rm MT}(r)\,\|z\|_{L^r(\M)} .
+\ip{Ax}{y}=\lim_{N\to\infty}\sum_{|j|\le N}\ip{\Ps jAX_j}{Y_j}.
 \]
+\end{lemma}
+
+\begin{proof}
+Since $\Psi_i\ge0$ and $\sum_i\Psi_i=1$ a.e., the partial sums $\sum_{|j|\le N}\Ps j$ are bounded by $1$ and converge strongly to the identity on $L^2(\Mh)$; by \eqref{E:Parseval}, $\ip{Ax}{y}=\lim_N\sum_{|j|\le N}\ip{\Ps jAx}{y}$. By the reproducing identity \eqref{E:repro}, $\Ps j=\Ps j\Th j=\Th j\Ps j$. The operators $\Th j$ are self-adjoint and commute with the decomposable operator $A$ (Remark~\ref{R:Theta}). Therefore
+\[
+\ip{\Ps jAx}{y}=\ip{\Th j\Ps jA\Th jx}{y}=\ip{\Ps jA\Th jx}{\Th jy}=\ip{\Ps jAX_j}{Y_j}.
+\]
+\end{proof}
+
+\begin{description}
+\item[Goal.] The endpoint bound from $(\mathrm C_p)$.
+\item[Uses.] Lemma~\ref{L:decomp}, Lemma~\ref{L:onescale}, $(\mathrm C_p)$ (Definition~\ref{D:corr}), and the norming property of $L^2\cap L^{p'}(\M)$ for $L^p(\M)$.
+\item[Role.] It assembles the one-scale bounds into the theorem.
+\item[GS.] Step~1 of \cite[Theorem~2.2]{GS}, the lower Littlewood--Paley bound for $T_\sigma f$ (\texttt{GS:HLP}), together with the conclusion.
+\item[Change.] The pieces $\Ps jAx$ cannot be bounded pointwise, so the duality from which the lower bound is proved (Corollary~\ref{C:LPlow}) is used directly. The upper Littlewood--Paley bound on $L^{p'}$ hidden in this duality appears in Proposition~\ref{P:Cp}, Step~(iv).
+\end{description}
+
+\begin{proposition}[Endpoint estimate from $(\mathrm C_p)$]\label{P:reduce}
+\lean{GSSpectral.EndpointData.endpoint}
+\uses{D:corr}
+Assume (A1)--(A5), let $s\in(\frac n2,n)$ and $1<p<\infty$, suppose $K(A)<\infty$, and assume $(\mathrm C_p)$ with constant $C_{\rm corr}\ge0$. Then for all $x\in L^2\cap L^p(\M)$,
+\[
+\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,K(A)\,\|x\|_{L^p(\M)}.
+\]
+\end{proposition}
+
+\begin{proof}
+\uses{L:decomp,L:onescale}
+Put $c=2^{s/2}C_{n/s}K(A)$ and fix $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$ with $\|y\|_{L^{p'}}\le1$. By $(\mathrm C_p)$ the series $\sum_j\delta_j^s\|W_j\|_{\Lor{\frac ns}\infty\M}$ converges, and by Lemma~\ref{L:onescale} and comparison so does $\sum_j|\ip{\Ps jAX_j}{Y_j}|$. By Lemma~\ref{L:decomp} and the triangle inequality, then Lemma~\ref{L:onescale} and $(\mathrm C_p)$,
+\[
+|\ip{Ax}{y}|\le\sum_{j\in\Z}\big|\ip{\Ps jAX_j}{Y_j}\big|
+\le c\sum_{j\in\Z}\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}
+\le c\,C_{\rm corr}\,\|x\|_{L^p(\M)} .
+\]
+Since $L^2\cap L^{p'}(\M)$ is norming for $L^p(\M)$ and $c\,C_{\rm corr}\|x\|_{L^p}\ge0$, $\|Ax\|_{L^p(\M)}\le c\,C_{\rm corr}\|x\|_{L^p(\M)}$.
+\end{proof}
+
+\begin{description}
+\item[Goal.] Theorem~\ref{T:main}.
+\item[Uses.] Propositions~\ref{P:reduce} and~\ref{P:Cp}.
+\item[Role.] The conclusion.
+\item[GS.] The conclusion of \cite[Theorem~2.2]{GS} for $p\ge2$, and its dual case $p<2$.
+\item[Change.] The case $p<2$ is not obtained from the adjoint: that would need $K(A^*)=K(A)$, and the relation between $\Fi[b^*]$ and $\Fi[b]^*$ depends on the Fourier structure (on $\Rn$ it is a reflection). Form~(y) of the conditions is used instead, with the same constant.
+\end{description}
+
+\begin{proof}[Proof of Theorem~\ref{T:main}]
+\proves{T:main}
+\uses{P:reduce,P:Cp}
+By Proposition~\ref{P:Cp}, in the form of the conditions assumed, $(\mathrm C_p)$ holds with $C_{\rm corr}=C_qC_2C_{\rm FS}C_{\rm LP}(p)C_{\rm LP}(p')\ge0$. Proposition~\ref{P:reduce} gives $\|Ax\|_{L^p(\M)}\le2^{s/2}C_{n/s}C_{\rm corr}K(A)\|x\|_{L^p(\M)}$.
+\end{proof}
+
+Combining Lemma~\ref{L:onescale} with \eqref{E:step1} gives, for every $j$, in form~(x),
+\begin{equation}\label{E:pw}
+\big|\ip{\Ps jAX_j}{Y_j}\big|\lesssim K(A)\,\tau\big(|Y_j|\,\Mx X_j\big).
+\end{equation}
+This is the pairing form of the pointwise bound $|\Delta_jT_\sigma f(x)|\lesssim K\,M_{L^q}f_j(x)$ of \cite{GS} (\texttt{GS:pw}): on $\Rn$ the right side is $K\int_{\Rn}|g_j|\,M_{L^q}f_j$ up to normalization, the pointwise bound integrated against $|g_j|$ (Appendix~\ref{S:compare}).
+
+\section{Littlewood--Paley inequalities for the spectral decomposition}\label{S:LPtheory}
+
+The proof of Theorem~\ref{T:main} uses one Littlewood--Paley inequality, the upper bound with the column norm (Lemma~\ref{L:LPup}). This section derives the full set of upper and lower bounds for $\Th j$ and $\Ps j$, for every $1<r<\infty$. Two inputs are results from the literature that are not proved here and are taken as hypotheses: the noncommutative Khintchine inequality (Hypothesis~\ref{H:Kh}) and the multiplier bound (Hypothesis~\ref{H:MT}). Everything else is proved.
+
+The section also shows which norm is correct. For noncommutative $\M$ and $r<2$ the Khintchine inequality does not control the column norm (Remark~\ref{R:LPnc}), and the natural statement uses the column$+$row norm.
+
+\begin{definition}[Row, sum and intersection norms]\label{D:sqnorms}
+For a finite family $(z_j)_{|j|\le N}$ in $L^r(\M)$ put
+\begin{gather*}
+\|(z_j)\|_{L^r(\M;\ell^2_r)}=\|(z_j^*)\|_{L^r(\M;\ell^2_c)},\qquad
+\|(z_j)\|_{L^r(\M;\ell^2_{c\cap r})}=\max\big(\|(z_j)\|_{L^r(\M;\ell^2_c)},\|(z_j)\|_{L^r(\M;\ell^2_r)}\big),\\
+\|(z_j)\|_{L^r(\M;\ell^2_{c+r})}=\inf\big\{\|(a_j)\|_{L^r(\M;\ell^2_c)}+\|(b_j)\|_{L^r(\M;\ell^2_r)}:\ z_j=a_j+b_j\big\}.
+\end{gather*}
+For a family indexed by $\Z$, each norm is the supremum over $N$ of the norm of the truncation $(z_j)_{|j|\le N}$, as for the column norm in Section~\ref{S:B}. If $\M$ is commutative, all four norms coincide.
+\end{definition}
+
+\begin{hypothesis}[Khintchine inequality {\cite{LuP,LPP}}]\label{H:Kh}
+\uses{D:sqnorms}
+Let $1<r<\infty$. There is $C_{\rm K}(r)$ such that for every finite family $(z_j)_{|j|\le N}$ in $L^r(\M)$, with $(\varepsilon_j)$ independent Rademacher variables,
+\begin{enumerate}
+\item[(i)] if $r\ge2$: $\|(z_j)\|_{L^r(\M;\ell^2_{c\cap r})}\le C_{\rm K}(r)\,\big(\mathbb E\,\|\sum_j\varepsilon_jz_j\|_{L^r(\M)}^r\big)^{1/r}$;
+\item[(ii)] if $r<2$: $\|(z_j)\|_{L^r(\M;\ell^2_{c+r})}\le C_{\rm K}(r)\,\big(\mathbb E\,\|\sum_j\varepsilon_jz_j\|_{L^r(\M)}^r\big)^{1/r}$;
+\item[(iii)] if $\M$ is commutative: $\|(z_j)\|_{L^r(\M;\ell^2_c)}\le C_{\rm K}(r)\,\big(\mathbb E\,\|\sum_j\varepsilon_jz_j\|_{L^r(\M)}^r\big)^{1/r}$ for every $r$.
+\end{enumerate}
+Conversely, there is $C_{\rm K}^+(r)$ such that
+\begin{enumerate}
+\item[(iv)] if $r\ge2$: $\big(\mathbb E\,\|\sum_j\varepsilon_jz_j\|_{L^r(\M)}^r\big)^{1/r}\le C_{\rm K}^+(r)\,\|(z_j)\|_{L^r(\M;\ell^2_{c\cap r})}$;
+\item[(v)] if $r<2$: $\big(\mathbb E\,\|\sum_j\varepsilon_jz_j\|_{L^r(\M)}^r\big)^{1/r}\le C_{\rm K}^+(r)\,\|(z_j)\|_{L^r(\M;\ell^2_{c+r})}$;
+\item[(vi)] if $\M$ is commutative: $\big(\mathbb E\,\|\sum_j\varepsilon_jz_j\|_{L^r(\M)}^r\big)^{1/r}\le C_{\rm K}^+(r)\,\|(z_j)\|_{L^r(\M;\ell^2_c)}$ for every $r$.
+\end{enumerate}
 \end{hypothesis}
 
-For $r=2$ it holds with $C_{\rm MT}(2)=3$, since $|\sum_j\varepsilon_j\Theta_j|\le\sum_j\Theta_j=3$. For $r\neq2$ it is supplied by a multiplier theorem applied to the symbols $\sum_{|j|\le N}\varepsilon_j\Theta_j$, uniformly in $N$ and $\varepsilon$: Mikhlin's theorem on $\Rn$, the theorem of Christ and Mauceri--Meda on stratified groups (companion document), or a H\"ormander--Mikhlin type theorem such as that of \cite{ART} when its hypotheses hold uniformly. Theorem~\ref{T:main} itself cannot be used here, since its proof uses Lemma~\ref{L:LPup}.
+Together, (i) and (iv) are the two-sided inequality of Lust-Piquard \cite{LuP}, (ii) and (v) that of Lust-Piquard and Pisier \cite{LPP}, and (iii) and (vi) the classical inequality applied at each point and integrated. In this form the Rademacher average of $(z_j)$ is equivalent to the intersection norm for $r\ge2$ and to the sum norm for $r<2$; it governs the column and the row square functions at once. The same equivalences hold in symmetric spaces $E(\M)$ under suitable convexity conditions (Le Merdy and Sukochev \cite{LMS}). They are theorems; they are hypotheses here only because they are not formalized. Parts (i)--(iii) give the upper bounds (Theorem~\ref{T:LPup}); parts (iv)--(vi) give the direct lower bounds (Theorem~\ref{T:LPlowdir}). Hypothesis~\ref{H:MT} is supplied by multiplier theorems: Mikhlin on $\Rn$, Christ and Mauceri--Meda on stratified groups, Junge--Mei--Parcet on group von Neumann algebras \cite{JMP}, Chen--Xu--Yin on quantum tori \cite{CXY}, and \cite{ART} for Fourier structures, in each case when the hypotheses hold uniformly for the symbols $\sum_{|j|\le N}\varepsilon_j\Theta_j$.
 
-\begin{lemma}[Upper Littlewood--Paley bound]\label{L:LPup}
-\uses{H:MT}
-Let $1<r<\infty$ and assume Hypothesis~\ref{H:MT} for $r$. If $\M$ is commutative or $r\ge2$, there is $C_{\rm LP}(r)$ such that
+\begin{lemma}[Rademacher averages]\label{L:radAvg}
+\lean{GSSpectral.radAvg_le}\leanok
+Let $r>0$ and let $f$ be a function on $\{-1,1\}^n$ with $0\le f\le C$. Then $\big(2^{-n}\sum_{\varepsilon}f(\varepsilon)^r\big)^{1/r}\le C$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Each term satisfies $f(\varepsilon)^r\le C^r$, and there are $2^n$ terms, so the average is at most $C^r$; take the $\frac1r$-th power.
+\end{proof}
+
+\begin{lemma}[Conjugate exponents]\label{L:conj}
+\lean{GSSpectral.conj_ge_two, GSSpectral.conj_lt_two}\leanok
+Let $\frac1r+\frac1{r'}=1$. If $1<r\le2$, then $r'\ge2$. If $r>2$, then $r'<2$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$\frac1{r'}=1-\frac1r$. If $1<r\le2$, then $0<\frac1{r'}\le\frac12$; if $r>2$, then $\frac1{r'}>\frac12$, and $r'>0$ because $\frac1r<1$.
+\end{proof}
+
+\begin{description}
+\item[Goal.] Upper bounds for $(\Th jz)$ in the norm that is correct for each $r$.
+\item[Uses.] Hypotheses~\ref{H:Kh} and~\ref{H:MT}, Lemma~\ref{L:radAvg}.
+\item[Role.] Part~(i) is Lemma~\ref{L:LPup}, used in Theorem~\ref{T:main} for $r=p$ and $r=p'$.
+\item[GS.] The upper bound of \texttt{GS:HLP}: Mikhlin plus Khintchine.
+\item[Change.] Column and row norms must be distinguished. For $r<2$ the column$+$row norm replaces the column norm.
+\end{description}
+
+\begin{theorem}[Upper Littlewood--Paley bounds]\label{T:LPup}
+\lean{GSSpectral.LPInputs.upper_col, GSSpectral.LPInputs.upper_row, GSSpectral.LPInputs.upper_mix}
+\uses{H:Kh,H:MT}
+Let $1<r<\infty$ and assume Hypothesis~\ref{H:MT} for $r$. For $z\in L^2\cap L^r(\M)$, with $C=C_{\rm K}(r)\,C_{\rm MT}(r)$,
+\begin{enumerate}
+\item[(i)] if $r\ge2$ or $\M$ is commutative: $\|(\Th jz)\|_{L^r(\M;\ell^2_c)}\le C\,\|z\|_{L^r(\M)}$;
+\item[(ii)] if $r\ge2$: $\|(\Th jz)\|_{L^r(\M;\ell^2_r)}\le C\,\|z\|_{L^r(\M)}$;
+\item[(iii)] if $r<2$: $\|(\Th jz)\|_{L^r(\M;\ell^2_{c+r})}\le C\,\|z\|_{L^r(\M)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\uses{L:radAvg}
+Fix $N$. By Hypothesis~\ref{H:Kh}, (i) for $r\ge2$, (iii) for commutative $\M$, (ii) for $r<2$, the truncated norm of $(\Th jz)_{|j|\le N}$ is at most $C_{\rm K}(r)$ times the Rademacher average of $\varepsilon\mapsto\|\sum_{|j|\le N}\varepsilon_j\Th jz\|_{L^r}$. By Hypothesis~\ref{H:MT} every value of this function lies in $[0,C_{\rm MT}(r)\|z\|_r]$, so Lemma~\ref{L:radAvg} bounds the average by $C_{\rm MT}(r)\|z\|_r$. The bound does not depend on $N$; take the supremum.
+\end{proof}
+
+\begin{description}
+\item[Goal.] H\"older's inequality for the sum norm against the intersection norm.
+\item[Uses.] Lemma~\ref{L:colHolder}.
+\item[Role.] The duality step in Theorem~\ref{T:LPlow}(ii).
+\item[GS.] No counterpart; on $\Rn$ it is Lemma~\ref{L:colHolder}.
+\item[Change.] Columns and rows are paired separately.
+\end{description}
+
+\begin{lemma}[H\"older's inequality for the sum norm]\label{L:mixHolder}
+\uses{L:colHolder,D:sqnorms}
+Let $1<r<\infty$, and let $(a_j)$ and $(b_j)$ be families in $L^r(\M)$ and $L^{r'}(\M)$. Then
 \[
-\|(\Th jz)\|_{L^r(\M;\ell^2_c)}\le C_{\rm LP}(r)\,\|z\|_{L^r(\M)},\qquad z\in L^2\cap L^r(\M).
+\sum_{j\in\Z}\big|\tau(b_j^*a_j)\big|\le\|(b_j)\|_{L^{r'}(\M;\ell^2_{c+r})}\,\|(a_j)\|_{L^r(\M;\ell^2_{c\cap r})} .
 \]
 \end{lemma}
 
 \begin{proof}
-Fix $N$ and let $(\varepsilon_j)$ be independent Rademacher variables, with expectation $\mathbb E$. Khintchine's inequality gives
-\[
-\Big\|\Big(\sum_{|j|\le N}(\Th jz)^*(\Th jz)\Big)^{\frac12}\Big\|_{L^r(\M)}\le C_{\rm K}(r)\,\Big(\mathbb E\,\Big\|\sum_{|j|\le N}\varepsilon_j\,\Th jz\Big\|_{L^r(\M)}^r\Big)^{\frac1r}.
-\]
-For commutative $\M$ this is the classical inequality, applied at each point and integrated (Fubini). For $r\ge2$ it is the noncommutative Khintchine inequality of Lust-Piquard \cite{LuP}, whose right side dominates the larger of the column and row square functions. By Hypothesis~\ref{H:MT} the right side is at most $C_{\rm K}(r)C_{\rm MT}(r)\|z\|_r$. Take the supremum over $N$; $C_{\rm LP}(r)=C_{\rm K}(r)\,C_{\rm MT}(r)$.
+Fix $N$ and a decomposition $b_j=\beta_j+\gamma_j$, $|j|\le N$. By Lemma~\ref{L:colHolder}, $\sum_j|\tau(\beta_j^*a_j)|\le\|(\beta_j)\|_{L^{r'}(\ell^2_c)}\|(a_j)\|_{L^r(\ell^2_c)}$. Since $\tau(\gamma_j^*a_j)=\tau(a_j\gamma_j^*)=\tau\big((a_j^*)^*\gamma_j^*\big)$, Lemma~\ref{L:colHolder} applied to $(\gamma_j^*)$ and $(a_j^*)$ gives $\sum_j|\tau(\gamma_j^*a_j)|\le\|(\gamma_j)\|_{L^{r'}(\ell^2_r)}\|(a_j)\|_{L^r(\ell^2_r)}$. Adding, $\sum_{|j|\le N}|\tau(b_j^*a_j)|\le\big(\|(\beta_j)\|_{L^{r'}(\ell^2_c)}+\|(\gamma_j)\|_{L^{r'}(\ell^2_r)}\big)\|(a_j)\|_{L^r(\ell^2_{c\cap r})}$. Take the infimum over decompositions, then let $N\to\infty$.
 \end{proof}
 
-\noindent\emph{Used in:} Step~4 of the proof of Theorem~\ref{T:main} ($r=p$ and $r=p'$); Proposition~\ref{P:Cp}; Corollary~\ref{C:LPlow}.\\
-\emph{Classical:} the upper bound of \texttt{GS:HLP}, by the same route (multiplier theorem plus Khintchine); in general $\M$ the multiplier bound is Hypothesis~\ref{H:MT}.
-
-\begin{remark}[Noncommutative $\M$, $r<2$]\label{R:LPnc}
-For noncommutative $\M$ and $r<2$ the Rademacher average controls only $\inf\{\|(a_j)\|_{L^r(\ell^2_c)}+\|(b_j^*)\|_{L^r(\ell^2_c)}:\Th jz=a_j+b_j\}$ \cite{LuP}, not the column norm alone. In that case Lemma~\ref{L:LPup} is an additional assumption.
-\end{remark}
-
-\begin{lemma}[H\"older's inequality for column square functions]\label{L:colHolder}
-Let $1<p<\infty$, and let $(a_j)$ and $(b_j)$ be families in $L^p(\M)$ and $L^{p'}(\M)$. Then
-\[
-\sum_{j\in\Z}\big|\tau(b_j^*a_j)\big|\le\|(b_j)\|_{L^{p'}(\M;\ell^2_c)}\,\|(a_j)\|_{L^p(\M;\ell^2_c)} .
-\]
-\end{lemma}
-
-\begin{proof}
-Fix $N$ and choose $c_j\in\mathbb C$, $|c_j|=1$, with $|\tau(b_j^*a_j)|=\tau\big((c_jb_j)^*a_j\big)$. In $\M\otimes M_{2N+1}(\mathbb C)$ with the trace $\tau\otimes\mathrm{Tr}$ consider the columns $A=\sum_{|j|\le N}a_j\otimes e_{j0}$ and $B=\sum_{|j|\le N}c_jb_j\otimes e_{j0}$. Then $B^*A=\sum_{|j|\le N}(c_jb_j)^*a_j\otimes e_{00}$, $|A|=(\sum_{|j|\le N}a_j^*a_j)^{1/2}\otimes e_{00}$, and likewise for $|B|$. H\"older's inequality in $L^p(\M\otimes M_{2N+1})$ gives
-\[
-\sum_{|j|\le N}\big|\tau(b_j^*a_j)\big|=(\tau\otimes\mathrm{Tr})(B^*A)\le\|B\|_{p'}\|A\|_p\le\|(b_j)\|_{L^{p'}(\M;\ell^2_c)}\,\|(a_j)\|_{L^p(\M;\ell^2_c)} .
-\]
-Let $N\to\infty$.
-\end{proof}
-
-\noindent\emph{Used in:} Step~2 of the proof of Theorem~\ref{T:main}; Proposition~\ref{P:Cp}; Corollary~\ref{C:LPlow}.\\
-\emph{Classical:} Cauchy--Schwarz in $j$ and H\"older in the space variable; this is the dual form of the square-function chain of \texttt{GS:T22}.
+This is the easy half of the duality $L^{r'}(\M;\ell^2_{c+r})^*=L^r(\M;\ell^2_{c\cap r})$ of Pisier and Xu \cite{PX97}; the converse half is not needed.
 
 \begin{corollary}[Lower Littlewood--Paley bound]\label{C:LPlow}
 \uses{L:decomp,L:LPup,L:colHolder}
@@ -497,265 +793,576 @@ Let $y\in L^2\cap L^{p'}(\M)$ with $\|y\|_{p'}\le1$. Lemma~\ref{L:decomp} with $
 Since $L^2\cap L^{p'}(\M)$ is norming for $L^p(\M)$, the claim follows.
 \end{proof}
 
-\noindent\emph{Used in:} not used by Theorem~\ref{T:main}: Step~1 of its proof uses the same duality directly, through Lemma~\ref{L:decomp}.\\
-\emph{Classical:} the lower bound of \texttt{GS:HLP}, with the same proof (duality from $\ip Fg=\sum_j\ip{\Delta_jF}{\Delta_j^\Theta g}$ and the upper bound on $L^{p'}$).
+\begin{description}
+\item[Goal.] Lower bounds for $\|z\|_r$ by square functions of $(\Ps jz)$, for every $r$.
+\item[Uses.] Corollary~\ref{C:LPlow}, Lemma~\ref{L:mixHolder}, Lemma~\ref{L:conj}, Theorem~\ref{T:LPup} for $r'$.
+\item[Role.] Completes the Littlewood--Paley theory. Theorem~\ref{T:main} does not use it: Proposition~\ref{P:reduce} uses the same duality directly.
+\item[GS.] The lower bound of \texttt{GS:HLP}, proved by the same duality.
+\item[Change.] For $r>2$ the dual exponent is below $2$, so the intersection norm is needed.
+\end{description}
 
-
-\begin{hypothesis}[Fefferman--Stein inequality]\label{H:FS}
-Let $2\le p<\infty$. There is $C_{\rm FS}$ such that for all $x\in L^2\cap L^p(\M)$,
-\[
-\|(\mathfrak MX_j)\|_{L^p(\M;\ell^2_c)}\le C_{\rm FS}\,\|(X_j)\|_{L^p(\M;\ell^2_c)} .
-\]
-\end{hypothesis}
-
-On $\Rn$ and on stratified groups this is the vector-valued Fefferman--Stein inequality in $L^{p/q}(\ell^{2/q})$ applied to $(|X_j|^q)$, which is valid since $\frac pq\ge\frac2q>1$.
-
-\noindent\emph{Used in:} Step~3 of the proof of Theorem~\ref{T:main}; Proposition~\ref{P:Cp}.\\
-\emph{Classical:} \texttt{GS:HFS}, the same inequality on $\Rn$; for general $\M$ it is a hypothesis.
-
-
-\section{Proof of the endpoint estimate}\label{S:proof}
-
-\begin{theorem}[Endpoint estimate; {\cite[Theorem~2.2]{GS}}]\label{T:main}
-\lean{GSSpectral.CorrData.endpoint_corr}\leanok
-\uses{H:mink,H:FS,L:LPup}
-Assume (A1)--(A5), let $s\in(\frac n2,n)$, $q\in(\frac ns,2)$ and $2\le p<\infty$. Assume Hypotheses~\ref{H:mink} and~\ref{H:FS}, and the upper Littlewood--Paley bound (Lemma~\ref{L:LPup}) for $r=p$ and $r=p'$. Then for all $x\in L^2\cap L^p(\M)$,
-\[
-\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,K(A)\,\|x\|_{L^p(\M)},\qquad
-C_{\rm corr}=C_q\,C_2\,C_{\rm FS}\,C_{\rm LP}(p)\,C_{\rm LP}(p'),
-\]
-with $C_{n/s}$ from Lemma~\ref{L:HY}, $C_q$ from Corollary~\ref{C:maxW}, $C_2$, $C_{\rm FS}$ from Hypotheses~\ref{H:mink}, \ref{H:FS} and $C_{\rm LP}$ from Lemma~\ref{L:LPup}. For $1<p<2$ the same holds with the roles of $(x,p)$ and $(y,p')$ exchanged in Hypotheses~\ref{H:mink} and~\ref{H:FS}.
+\begin{theorem}[Lower Littlewood--Paley bounds]\label{T:LPlow}
+\lean{GSSpectral.LPDuality.lower_col, GSSpectral.LPDuality.lower_cap}
+\uses{H:Kh,H:MT}
+Let $1<r<\infty$, $\frac1r+\frac1{r'}=1$, and assume Hypothesis~\ref{H:MT} for $r'$. For $z\in L^2\cap L^r(\M)$, with $C=C_{\rm K}(r')\,C_{\rm MT}(r')$,
+\begin{enumerate}
+\item[(i)] if $r\le2$ or $\M$ is commutative: $\|z\|_{L^r(\M)}\le C\,\|(\Ps jz)\|_{L^r(\M;\ell^2_c)}$;
+\item[(ii)] if $r>2$: $\|z\|_{L^r(\M)}\le C\,\|(\Ps jz)\|_{L^r(\M;\ell^2_{c\cap r})}$.
+\end{enumerate}
 \end{theorem}
 
-The upper Littlewood--Paley bound follows from the multiplier bound (Hypothesis~\ref{H:MT}) when $\M$ is commutative or $r\ge2$. For $p\ge2$ and noncommutative $\M$, the case $r=p'<2$ is an additional assumption (Remark~\ref{R:LPnc}). The proof follows the four steps of \cite[Theorem~2.2]{GS}: Step~1 uses Section~\ref{S:C}, Step~2 Section~\ref{S:max}, Steps~3--4 Section~\ref{S:LP}.
+\begin{proof}
+\uses{C:LPlow,L:mixHolder,L:conj,T:LPup}
+(i) By Lemma~\ref{L:conj}, $r'\ge2$ (or $\M$ is commutative), so Theorem~\ref{T:LPup}(i) gives Lemma~\ref{L:LPup} for $r'$ with $C_{\rm LP}(r')=C$. Apply Corollary~\ref{C:LPlow} with $p=r$.
 
-\begin{proof}[Proof of Theorem~\ref{T:main}]
-\uses{L:decomp,L:onescale,C:maxW,H:mink,L:colHolder,H:FS,L:LPup}
-\leanok
-We follow the proof of \cite[Theorem~2.2]{GS} (node \texttt{GS:T22} of the classical reference). Fix $x\in L^2\cap L^p(\M)$, put $c=2^{s/2}C_{n/s}K(A)\ge0$ and $C_1=C_qC_2$, and for $y\in L^2\cap L^{p'}(\M)$ put $I_j=\tau(|Y_j|\,\mathfrak MX_j)\ge0$.
-
-\medskip
-\emph{Case $p\ge2$.}
-
-\emph{Step 1: lower Littlewood--Paley bound, in dual form.} \emph{Classical:}
-\[\|T_\sigma f\|_{L^p}\le C_{\rm LP}\,\Big\|\Big(\sum_j|\Delta_jT_\sigma f|^2\Big)^{1/2}\Big\|_{L^p}.\]
-The pieces $\Ps jAx$ cannot be bounded pointwise, so we use directly the duality from which the lower bound is proved (Corollary~\ref{C:LPlow}). Since $L^2\cap L^{p'}(\M)$ is norming for $L^p(\M)$, it suffices to bound $|\ip{Ax}{y}|$ for $\|y\|_{L^{p'}}\le1$. By Lemma~\ref{L:decomp} and the triangle inequality,
+(ii) By Lemma~\ref{L:conj}, $r'<2$. Let $y\in L^2\cap L^{r'}(\M)$ with $\|y\|_{r'}\le1$. As in the proof of Corollary~\ref{C:LPlow}, $\ip zy=\lim_N\sum_{|j|\le N}\tau\big((\Th jy)^*\Ps jz\big)$. By Lemma~\ref{L:mixHolder} and Theorem~\ref{T:LPup}(iii) for $r'$,
 \[
-|\ip{Ax}{y}|\le\sum_{j\in\Z}\big|\ip{\Ps jAX_j}{Y_j}\big|
+|\ip zy|\le\|(\Th jy)\|_{L^{r'}(\M;\ell^2_{c+r})}\,\|(\Ps jz)\|_{L^r(\M;\ell^2_{c\cap r})}\le C\,\|(\Ps jz)\|_{L^r(\M;\ell^2_{c\cap r})} .
 \]
-whenever the right side converges; convergence follows from Steps~2--4.
-
-\emph{Step 2: the pointwise bound.} \emph{Classical:} $|\Delta_jT_\sigma f(x)|\le C_{21}C_K\,K\,M_{L^q}f_j(x)$ (\texttt{GS:pw}), followed by monotonicity of the square-function norm. Here (Section~\ref{S:max}): by Corollary~\ref{C:maxW} and Hypothesis~\ref{H:mink}, for every $j$,
-\begin{equation}\label{E:step1}
-\delta_j^s\|(1+\delta_j\D)^{-s}\G_j(x,y)\|_{\Lor{\frac ns}\infty\M}\le C_q\,\mathfrak M_q(\G_j(x,y)^*)\le C_qC_2\,I_j=C_1I_j ,
-\end{equation}
-and so, by Lemma~\ref{L:onescale}, $|\ip{\Ps jAX_j}{Y_j}|\le c\,C_1\,I_j$; this is \eqref{E:pw}. By Lemma~\ref{L:colHolder} with $a_j=\mathfrak MX_j$ and $b_j=|Y_j|$, the series $\sum_jI_j$ converges and
-\[
-\sum_jI_j\le\|(Y_j)\|_{L^{p'}(\M;\ell^2_c)}\,\|(\mathfrak MX_j)\|_{L^p(\M;\ell^2_c)} .
-\]
-
-\emph{Step 3: Fefferman--Stein.} \emph{Classical:} $\mathcal S_p(M_{L^q}f_j)\le C_{\rm FS}\,\mathcal S_p(f_j)$ (\texttt{GS:HFS}). Here (Section~\ref{S:LP}), by Hypothesis~\ref{H:FS}, $\|(\mathfrak MX_j)\|_{L^p(\M;\ell^2_c)}\le C_{\rm FS}\,\|(X_j)\|_{L^p(\M;\ell^2_c)}$.
-
-\emph{Step 4: upper Littlewood--Paley bound.} \emph{Classical:} $\mathcal S_p(f_j)\le C^\Theta_{\rm LP}\|f\|_{L^p}$ (\texttt{GS:HLP}). Here, by Lemma~\ref{L:LPup} for $r=p$, $\|(X_j)\|_{L^p(\M;\ell^2_c)}\le C_{\rm LP}(p)\,\|x\|_{L^p(\M)}$. For the test element, Lemma~\ref{L:LPup} for $r=p'$ gives $\|(Y_j)\|_{L^{p'}(\M;\ell^2_c)}\le C_{\rm LP}(p')\,\|y\|_{L^{p'}(\M)}$. In \cite{GS} this second bound is hidden in Step~1: it is the upper bound on $L^{p'}$ inside the proof of the lower bound.
-
-\emph{Conclusion.} By Steps~2--4 and comparison all series converge, and for $\|y\|_{L^{p'}}\le1$
-\begin{align*}
-|\ip{Ax}{y}|&\le\sum_j\big|\ip{\Ps jAX_j}{Y_j}\big|\le c\,C_1\sum_jI_j\\
-&\le c\,C_1\,C_{\rm LP}(p')\,\|y\|_{L^{p'}(\M)}\;C_{\rm FS}\,C_{\rm LP}(p)\,\|x\|_{L^p(\M)}
-\le c\,C_{\rm corr}\,\|x\|_{L^p(\M)},
-\end{align*}
-with $C_{\rm corr}=C_qC_2C_{\rm FS}C_{\rm LP}(p)C_{\rm LP}(p')$. By Step~1, $\|Ax\|_{L^p(\M)}\le c\,C_{\rm corr}\|x\|_{L^p(\M)}=2^{s/2}C_{n/s}C_{\rm corr}K(A)\|x\|_{L^p(\M)}$.
-
-\medskip
-\emph{Case $1<p<2$.} \emph{Classical:} duality; the case $p'>2$ is applied to $T_{\bar\sigma}$, and $\bar\sigma$ has the same constant $K$ as $\sigma$. This is the second place where the line departs from \cite{GS}. The analogue would need $K(A^*)=K(A)$, and the relation between $\Fi[b^*]$ and $\Fi[b]^*$ depends on the Fourier structure; on $\Rn$ it is a reflection. Instead, the roles of $(x,p)$ and $(y,p')$ are exchanged in Steps~2--4: Hypotheses~\ref{H:mink} and~\ref{H:FS} are used with the maximal function on the $y$ side, in $L^{p'}$ with $p'>2$. Step~1 and the conclusion are unchanged, and so is the constant. On $\Rn$ this is the translation put on $g_j$ instead of $f_j$ (companion document, case $p<2$).
-
-\medskip
-In Lean, Step~1 together with Lemma~\ref{L:onescale} is Proposition~\ref{P:reduce}, Steps~2--4 summed are Proposition~\ref{P:Cp}, and the theorem is \texttt{CorrData.endpoint\_corr}, which applies \texttt{EndpointData.endpoint} to \texttt{CorrData.Cp\_holds} (Section~\ref{S:leangroup}).
+Since $L^2\cap L^{r'}(\M)$ is norming for $L^r(\M)$, the claim follows.
 \end{proof}
 
+\begin{description}
+\item[Goal.] Lower bounds for $\|z\|_r$ by square functions of $(\Ps jz)$, in the correct norm for each $r$, from Hypothesis~\ref{H:MT} at $r$ itself.
+\item[Uses.] Lemma~\ref{L:repro}, Hypothesis~\ref{H:MT}, Hypothesis~\ref{H:Kh}(iv)--(vi), and the power-mean inequality.
+\item[Role.] The lower bound in Theorem~\ref{T:nc}; it needs Hypothesis~\ref{H:MT} only at $p$.
+\item[GS.] The lower bound of \texttt{GS:HLP}, proved here by randomization (Stein's argument) instead of duality.
+\item[Change.] For $r<2$ the sum norm appears, which is smaller than the column norm of Theorem~\ref{T:LPlow}(i); the bound is therefore stronger. No dual exponent and no H\"older inequality for square functions are used.
+\end{description}
 
-\subsection{How Lean groups these steps}\label{S:leangroup}
+\begin{theorem}[Direct lower Littlewood--Paley bounds]\label{T:LPlowdir}
+\lean{GSSpectral.LPDirect.lower_col_direct, GSSpectral.LPDirect.lower_cap_direct, GSSpectral.LPDirect.lower_mix_direct}
+\uses{L:repro,H:MT,H:Kh,D:sqnorms}
+Let $1<r<\infty$ and assume Hypothesis~\ref{H:MT} for $r$. For $z\in L^2(\M)$ such that every $\sum_{|j|\le N}\varepsilon_j\Ps jz$ lies in $L^r(\M)$, with $C=C_{\rm MT}(r)\,C_{\rm K}^+(r)$ and $\|z\|_{L^r}\in[0,\infty]$,
+\begin{enumerate}
+\item[(i)] if $\M$ is commutative: $\|z\|_{L^r(\M)}\le C\,\|(\Ps jz)\|_{L^r(\M;\ell^2_c)}$;
+\item[(ii)] if $r\ge2$: $\|z\|_{L^r(\M)}\le C\,\|(\Ps jz)\|_{L^r(\M;\ell^2_{c\cap r})}$;
+\item[(iii)] if $r<2$: $\|z\|_{L^r(\M)}\le C\,\|(\Ps jz)\|_{L^r(\M;\ell^2_{c+r})}$.
+\end{enumerate}
+\end{theorem}
 
-The Lean proof splits the argument of Section~\ref{S:proof} at the quantity left after Step~1 and Lemma~\ref{L:onescale}, before Steps~2--4. This quantity has no name in \cite{GS}.
-
-
-\begin{definition}[Correlation estimate $(\mathrm C_p)$]\label{D:corr}
-\lean{GSSpectral.EndpointData.Cp}\leanok
-\uses{L:scale}
-Let $1<p<\infty$. We say that $(\mathrm C_p)$ holds with constant $C_{\rm corr}$ if for all $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$,
+\begin{proof}
+\uses{L:repro}
+Fix $N$, let $(\varepsilon_j)_{|j|\le N}$ be independent Rademacher variables, and put $z_N=\sum_{|j|\le N}\Ps jz$ and $w_\varepsilon=\sum_{|j|\le N}\varepsilon_j\Ps jz$. Since $\mathbb E\,\varepsilon_k\varepsilon_j=\delta_{kj}$ and $\Th j\Ps j=\Ps j$ (Lemma~\ref{L:repro}),
 \[
-\sum_{j\in\Z}\delta_j^{s}\,\big\|(1+\delta_j\D)^{-s}\,\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}\le C_{\rm corr}\,\|x\|_{L^p(\M)}\,\|y\|_{L^{p'}(\M)}.
+\mathbb E\sum_{|k|\le N}\varepsilon_k\,\Th k\,w_\varepsilon=\sum_{|k|,|j|\le N}\mathbb E(\varepsilon_k\varepsilon_j)\,\Th k\Ps jz=\sum_{|j|\le N}\Th j\Ps jz=z_N .
+\]
+By the triangle inequality and Hypothesis~\ref{H:MT} for the fixed signs $\varepsilon$, applied to $w_\varepsilon\in L^2\cap L^r(\M)$,
+\[
+\|z_N\|_r\le\mathbb E\,\Big\|\sum_{|k|\le N}\varepsilon_k\Th kw_\varepsilon\Big\|_r\le C_{\rm MT}(r)\,\mathbb E\,\|w_\varepsilon\|_r\le C_{\rm MT}(r)\,\big(\mathbb E\,\|w_\varepsilon\|_r^r\big)^{1/r},
+\]
+the last step by the power-mean inequality, since $r\ge1$. By Hypothesis~\ref{H:Kh}(vi), (iv) or (v) applied to the family $(\Ps jz)_{|j|\le N}$, the right side is at most $C$ times the truncated norm of $(\Ps jz)$ in the norm of (i), (ii) or (iii), and the truncated norm is at most the full norm. Finally $z_N\to z$ in $L^2(\M)$, because $\sum_{|j|\le N}\Psi_j\to1$ boundedly a.e.; hence $z_N\to z$ in measure, and the Fatou property of $L^r(\M)$ gives $\|z\|_r\le\sup_N\|z_N\|_r$.
+\end{proof}
+
+Hypothesis~\ref{H:MT} is used here for every fixed sign vector $\varepsilon$, not on average: $w_\varepsilon$ depends on $\varepsilon$.
+
+\begin{remark}[What Hypothesis~\ref{H:MT} is needed for]\label{R:MTavg}
+By the two-sided Hypothesis~\ref{H:Kh}, the upper bound of Theorem~\ref{T:LPup} in the correct norm (column$\cap$row for $r\ge2$, column$+$row for $r<2$) is equivalent to the averaged multiplier bound
+\[
+\sup_N\Big(\mathbb E\,\Big\|\sum_{|j|\le N}\varepsilon_j\Th jz\Big\|_{L^r(\M)}^r\Big)^{1/r}\lesssim\|z\|_{L^r(\M)} ,
+\]
+which is weaker than Hypothesis~\ref{H:MT}. The uniform bound of Hypothesis~\ref{H:MT} is used only in Theorem~\ref{T:LPlowdir}. Conversely, the upper and lower bounds together give back Hypothesis~\ref{H:MT} up to constants, since $\Ps k\sum_j\varepsilon_j\Th j$ involves only $|j-k|\le2$; so Hypothesis~\ref{H:MT} is, up to constants, equivalent to the two-sided Littlewood--Paley inequality.
+\end{remark}
+
+\section{A square-function route for noncommutative $\M$}\label{S:nc}
+
+For noncommutative $\M$ the chain of Theorem~\ref{T:main} cannot be completed in general: in a matrix-valued Fourier structure the correlation estimate $(\mathrm C_p)$ is false for every $p>2$, and the column Littlewood--Paley bound is false for every $r<2$ (Remark~\ref{R:Cpfails}). The cause is that Proposition~\ref{P:reduce} sums the absolute values of the one-scale bounds, and Hypothesis~\ref{H:mink} puts $|Y_j|$ on the test side. This section proves the $L^p$ bound by a different route, inside the same framework: the square function of the pieces $\Ps jAx$ is bounded directly, by duality against a single positive test operator $b$. The one-scale machinery of Section~\ref{S:C} and Lemma~\ref{L:GS21} (with $q=2$) is used as it is; Hypotheses~\ref{H:mink} and~\ref{H:FS} are replaced by Hypotheses~\ref{H:CS} and~\ref{H:NM} below, and only the Littlewood--Paley bounds for $r\ge2$ (Theorems~\ref{T:LPup} and~\ref{T:LPlowdir}) are needed, so Hypothesis~\ref{H:MT} enters at a single exponent. No group, translation or kernel function is used: every object is defined from $\M$, $\Mh$, $\F$ and $\D$.
+
+Throughout, $S_j=\Ps jA$, so that $S_jz$ is defined by $\F[S_jz]=\Ps jA\,\F[z]$ for $z\in L^2(\M)$.
+
+\begin{definition}[Correlation and ball averages]\label{D:ncobj}
+\uses{D:Fourier}
+For $z,y\in L^2(\M)$ put $\G(z,y)=\Fi\big[\F[y]\,\F[z]^*\big]$; thus $\G_j(x,y)=\G(\Th jx,\Th jy)$ in Lemma~\ref{L:scale}. For $r>0$ and $b\in L^1\cap L^\infty(\M)$ put
+\[
+\Pi_rb=r^{-n}\,\Fi\Big[\F\big[\chi_{[0,r]}(\D)\big]\,\F[b]\Big].
 \]
 \end{definition}
 
-The summand is $\delta_j^s\|W_j\|_{\Lor{\frac ns}\infty\M}$ with $W_j$ from Lemma~\ref{L:scale}(b), the left side of \eqref{E:step1}. Theorem~\ref{T:main} does not assume $(\mathrm C_p)$.
+By (A5), $\chi_{[0,r]}(\D)\in L^1\cap L^\infty(\M)$, so $\F[\chi_{[0,r]}(\D)]$ is a bounded element of $\Mh$ by Definition~\ref{D:Fourier}(i), and $\Pi_rb\in L^2(\M)$ is well defined. On $\Rn$, with $\D$ multiplication by $2\pi|h|$, $\Pi_r$ is convolution with $r^{-n}\mathbf 1_{\{2\pi|h|\le r\}}$: an average over a ball of radius $r/2\pi$, up to the constant factor $|B(0,1)|(2\pi)^{-n}$.
 
-
-\begin{proposition}[$(\mathrm C_p)$ from the maximal bound, Fefferman--Stein and Littlewood--Paley]\label{P:Cp}
-\lean{GSSpectral.CorrData.Cp_holds}\leanok
-\uses{D:corr,C:maxW,H:mink,H:FS,L:LPup,L:colHolder}
-Let $2\le p<\infty$. Assume (A5), Hypotheses~\ref{H:mink} and~\ref{H:FS}, and Lemma~\ref{L:LPup} for $r=p$ and $r=p'$. Then $(\mathrm C_p)$ holds with
-\[
-C_{\rm corr}=C_1\,C_{\rm FS}\,C_{\rm LP}(p)\,C_{\rm LP}(p'),\qquad C_1=C_q\,C_2 .
-\]
-For $1<p<2$ the same holds with the roles of $(x,p)$ and $(y,p')$ exchanged.
-\end{proposition}
-
-\begin{proof}
-\leanok
-These are Steps~2--4 of the proof of Theorem~\ref{T:main}, without the factor $c$. Fix $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$, and let $I_j$ be as there. By \eqref{E:step1} (Corollary~\ref{C:maxW} and Hypothesis~\ref{H:mink}), each summand of $(\mathrm C_p)$ is at most $C_1I_j$. By Lemma~\ref{L:colHolder}, Hypothesis~\ref{H:FS} and Lemma~\ref{L:LPup} for $r=p$ and $r=p'$, as in Steps~2--4, the series $\sum_jI_j$ converges and $\sum_jI_j\le C_{\rm LP}(p')\|y\|_{L^{p'}(\M)}\,C_{\rm FS}\,C_{\rm LP}(p)\|x\|_{L^p(\M)}$. By comparison all series converge, and
-\[
-\sum_j\delta_j^s\,\big\|(1+\delta_j\D)^{-s}\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}\le C_1\sum_jI_j\le C_1\,C_{\rm FS}\,C_{\rm LP}(p)\,C_{\rm LP}(p')\,\|x\|_{L^p(\M)}\,\|y\|_{L^{p'}(\M)} .
-\]
-In Lean the four inputs are the fields \texttt{max\_step} (the inequality \eqref{E:step1}), \texttt{colHolder}, \texttt{fs}, \texttt{lpX} and \texttt{lpY} of \texttt{CorrData}.
-\end{proof}
-
-
-\begin{proposition}[Endpoint estimate from $(\mathrm C_p)$]\label{P:reduce}
-\lean{GSSpectral.EndpointData.endpoint}\leanok
-\uses{L:decomp,L:onescale,D:corr}
-Assume (A1)--(A5), let $s\in(\frac n2,n)$ and $1<p<\infty$, and assume $(\mathrm C_p)$ with constant $C_{\rm corr}$. Then for all $x\in L^2\cap L^p(\M)$,
-\[
-\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,K(A)\,\|x\|_{L^p(\M)}.
-\]
-\end{proposition}
-
-\begin{proof}
-\leanok
-Put $c=2^{s/2}C_{n/s}K(A)\ge0$ and fix $x\in L^2\cap L^p(\M)$.
-
-\emph{Step 1: one scale.} For every $j$ and every $y\in L^2\cap L^{p'}(\M)$, Lemma~\ref{L:onescale} gives \eqref{E:onescale}.
-
-\emph{Step 2: summation.} \emph{Uses} $(\mathrm C_p)$ and Lemma~\ref{L:decomp}. Let $y\in L^2\cap L^{p'}(\M)$ with $\|y\|_{L^{p'}}\le1$. By $(\mathrm C_p)$ the series $\sum_j\delta_j^s\|W_j\|_{\Lor{\frac ns}\infty\M}$ converges, and by \eqref{E:onescale} and comparison so does $\sum_j|\ip{\Ps jAX_j}{Y_j}|$. By Lemma~\ref{L:decomp} and the triangle inequality,
+\begin{hypothesis}[Cauchy--Schwarz for correlations]\label{H:CS}
+\uses{D:ncobj,D:maxo}
+Let $1<p<\infty$. There is $C_{\rm CS}$ such that for all $z\in L^2\cap L^p(\M)$, all self-adjoint $\eta\in L^2\cap L^\infty(\M)$, all $\xi\in L^2(\M)$ and all $r>0$,
 \begin{align*}
-|\ip{Ax}{y}|&\le\sum_{j\in\Z}\big|\ip{\Ps jAX_j}{Y_j}\big|
-\le\sum_{j\in\Z}c\,\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}
-=c\sum_{j\in\Z}\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}\\
-&\le c\,C_{\rm corr}\,\|x\|_{L^p(\M)}\|y\|_{L^{p'}(\M)}
-\le c\,C_{\rm corr}\,\|x\|_{L^p(\M)} .
+\text{(c)}&\quad r^{-n}\,\big\|\G(z,\xi\eta)^*\chi_{[0,r]}(\D)\big\|_{L^2(\M)}^2\le C_{\rm CS}\,\|\xi\|_{L^2(\M)}^2\;\tau\big(z^*z\;\Pi_r(\eta^2)\big),\\
+\text{(r)}&\quad r^{-n}\,\big\|\G(z,\eta\xi)^*\chi_{[0,r]}(\D)\big\|_{L^2(\M)}^2\le C_{\rm CS}\,\|\xi\|_{L^2(\M)}^2\;\tau\big(zz^*\;\Pi_r(\eta^2)\big).
 \end{align*}
+\end{hypothesis}
 
-\emph{Step 3: norming.} Since $L^2\cap L^{p'}(\M)$ is norming for $L^p(\M)$ and $c\,C_{\rm corr}\|x\|_{L^p}\ge0$, Step~2 gives $\|Ax\|_{L^p(\M)}\le c\,C_{\rm corr}\|x\|_{L^p(\M)}=2^{s/2}C_{n/s}C_{\rm corr}K(A)\|x\|_{L^p(\M)}$.
+\begin{remark}[Hypothesis~\ref{H:CS} on $\Rn$]\label{R:CSRn}
+Let $\M=L^\infty(\Rn)$, $\D=2\pi|h|$. Then $\G(z,y)(h)=\int_{\Rn}y(v)\,\overline{z(v-h)}\,dv$. For $y=\xi\eta$ the Cauchy--Schwarz inequality gives $|\G(z,y)(h)|^2\le\|\xi\|_2^2\int_{\Rn}|\eta(v)|^2|z(v-h)|^2\,dv$. Integrating over $\{2\pi|h|\le r\}$ and substituting $v=u+h$,
+\[
+r^{-n}\int_{2\pi|h|\le r}|\G(z,y)(h)|^2\,dh\le\|\xi\|_2^2\int_{\Rn}|z(u)|^2\,(\Pi_r|\eta|^2)(u)\,du ,
+\]
+since the ball is symmetric. This is (c) and (r) with $C_{\rm CS}=1$. The same argument works for any commutative $\M$ with a measure-preserving translation structure whose balls are the spectral projections of $\D$. Hypothesis~\ref{H:CS} is the one genuinely noncommutative input of this section. It replaces Hypothesis~\ref{H:mink}: the exponent is $q=2$, and the test side is a positive operator $\eta^2$ together with an arbitrary $\xi\in L^2$, not $|Y_j|$. Whether it holds must be checked in each noncommutative Fourier structure.
+\end{remark}
+
+\begin{hypothesis}[Noncommutative maximal inequality]\label{H:NM}
+\uses{D:ncobj}
+Let $1<u\le\infty$. Each $\Pi_r$ maps positive elements of $L^1\cap L^\infty(\M)$ to positive operators, and there is $C_{\rm M}(u)$ such that for every positive $b\in L^1\cap L^\infty(\M)$ there is a positive $\tau$-measurable $B$ with
+\[
+\Pi_rb\le B\quad\text{for all }r>0,\qquad \|B\|_{L^u(\M)}\le C_{\rm M}(u)\,\|b\|_{L^u(\M)} .
+\]
+\end{hypothesis}
+
+On $\Rn$ this is the Hardy--Littlewood maximal theorem. In general it follows from the maximal ergodic theorem of Junge and Xu \cite{JX} if there is a $\tau$-symmetric Markov semigroup $(T_t)_{t\ge0}$ on $\M$ such that $\Pi_rb\le C\,T_{r^2}b$ for all positive $b$ and $r>0$. For $u=\infty$ it says only that the $\Pi_r$ are positive and uniformly bounded on $\M$. It replaces Hypothesis~\ref{H:FS}: the maximal operator acts on the test operator $b$, a single element, so no vector-valued inequality is needed.
+
+\begin{description}
+\item[Goal.] The one-scale bound for arbitrary elements $z,y$, with the maximal operator at $q=2$.
+\item[Uses.] The proofs of Lemmas~\ref{L:scale}(b) and~\ref{L:onescale}; Lemma~\ref{L:GS21}.
+\item[Role.] It controls each pairing $\ip{S_jz}{y}$ in Lemma~\ref{L:vs}.
+\item[GS.] \texttt{GS:H12}, \texttt{GS:H4} and Lemma~2.1 with $q=2$.
+\item[Change.] The pieces $X_j$, $Y_j$ are replaced by arbitrary $z$, $y$; the exponent $q=2$ is admissible because $s>\frac n2$.
+\end{description}
+
+\begin{lemma}[One scale for general elements]\label{L:onescale2}
+\uses{L:scale,L:onescale,L:GS21,D:ncobj}
+Let $s\in(\frac n2,n)$, $K(A)<\infty$, $c=2^{s/2}C_{n/s}K(A)$ and $C_\sharp=C(n,s,2)\,C_{\rm vol}^{\frac sn-\frac12}$, with $C(n,s,2)$ from Lemma~\ref{L:GS21}. For all $j\in\Z$ and $z,y\in L^2(\M)$,
+\[
+\big|\ip{S_jz}{y}\big|\le c\,\delta_j^s\,\big\|(1+\delta_j\D)^{-s}\G(z,y)\big\|_{\Lor{\frac ns}\infty\M}\le c\,C_\sharp\,\Mx_2\big(\G(z,y)^*\big).
+\]
+\end{lemma}
+
+\begin{proof}
+The proof of Lemma~\ref{L:scale}(b) uses $X_j$ and $Y_j$ only through $\F[X_j],\F[Y_j]\in L^2(\Mh)$, so it gives $\ip{S_jz}{y}=\tau(W^*K_j)$ with $W=(1+\delta_j\D)^{-s}\G(z,y)$ and $K_j$ as in Lemma~\ref{L:scale}. The proof of Lemma~\ref{L:onescale} then gives the first inequality. The second is Lemma~\ref{L:GS21} with $q=2$, $\delta=\delta_j$ and the operator $\G(z,y)^*$, together with $\lambda(t;a^*)=\lambda(t;a)$, as in Corollary~\ref{C:maxW}; $q=2$ is allowed since $\frac ns<2$.
 \end{proof}
 
-\noindent\emph{Used in:} in Lean, the proof of Theorem~\ref{T:main}.
+\begin{description}
+\item[Goal.] The quadratic form of $S_jz$ against a positive $b$, bounded by ball averages of $b$.
+\item[Uses.] Lemma~\ref{L:onescale2}, Hypothesis~\ref{H:CS}, Definition~\ref{D:maxo}.
+\item[Role.] It is the pointwise bound of the new route; Proposition~\ref{P:sq} sums it over $j$.
+\item[GS.] The pointwise bound $|\Delta_jT_\sigma f|\lesssim K\,M_{L^2}f_j$ (\texttt{GS:pw} with $q=2$), squared and integrated against $b$.
+\item[Change.] The point evaluation becomes the quadratic form $\tau(|S_jz|^2b)$, computed as a supremum of pairings $\ip{S_jz}{\xi b^{1/2}}$ over $\|\xi\|_2\le1$.
+\end{description}
 
+\begin{lemma}[Quadratic form at one scale]\label{L:vs}
+\uses{L:onescale2,H:CS,D:maxo}
+Assume Hypothesis~\ref{H:CS}, and let $c$, $C_\sharp$ be as in Lemma~\ref{L:onescale2}. For all $j\in\Z$, $z\in L^2\cap L^p(\M)$ and positive $b\in L^1\cap L^\infty(\M)$,
+\begin{align*}
+\tau\big((S_jz)^*(S_jz)\,b\big)&\le c^2C_\sharp^2C_{\rm CS}\,\sup_{r>0}\tau\big(z^*z\;\Pi_rb\big),\\
+\tau\big((S_jz)(S_jz)^*\,b\big)&\le c^2C_\sharp^2C_{\rm CS}\,\sup_{r>0}\tau\big(zz^*\;\Pi_rb\big).
+\end{align*}
+\end{lemma}
 
-\begin{remark}[Formalization gap for $(\mathrm C_p)$]\label{R:Cpgap}
-In this text $(\mathrm C_p)$ is proved (Proposition~\ref{P:Cp}) and is not a hypothesis of Theorem~\ref{T:main}. The Lean code does not yet match this fully:
+\begin{proof}
+Put $\eta=b^{1/2}$, a positive element of $L^2\cap L^\infty(\M)$, and $a=S_jz\in L^2(\M)$. Then $a\eta\in L^2(\M)$ and $\tau(a^*a\,b)=\|a\eta\|_2^2$. By duality in $L^2(\M)$,
+\[
+\|a\eta\|_2=\sup_{\|\xi\|_2\le1}|\tau(\xi^*a\eta)|=\sup_{\|\xi\|_2\le1}\big|\ip{a}{\xi\eta}\big| ,
+\]
+since $(\xi\eta)^*=\eta\xi^*$ and $\tau(\eta\xi^*a)=\tau(\xi^*a\eta)$. For each such $\xi$, Lemma~\ref{L:onescale2} with $y=\xi\eta\in L^2(\M)$, Definition~\ref{D:maxo} with $q=2$ and Hypothesis~\ref{H:CS}(c) give
+\[
+\big|\ip{a}{\xi\eta}\big|^2\le c^2C_\sharp^2\sup_{r>0}r^{-n}\big\|\G(z,\xi\eta)^*\chi_{[0,r]}(\D)\big\|_2^2\le c^2C_\sharp^2C_{\rm CS}\sup_{r>0}\tau\big(z^*z\,\Pi_rb\big).
+\]
+This is the first inequality. For the second, $\tau(aa^*b)=\|a^*\eta\|_2^2=\|\eta a\|_2^2=\sup_{\|\xi\|_2\le1}|\tau(\xi^*\eta a)|=\sup_{\|\xi\|_2\le1}|\ip a{\eta\xi}|$; apply Lemma~\ref{L:onescale2} with $y=\eta\xi$ and Hypothesis~\ref{H:CS}(r).
+\end{proof}
+
+The scale $\delta_j$ does not appear on the right: it is absorbed by the supremum over $r$, as in Lemma~\ref{L:GS21}. No adjoint of $A$ appears.
+
+\begin{description}
+\item[Goal.] Column and row square-function bounds for the pieces $S_jz_j$, for $p\ge2$.
+\item[Uses.] Lemma~\ref{L:vs}, Hypothesis~\ref{H:NM}, H\"older's inequality.
+\item[Role.] It replaces Steps~(i)--(iii) of Proposition~\ref{P:Cp} in the proof of Theorem~\ref{T:nc}.
+\item[GS.] Fefferman--Stein for $M_{L^2}$ (\texttt{GS:HFS}).
+\item[Change.] Duality against one positive $b$ reduces the vector-valued Fefferman--Stein inequality to the scalar maximal inequality for $b$: one majorant $B$ serves every scale.
+\end{description}
+
+\begin{proposition}[Square functions of the pieces]\label{P:sq}
+\uses{L:vs,H:NM,D:sqnorms}
+Let $2\le p<\infty$, $t=\frac p2$ and $t'=\frac t{t-1}\in(1,\infty]$. Assume Hypothesis~\ref{H:CS} and Hypothesis~\ref{H:NM} for $u=t'$, and put $C_{\rm sq}=c\,C_\sharp\,\big(C_{\rm CS}C_{\rm M}(t')\big)^{1/2}$. For every family $(z_j)$ in $L^2\cap L^p(\M)$,
+\[
+\|(S_jz_j)\|_{L^p(\M;\ell^2_c)}\le C_{\rm sq}\,\|(z_j)\|_{L^p(\M;\ell^2_c)},\qquad
+\|(S_jz_j)\|_{L^p(\M;\ell^2_r)}\le C_{\rm sq}\,\|(z_j)\|_{L^p(\M;\ell^2_r)} .
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $N$ and put $a=\sum_{|j|\le N}(S_jz_j)^*(S_jz_j)$, a positive $\tau$-measurable operator. Its $L^t$ norm, in $[0,\infty]$, is the supremum of $\tau(ab)$ over positive $b\in L^1\cap L^\infty(\M)$ with $\|b\|_{t'}\le1$. Fix such $b$ and let $B$ be given by Hypothesis~\ref{H:NM}. Since $\tau(x^*x\,c)\le\tau(x^*x\,B)$ whenever $0\le c\le B$, Lemma~\ref{L:vs} gives for each $j$
+\[
+\tau\big((S_jz_j)^*(S_jz_j)\,b\big)\le c^2C_\sharp^2C_{\rm CS}\,\tau(z_j^*z_j\,B).
+\]
+Summing over $|j|\le N$ and applying H\"older's inequality,
+\[
+\tau(ab)\le c^2C_\sharp^2C_{\rm CS}\,\tau\Big(\sum_{|j|\le N}z_j^*z_j\;B\Big)\le c^2C_\sharp^2C_{\rm CS}\,\Big\|\sum_{|j|\le N}z_j^*z_j\Big\|_t\,C_{\rm M}(t').
+\]
+Taking the supremum over $b$ and square roots, $\|a^{1/2}\|_p=\|a\|_t^{1/2}\le C_{\rm sq}\|(\sum_{|j|\le N}z_j^*z_j)^{1/2}\|_p$. Let $N\to\infty$. The row bound is the same argument with the second inequality of Lemma~\ref{L:vs}. The single operator $B$ serves all $j$ because $\Pi_r$ does not depend on $j$.
+\end{proof}
+
+In particular $S_jz_j\in L^p(\M)$ when the right side is finite.
+
+\begin{description}
+\item[Goal.] The $L^p$ bound for noncommutative $\M$.
+\item[Uses.] Lemma~\ref{L:repro}, Theorems~\ref{T:LPup} and~\ref{T:LPlowdir} for the exponent $p_\ast\ge2$, Proposition~\ref{P:sq}.
+\item[Role.] It replaces Theorem~\ref{T:main} when $\M$ is noncommutative.
+\item[GS.] \cite[Theorem~2.2]{GS}: lower Littlewood--Paley bound, pointwise bound and Fefferman--Stein, upper Littlewood--Paley bound.
+\item[Change.] The correlation estimate is not used. For $p\ge2$ the intersection norm is used on both sides, and the lower bound is the randomized one (Theorem~\ref{T:LPlowdir}), so Hypothesis~\ref{H:MT} is needed only at $p$; $p<2$ is obtained by duality from $A^*$, with constant $K(A^*)$.
+\end{description}
+
+\begin{theorem}[$L^p$ bound by square functions]\label{T:nc}
+\uses{L:repro,T:LPup,T:LPlowdir,P:sq,H:CS,H:NM,H:MT,H:Kh}
+Assume (A1)--(A5), let $s\in(\frac n2,n)$ and $1<p<\infty$, put $p_\ast=\max(p,p')$, and assume Hypotheses~\ref{H:MT} for $r=p_\ast$, \ref{H:Kh}, \ref{H:CS} for $p_\ast$, and \ref{H:NM} for $u=(p_\ast/2)'$. Let $C_{\rm LP}=C_{\rm K}(p_\ast)C_{\rm MT}(p_\ast)$, $C_{\rm LP}^-=C_{\rm MT}(p_\ast)C_{\rm K}^+(p_\ast)$, and let $C_{\rm sq}$ be as in Proposition~\ref{P:sq} for $p_\ast$.
 \begin{enumerate}
-\item \texttt{EndpointData.Cp} is a predicate (a \texttt{def}), not a field. \texttt{EndpointData.endpoint} (Proposition~\ref{P:reduce}) takes it as an explicit hypothesis \texttt{hCp}. It is discharged only in \texttt{CorrData.endpoint\_corr} (Theorem~\ref{T:main}), through \texttt{CorrData.Cp\_holds}.
-\item The inputs of \texttt{CorrData.Cp\_holds} are the fields \texttt{max\_step}, \texttt{colHolder}, \texttt{fs}, \texttt{lpX}, \texttt{lpY} (Steps~2--4 of the proof of Theorem~\ref{T:main}). Lean checks the bookkeeping (summability, comparison and the constant), not these steps. In particular Lemma~\ref{L:GS21}, Corollary~\ref{C:maxW}, Lemma~\ref{L:colHolder} and Lemma~\ref{L:LPup}, proved here, are not proved in Lean.
-\item \texttt{max\_step} is the composition of Corollary~\ref{C:maxW}, which is proved here for every $\M$, with Hypothesis~\ref{H:mink}, which is a hypothesis. Lean does not separate the two.
-\item The case $1<p<2$. The fields \texttt{fs} and \texttt{lpX} of \texttt{CorrData} are stated on the $x$ side (\texttt{fs} bounds \texttt{SqMX x} by \texttt{CFS * SqX x}). The exchange of $x$ and $y$ is therefore represented by taking \texttt{SqMX = SqX}, \texttt{CFS = 1}, and absorbing the Fefferman--Stein inequality into \texttt{lpY}, with \texttt{CLPY} $=C_{\rm FS}C_{\rm LP}(p')$; the constant is the same. This is documented in \texttt{Correlation.lean}, but no separate Lean statement for $1<p<2$ exists.
+\item[(i)] If $p\ge2$ and $K(A)<\infty$, then $\|Ax\|_{L^p(\M)}\le C_{\rm LP}^-\,C_{\rm sq}\,C_{\rm LP}\,\|x\|_{L^p(\M)}$ for $x\in L^2\cap L^p(\M)$; here $C_{\rm sq}$ is proportional to $K(A)$.
+\item[(ii)] If $p<2$ and $K(A^*)<\infty$, the same holds with $K(A^*)$ in place of $K(A)$ in $C_{\rm sq}$.
 \end{enumerate}
-The proof of $(\mathrm C_p)$ is therefore \emph{not} formalized beyond this deduction; the \texttt{\textbackslash leanok} on Proposition~\ref{P:Cp} refers only to \texttt{CorrData.Cp\_holds} as a deduction from its fields.
+\end{theorem}
+
+\begin{proof}
+(i) Let $x\in L^2\cap L^p(\M)$ and $X_j=\Th jx$. Since $\Th j$ commutes with $A$, Lemma~\ref{L:repro} gives $\Ps jAx=\Ps jA\Th jx=S_jX_j$. Theorem~\ref{T:LPlowdir} applies to $z=Ax\in L^2(\M)$: every $\sum_{|j|\le N}\varepsilon_jS_jX_j$ is a finite sum of elements of $L^2\cap L^p(\M)$, by Proposition~\ref{P:sq}, and $\|Ax\|_p\in[0,\infty]$. Theorem~\ref{T:LPlowdir}(ii), Proposition~\ref{P:sq} for columns and rows, and Theorem~\ref{T:LPup}(i),(ii), all for $r=p\ge2$, give
+\[
+\|Ax\|_p\le C_{\rm LP}^-\,\|(S_jX_j)\|_{L^p(\M;\ell^2_{c\cap r})}\le C_{\rm LP}^-\,C_{\rm sq}\,\|(X_j)\|_{L^p(\M;\ell^2_{c\cap r})}\le C_{\rm LP}^-\,C_{\rm sq}\,C_{\rm LP}\,\|x\|_p .
+\]
+Only the exponent $p$ enters.
+
+(ii) $A^*$ satisfies (A3). By \eqref{E:Parseval}, $\ip{Ax}{y}=\tauh\big(\F[y]^*A\F[x]\big)=\ip{x}{A^*y}$. For $y\in L^2\cap L^{p'}(\M)$, part (i) for $A^*$ and $p'>2$ gives $|\ip{Ax}y|\le\|x\|_p\|A^*y\|_{p'}\le C\|x\|_p\|y\|_{p'}$ with $C$ as stated. Conclude by the norming property.
+\end{proof}
+
+\begin{remark}[The constant for $p<2$]\label{R:Astar}
+On $\Rn$, $K(A^*)=K(A)$, since the symbol of $A^*$ is $\bar\sigma$ and $\|\J^s_\delta[\Ps j\bar\sigma]\|_{\Lor{\frac ns}1{}}=\|\J^s_\delta[\Ps j\sigma]\|_{\Lor{\frac ns}1{}}$. In general the relation between $K(A^*)$ and $K(A)$ depends on how $\F$ intertwines the involutions of $\M$ and $\Mh$, as noted before the proof of Theorem~\ref{T:main}. Theorem~\ref{T:nc}(ii) states the constant that the proof gives.
 \end{remark}
+
+\section{Status}\label{S:status}
+
+``Checked in Lean'' means that the statement is a Lean theorem, checked from Mathlib and from the Lean inputs it depends on; ``Lean input'' means that the result is a structure field or an explicit hypothesis of a Lean theorem, stated in Lean and not proved there. Details are in Appendix~\ref{S:lean}.
+
+{\small
+\medskip
+\noindent
+\begin{tabular}{|p{0.19\linewidth}|p{0.165\linewidth}|p{0.165\linewidth}|p{0.165\linewidth}|p{0.165\linewidth}|}
+\hline
+\textbf{Result} & \textbf{Proved in this text} & \textbf{Checked in Lean} & \textbf{Lean input} & \textbf{Not proved in general} \\ \hline
+Lemma~\ref{L:repro} & yes & yes & --- & --- \\
+Lemma~\ref{L:weight} & yes & yes & --- & --- \\
+Lemma~\ref{L:exponent} & yes & yes, stand-alone & --- & --- \\
+Lemma~\ref{L:colHolder} & yes & no & \texttt{colHolder} & --- \\
+Hypothesis~\ref{H:MT} & $r=2$ only & no & \texttt{mt}; enters \texttt{lpX}, \texttt{lpY} & $r\ne2$, general $\M$ \\
+Hypothesis~\ref{H:Kh} & cited \cite{LuP,LPP} & no & \texttt{khinCol}, \texttt{khinRow}, \texttt{khinMix} & --- \\
+Lemmas~\ref{L:radAvg}, \ref{L:conj} & yes & yes & --- & --- \\
+Lemma~\ref{L:mixHolder} & yes & no & \texttt{mixHolder} & --- \\
+Theorem~\ref{T:LPup} & yes, from H.~\ref{H:Kh}, \ref{H:MT} & deduction checked & --- & column norm for $r<2$, noncommutative $\M$ \\
+Corollary~\ref{C:LPlow} & yes, from Lemma~\ref{L:LPup} & as part of \texttt{lower\_col} & --- & as Lemma~\ref{L:LPup} \\
+Theorem~\ref{T:LPlow} & yes, from H.~\ref{H:Kh}, \ref{H:MT} & deduction checked & --- & as H.~\ref{H:MT} \\
+Theorem~\ref{T:LPlowdir} & yes, from H.~\ref{H:Kh}, \ref{H:MT} & deduction checked & --- & as H.~\ref{H:MT} \\
+Lemma~\ref{L:LPup} & $\M$ commutative or $r\ge2$, from Theorem~\ref{T:LPup} & as Theorem~\ref{T:LPup}; in \texttt{CorrData} a field & \texttt{lpX}, \texttt{lpY} & $r<2$, noncommutative $\M$ \\
+Lemmas~\ref{L:HY}, \ref{L:kernel} & yes & no & \texttt{kernel} & --- \\
+Lemma~\ref{L:scale}(b), \eqref{E:Holder} & yes & no & \texttt{holder} & --- \\
+Lemma~\ref{L:onescale} & yes & combination checked & --- & --- \\
+Lemma~\ref{L:GS21}, Corollary~\ref{C:maxW} & yes & no & \texttt{maxW} & --- \\
+Hypothesis~\ref{H:mink} & no (hypothesis) & no & \texttt{mink} & general $\M$ \\
+Hypothesis~\ref{H:FS} & no (hypothesis) & no & \texttt{fs} & general $\M$ \\
+Proposition~\ref{P:Cp} & yes, from the above & deduction checked & --- & as its conditions \\
+Lemma~\ref{L:decomp} & yes & no & \texttt{decomp} & --- \\
+norming of $L^2\cap L^{p'}$ & standard & no & \texttt{norming} & --- \\
+Proposition~\ref{P:reduce} & yes & deduction checked & $(\mathrm C_p)$ as \texttt{hCp} & --- \\
+Theorem~\ref{T:main} & yes, under its conditions & deduction checked, forms (x) and (y) & --- & as its conditions \\
+Hypothesis~\ref{H:CS} & on $\Rn$ (Remark~\ref{R:CSRn}) & no & --- & general $\M$ \\
+Hypothesis~\ref{H:NM} & cited \cite{JX} under a semigroup domination & no & --- & general $\M$ \\
+Lemmas~\ref{L:onescale2}, \ref{L:vs} & yes & no & --- & --- \\
+Proposition~\ref{P:sq} & yes & no & --- & as H.~\ref{H:CS}, \ref{H:NM} \\
+Theorem~\ref{T:nc} & yes, under its conditions & no & --- & as its conditions \\ \hline
+\end{tabular}
+}
+
+\medskip
+No result whose analytic input is a Lean input is marked as formalized: Theorems~\ref{T:main}, \ref{T:LPup}, \ref{T:LPlow}, \ref{T:LPlowdir} and Propositions~\ref{P:Cp}, \ref{P:reduce} are checked in Lean only as deductions.
 
 \appendix
 
-\section{Lean formalization status}\label{S:lean}
+\section{Glossary of notation}\label{S:glossary}
 
-The Lean project \texttt{gs\_spectral\_lean} introduces no axioms beyond Lean's own: every analytic input is a field of a structure. In Lean, $x$ and $y$ range over separate classes, $L^2\cap L^p(\M)$ and $L^2\cap L^{p'}(\M)$, and $1<p<\infty$ is a hypothesis. The Lean structure \texttt{LPData} records the bands $E_j$, the functions $\Psi_j$, the disjointness condition and the partition of unity of (A2); the maps $T_j$ and the measure $\mu$ enter the Lean proofs only through the numbers $\delta_j$ in \eqref{E:delta}. The proofs of the formalized results follow the Lean proofs step by step.
+Every symbol of the main text, with its meaning and the place where it is defined. Symbols that occur only inside one proof (such as $Q_K$, $P_k$, $V$ in the proof of Lemma~\ref{L:GS21}) are explained there and are not listed. A hat marks an operator in $\mathcal Z\subseteq\Mh$ obtained from a function on the spectrum $X$: $\Ps j$ from $\Psi_j$, $\Th j$ from $\Theta_j$.
+
+\subsection*{Algebras and the Fourier structure}
 
 \medskip
 \noindent
-\begin{tabular}{|p{0.26\linewidth}|p{0.34\linewidth}|p{0.32\linewidth}|}
+\begin{tabular}{|p{0.22\linewidth}|p{0.5\linewidth}|p{0.18\linewidth}|}
 \hline
-\textbf{Blueprint} & \textbf{Lean} & \textbf{Status} \\ \hline
-\multicolumn{3}{|l|}{\emph{(i) Proved from Mathlib}}\\ \hline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Where} \\ \hline
+$\M$, $\Mh$ & von Neumann algebras: $\M$ carries the elements $x,y,z$ (the ``space side''), $\Mh$ the multipliers (the ``frequency side'') & Section~\ref{S:B} \\
+$\tau$, $\tauh$ & normal semifinite faithful traces on $\M$, $\Mh$ & Section~\ref{S:B} \\
+$\mathcal N_\tau(\M)$ & $\{x\in\M:\tau(x^*x)<\infty\}$, the domain of $\F$ & Section~\ref{S:B} \\
+$L^r(\M)$, $\|\cdot\|_r$ & noncommutative $L^r$ space of $(\M,\tau)$ and its norm & \cite{PX} \\
+$\tau$-measurable & closed densely defined operator affiliated with $\M$ with small spectral projections at infinity & \cite{FK} \\
+affiliated & a closed operator commuting with the commutant; this is how $A$, $\D$ relate to $\Mh$, $\M$ & --- \\
+$\F$, $\Fi$ & Fourier transform $\M\to\Mh$ and its inverse & Def.~\ref{D:Fourier} \\
+$\ip xy$ & the pairing $\tau(y^*x)$; Parseval: $\ip xy=\tauh(\F[y]^*\F[x])$ & \eqref{E:Parseval} \\
+$Bx$ for $B$ affiliated with $\Mh$ & the element with $\F[Bx]=B\,\F[x]$ & Def.~\ref{D:Fourier}(iv) \\
+(A1)--(A5) & standing assumptions & Section~\ref{S:B} \\ \hline
+\end{tabular}
+
+\subsection*{The spectrum and the Littlewood--Paley decomposition}
+
+\medskip
+\noindent
+\begin{tabular}{|p{0.22\linewidth}|p{0.5\linewidth}|p{0.18\linewidth}|}
+\hline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Where} \\ \hline
+$\mathcal Z$ & abelian von Neumann subalgebra of $\Mh$ & (A2) \\
+$(X,\Sigma,\mu)$ & the spectrum of $\mathcal Z$, a measure space; $\mu$ is \emph{only} this measure & Def.~\ref{D:LP}, (A2) \\
+$\omega$ & a point of $X$ & Lemmas~\ref{L:repro}, \ref{L:orth} \\
+$E_j$ & the bands, $E_i\cap E_k=\emptyset$ for $|i-k|\ge2$ & Def.~\ref{D:LP} \\
+$T_j$ & maps of $X$ with $T_j^{-1}(E_j)=E_0$ (dilations on $\Rn$) & Def.~\ref{D:LP}, (A4) \\
+$\Psi$, $\Psi_j$ & the cutoff on $E_0$ and $\Psi_j=\Psi\circ T_j^{-1}$; $\sum_j\Psi_j=1$ & Def.~\ref{D:LP}, (A2) \\
+$\Theta_j$ & $\Psi_{j-1}+\Psi_j+\Psi_{j+1}$ & (A2) \\
+$\int_X^\oplus f\,d\mu$ & the decomposable operator in $\mathcal Z$ given by multiplication by $f$ & (A2) \\
+$\Ps j$, $\Th j$ & the Littlewood--Paley pieces $\int^\oplus\Psi_j$, $\int^\oplus\Theta_j$; $\Ps j=\Ps j\Th j$ & (A2), Lemma~\ref{L:repro} \\
+$\widehat{\chi_B}$ & the projection $\int^\oplus\chi_B\,d\mu$, $B\subseteq X$ & Lemma~\ref{L:scale} \\
+$\nu_j$, $T_j^*\nu$ & complex measure $B\mapsto\tauh(\F[Y_j]^*\widehat{\chi_B}A\F[X_j])$; image measure $B\mapsto\nu(T_jB)$ & Lemma~\ref{L:scale}(a) \\ \hline
+\end{tabular}
+
+\subsection*{The multiplier, the length and the scale}
+
+\medskip
+\noindent
+\begin{tabular}{|p{0.22\linewidth}|p{0.5\linewidth}|p{0.18\linewidth}|}
+\hline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Where} \\ \hline
+$A$, $A^*$ & the multiplier, affiliated with $\Mh$, decomposable, bounded on $L^2$; its adjoint & (A3), Thm.~\ref{T:nc} \\
+$S_j$ & the piece $\Ps jA$ of the multiplier & Section~\ref{S:nc} \\
+$\D$ & the length: positive self-adjoint, affiliated with $\M$ & (A5) \\
+$n$ & the dimension in $\tau(\chi_{[0,R]}(\D))\le C_{\rm vol}R^n$ & (A5) \\
+$\chi_{[0,r]}(\D)$ & spectral projection of $\D$: the ``ball of radius $r$'' & (A5), Def.~\ref{D:maxo} \\
+$\delta_j$ & the scale $(\mu(E_j)/\mu(E_0))^{1/n}$; $2^j$ on $\Rn$ & \eqref{E:delta} \\
+$s$, $q$ & smoothness $s\in(\frac n2,n)$; Lebesgue exponent $q\in(\frac ns,2]$ of the maximal operator & Thm.~\ref{T:main} \\
+$p$, $r$, $t$, $u$ & Lebesgue exponents in $(1,\infty)$; $r'=\frac r{r-1}$ is the conjugate exponent & before Thm.~\ref{T:main} \\
+$\J^s_\delta$ & Bessel potential $(1+\delta^2\D^2)^{s/2}$, acting on $\Mh$ through $\F$ & Section~\ref{S:B} \\
+$K(A)$ & the smoothness constant $\sup_j\delta_j^{-s}\|\J^s_{\delta_j}[\Ps jA]\|_{L^{n/s,1}}$ & \eqref{E:K} \\
+$K_j$ & the weighted kernel $(1+\delta_j\D)^s\Fi[\Ps jA]$ & Lemma~\ref{L:kernel} \\ \hline
+\end{tabular}
+
+\subsection*{Norms and square functions}
+
+\medskip
+\noindent
+\begin{tabular}{|p{0.22\linewidth}|p{0.5\linewidth}|p{0.18\linewidth}|}
+\hline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Where} \\ \hline
+$\lambda(t;z)$ & generalized singular value function of $z$ (Fack--Kosaki's $\mu_t(z)$) & Section~\ref{S:B}, \cite{FK} \\
+$L^{r,1}$, $L^{r,\infty}$ & noncommutative Lorentz spaces & Section~\ref{S:B} \\
+$\|(z_j)\|_{L^r(\M;\ell^2_c)}$ & column square function $\sup_N\|(\sum_{|j|\le N}z_j^*z_j)^{1/2}\|_r$ & Section~\ref{S:B} \\
+$\ell^2_r$, $\ell^2_{c\cap r}$, $\ell^2_{c+r}$ & row norm; maximum of column and row; infimum over splittings $z_j=a_j+b_j$ & Def.~\ref{D:sqnorms} \\
+$\varepsilon_j$, $\mathbb E$ & independent Rademacher signs $\pm1$ and the average over them & Hyp.~\ref{H:MT}, \ref{H:Kh} \\ \hline
+\end{tabular}
+
+\subsection*{Elements, correlations and maximal operators}
+
+\medskip
+\noindent
+\begin{tabular}{|p{0.22\linewidth}|p{0.5\linewidth}|p{0.18\linewidth}|}
+\hline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Where} \\ \hline
+$x$, $y$, $z$ & elements of $\M$: $x$ the input, $y$ the test element, $z$ generic & --- \\
+$X_j$, $Y_j$ & the pieces $\Th jx$, $\Th jy$; not related to the spectrum $X$ & Lemma~\ref{L:decomp} \\
+$z_N$, $w_\varepsilon$ & $\sum_{|j|\le N}\Ps jz$ and $\sum_{|j|\le N}\varepsilon_j\Ps jz$ & Thm.~\ref{T:LPlowdir} \\
+$\G_j(x,y)$, $\G(z,y)$ & correlation $\Fi[\F[Y_j]\F[X_j]^*]$; the same for general $z,y$ & Lemma~\ref{L:scale}, Def.~\ref{D:ncobj} \\
+$W_j$ & weighted correlation $(1+\delta_j\D)^{-s}\G_j(x,y)$ & Lemma~\ref{L:scale} \\
+$(\mathrm C_p)$ & the correlation estimate & Def.~\ref{D:corr} \\
+$\Mx_q$ & maximal operator at the origin, $\sup_r(r^{-n}\|z\chi_{[0,r]}(\D)\|_q^q)^{1/q}$ & Def.~\ref{D:maxo} \\
+$\Mx$ & maximal function with moving centre (a given map) & Section~\ref{S:cond} \\
+$I_j$ & $\tau(|Y_j|\,\Mx X_j)$, resp.\ $\tau(|X_j|\,\Mx Y_j)$ & Prop.~\ref{P:Cp} \\
+$\Pi_r$ & ball averages $r^{-n}\Fi[\F[\chi_{[0,r]}(\D)]\F[\cdot]]$ & Def.~\ref{D:ncobj} \\
+$B$ & the maximal majorant of $b$: $\Pi_rb\le B$ for all $r$ & Hyp.~\ref{H:NM} \\
+$p_\ast$ & $\max(p,p')$ & Thm.~\ref{T:nc} \\ \hline
+\end{tabular}
+
+\subsection*{Constants}
+
+\medskip
+\noindent
+\begin{tabular}{|p{0.22\linewidth}|p{0.5\linewidth}|p{0.18\linewidth}|}
+\hline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Where} \\ \hline
+$C_{\rm vol}$ & volume constant of $\D$ & (A5) \\
+$C_{n/s}$ & Hausdorff--Young constant in Lorentz spaces ($C_r$ with $r=\frac ns$) & Lemma~\ref{L:HY} \\
+$c$ & $2^{s/2}C_{n/s}K(A)$, the one-scale constant & Lemma~\ref{L:onescale} \\
+$C(n,s,q)$, $C_q$, $C_\sharp$ & Lemma~2.1 constant; $C_q=C(n,s,q)C_{\rm vol}^{s/n-1/q}$; $C_\sharp=C_q$ at $q=2$ & Lemma~\ref{L:GS21}, Cor.~\ref{C:maxW}, Lemma~\ref{L:onescale2} \\
+$C_2$, $C_{\rm FS}$ & Minkowski and Fefferman--Stein constants & Hyp.~\ref{H:mink}, \ref{H:FS} \\
+$C_{\rm corr}$ & constant of $(\mathrm C_p)$ & Def.~\ref{D:corr} \\
+$C_{\rm MT}(r)$ & Rademacher multiplier constant & Hyp.~\ref{H:MT} \\
+$C_{\rm K}(r)$, $C_{\rm K}^+(r)$ & the two Khintchine constants & Hyp.~\ref{H:Kh} \\
+$C_{\rm LP}(r)$, $C_{\rm LP}^-$ & upper Littlewood--Paley constant $C_{\rm K}C_{\rm MT}$; lower constant $C_{\rm MT}C_{\rm K}^+$ & Lemma~\ref{L:LPup}, Thm.~\ref{T:nc} \\
+$C_{\rm CS}$, $C_{\rm M}(u)$ & constants of Hypotheses~\ref{H:CS} and~\ref{H:NM} & Section~\ref{S:nc} \\
+$C_{\rm sq}$ & square-function constant $cC_\sharp(C_{\rm CS}C_{\rm M})^{1/2}$ & Prop.~\ref{P:sq} \\
+$\lesssim$ & inequality up to a constant; the dependence is stated where it is used & --- \\ \hline
+\end{tabular}
+
+\subsection*{Classical objects of \cite{GS}}
+
+\medskip
+\noindent
+\begin{tabular}{|p{0.22\linewidth}|p{0.5\linewidth}|p{0.18\linewidth}|}
+\hline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Counterpart here} \\ \hline
+$\sigma$, $T_\sigma$ & symbol and Fourier multiplier on $\Rn$ & $A$ \\
+$\Delta_j$, $\Delta_j^\Theta$ & dyadic Littlewood--Paley operators & $\Ps j$, $\Th j$ \\
+$K$ & the Sobolev--Lorentz constant of \cite[Theorem~1.1]{GS} & $K(A)$ \\
+$M_{L^q}$ & the $L^q$ Hardy--Littlewood maximal function & $\Mx_q$, $\Mx$ \\
+\texttt{GS:\dots} & nodes of the companion \emph{Classical reference} & Appendix~\ref{S:compare} \\ \hline
+\end{tabular}
+
+
+\section{Lean correspondence}\label{S:lean}
+
+The Lean project \texttt{gs\_spectral\_lean} introduces no axioms beyond Lean's own (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Every analytic input is a field of a structure or an explicit hypothesis. The objects are represented by real numbers: norms, pairings and the scales $\delta_j$. In Lean, $x$ and $y$ range over separate classes, $L^2\cap L^p(\M)$ and $L^2\cap L^{p'}(\M)$, $1<p<\infty$ is the field \texttt{hp}, and $K(A)$ is a real number, so $K(A)<\infty$ is built in, as in Theorem~\ref{T:main}. The Lean structure \texttt{LPData} records the bands $E_j$, the functions $\Psi_j$, the disjointness condition and the partition of unity of (A2); the maps $T_j$ and the measure $\mu$ enter only through the numbers $\delta_j$.
+
+\medskip
+\noindent
+\begin{tabular}{|p{0.27\linewidth}|p{0.34\linewidth}|p{0.31\linewidth}|}
+\hline
+\textbf{Blueprint} & \textbf{Lean} & \textbf{Kind} \\ \hline
 Definition~\ref{D:LP} & \texttt{LPData} & structure \\
 Lemma~\ref{L:repro} & \texttt{LPData.reproducing} & proved \\
 Lemma~\ref{L:orth} & \texttt{LPData.sum\_theta\_sq\_le}, \texttt{theta\_le\_one}, \texttt{sum\_theta} & proved \\
 Lemma~\ref{L:weight} & \texttt{weight\_cmp} & proved \\
-Lemma~\ref{L:exponent} & \texttt{holder\_exponent} & proved \\ \hline
-\multicolumn{3}{|l|}{\emph{(ii) Deduced in Lean from the fields of a structure}}\\ \hline
-Theorem~\ref{T:main} & \texttt{CorrData.endpoint\_corr} & from (ii) below \\
-Proposition~\ref{P:reduce} & \texttt{EndpointData.endpoint} & fields \texttt{decomp}, \texttt{holder}, \texttt{kernel}, \texttt{norming}; hypothesis \texttt{hCp} \\
-Definition~\ref{D:corr} & \texttt{EndpointData.Cp} & predicate (\texttt{def}) \\
-Proposition~\ref{P:Cp} & \texttt{CorrData.Cp\_holds} & fields \texttt{max\_step}, \texttt{colHolder}, \texttt{fs}, \texttt{lpX}, \texttt{lpY} \\
-Lemma~\ref{L:onescale} & local step \texttt{hscale} & inside \texttt{EndpointData.endpoint} \\ \hline
-\multicolumn{3}{|l|}{\emph{(iii) Proved in this text, passed to Lean as fields (not proved in Lean)}}\\ \hline
-Lemma~\ref{L:decomp} (+ triangle inequality) & \texttt{EndpointData.decomp} & field \\
-Lemma~\ref{L:scale}(b) + \eqref{E:Holder} & \texttt{EndpointData.holder} & field; does not use \texttt{holder\_exponent} \\
+Lemma~\ref{L:exponent} & \texttt{holder\_exponent} & proved; not used by the field \texttt{holder} \\ \hline
+Lemma~\ref{L:decomp} + triangle inequality & \texttt{EndpointData.decomp} & field \\
+Lemma~\ref{L:scale}(b) + \eqref{E:Holder} & \texttt{EndpointData.holder} & field \\
 Lemmas~\ref{L:HY}, \ref{L:kernel} & \texttt{EndpointData.kernel} & field \\
-norming of $L^2\cap L^{p'}$ & \texttt{EndpointData.norming} & field \\
-Lemma~\ref{L:GS21}, Corollary~\ref{C:maxW} & part of \texttt{CorrData.max\_step} & field, bundled with Hypothesis~\ref{H:mink} \\
+norming & \texttt{EndpointData.norming} & field \\
+Lemma~\ref{L:onescale} & local step \texttt{hscale} in \texttt{EndpointData.endpoint} & from \texttt{holder}, \texttt{kernel} \\
+Definition~\ref{D:corr} & \texttt{EndpointData.Cp} & definition \\
+Proposition~\ref{P:reduce} & \texttt{EndpointData.endpoint} & deduction; $(\mathrm C_p)$ is the hypothesis \texttt{hCp} \\ \hline
+Corollary~\ref{C:maxW} & \texttt{CorrData.maxW} & field \\
+Hypothesis~\ref{H:mink}(x) & \texttt{CorrData.mink} & field \\
 Lemma~\ref{L:colHolder} & \texttt{CorrData.colHolder} & field \\
-Lemma~\ref{L:LPup} & \texttt{CorrData.lpX}, \texttt{lpY} & field (from Hypothesis~\ref{H:MT}) \\ \hline
-\multicolumn{3}{|l|}{\emph{(iv) Hypotheses in this text and in Lean}}\\ \hline
-Hypothesis~\ref{H:mink} & part of \texttt{CorrData.max\_step} & field \\
-Hypothesis~\ref{H:FS} & \texttt{CorrData.fs} & field \\
-Hypothesis~\ref{H:MT} & enters through \texttt{lpX}, \texttt{lpY} & not stated separately \\ \hline
-\multicolumn{3}{|l|}{\emph{(v) Not formalized}}\\ \hline
-Corollary~\ref{C:LPlow} & --- & paper proof only \\ \hline
+Hypothesis~\ref{H:FS}(x) & \texttt{CorrData.fs} & field \\
+Lemma~\ref{L:LPup}, $r=p$, $r=p'$ & \texttt{CorrData.lpX}, \texttt{lpY} & fields \\
+Proposition~\ref{P:Cp}, form (x) & \texttt{CorrData.Cp\_holds} & deduction from the fields \\
+Theorem~\ref{T:main}, form (x) & \texttt{CorrData.endpoint\_corr} & \texttt{endpoint} applied to \texttt{Cp\_holds} \\
+Theorem~\ref{T:main}, form (y) & \texttt{CorrData.endpoint\_corr\_dual} & deduction; the conditions (y) are explicit hypotheses \texttt{maxW}, \texttt{mink}, \texttt{colHolder}, \texttt{fs}, \texttt{lpX}, \texttt{lpY} \\ \hline
+Lemma~\ref{L:radAvg} & \texttt{radAvg\_le} (with the definition \texttt{radAvg}) & proved \\
+Lemma~\ref{L:conj} & \texttt{conj\_ge\_two}, \texttt{conj\_lt\_two} & proved \\
+Hypotheses~\ref{H:MT}, \ref{H:Kh} & \texttt{LPInputs.mt}, \texttt{khinCol}, \texttt{khinRow}, \texttt{khinMix}; \texttt{LPDirect.khinUpCol}, \texttt{khinUpCap}, \texttt{khinUpMix} & fields \\
+Theorem~\ref{T:LPup} & \texttt{LPInputs.upper\_col}, \texttt{upper\_row}, \texttt{upper\_mix} & deduction from the fields \\
+Lemmas~\ref{L:decomp} ($A=I$), \ref{L:colHolder}, \ref{L:mixHolder}; norming & \texttt{LPDuality.decomp}, \texttt{colHolder}, \texttt{mixHolder}, \texttt{norming} & fields \\
+Theorem~\ref{T:LPlow} & \texttt{LPDuality.lower\_col}, \texttt{lower\_cap} & deduction from the fields; \texttt{lower\_col} contains Corollary~\ref{C:LPlow} \\
+Theorem~\ref{T:LPlowdir} & \texttt{LPDirect.lower\_col\_direct}, \texttt{lower\_cap\_direct}, \texttt{lower\_mix\_direct}; power means \texttt{avg\_le\_radAvg} & deduction from the fields \texttt{rep}, \texttt{fatou}, \texttt{khinUp*} and \texttt{LPInputs.mt} \\ \hline
 \end{tabular}
 
 \medskip
-\noindent\emph{Companion document.} On $\Rn$ and on stratified Lie groups the hypotheses of Proposition~\ref{P:Cp} are proved on paper. For stratified groups the deduction is checked in Lean by instantiating \texttt{CorrData} (\texttt{CorrData.Cp\_holds}, \texttt{CorrData.endpoint\_corr}); the fields remain unproved. The $\Rn$ case is not formalized.
+Lean checks the order of the inequalities, the summability arguments, the comparison of series, the finite Rademacher averages, the supremum over truncations, the exponent arithmetic and the constants. It does not check the fields. The field \texttt{CorrData.lpX} (resp.\ \texttt{lpY}) is the conclusion of \texttt{LPInputs.upper\_col} for $r=p$ (resp.\ $r=p'$); the two structures are not linked in Lean. Proposition~\ref{P:Cp} in form~(y) has no separate Lean statement; it is proved inside \texttt{endpoint\_corr\_dual} by instantiating \texttt{CorrData} with \texttt{SqMX} $=$ \texttt{SqX}, \texttt{CFS} $=1$ and \texttt{CLPY} $=C_{\rm FS}C_{\rm LP}(p')$.
 
-\noindent\emph{Open or conditional.} $(\mathrm C_p)$ for $p\neq2$ and noncommutative $\M$ without Hypotheses~\ref{H:mink}, \ref{H:FS}; Lemma~\ref{L:LPup} for $r<2$ and noncommutative $\M$ (Remark~\ref{R:LPnc}); the relation between $(\mathrm C_p)$ and $(\mathrm C_{p'})$.
+\noindent\emph{Companion document.} On $\Rn$ and on stratified Lie groups the conditions of Proposition~\ref{P:Cp} are proved on paper. The fields remain unproved in Lean.
 
-\subsection{Mismatches between this text and the Lean code}\label{S:sync}
-The following remain to be synchronized; none of them changes the mathematics. (The Lean docstrings, the README and the companion document cite blueprint labels such as \texttt{T:main}, \texttt{P:reduce}, \texttt{L:decomp} rather than numbers.)
-\begin{enumerate}
-\item $(\mathrm C_p)$ is proved in the text but enters \texttt{EndpointData.endpoint} as the hypothesis \texttt{hCp}; it is discharged only through the fields of \texttt{CorrData} (Remark~\ref{R:Cpgap}, items 1--2).
-\item \texttt{CorrData.max\_step} bundles Corollary~\ref{C:maxW} (proved) with Hypothesis~\ref{H:mink} (assumed) (Remark~\ref{R:Cpgap}, item 3).
-\item The case $1<p<2$ has no separate Lean statement; it is covered only by an instantiation of \texttt{CorrData} described in a docstring (Remark~\ref{R:Cpgap}, item 4).
-\item \texttt{EndpointData.holder} does not use \texttt{holder\_exponent}; the docstring names the connection, but the passage from the lemma to the field is not formalized.
-\end{enumerate}
+\section{Comparison with the classical proof}\label{S:compare}
 
-\section{Comparison with the classical reference}\label{S:compare}
-
-Take $\M=VN(\Rn)$ as in the companion document, and write $f_j=\Delta_j^\Theta f$, $g_j=\Delta_j^\Theta y$ and $k_j=[\widehat\Psi\,\sigma(2^j\cdot)]^\vee$; since $y$ denotes our test element, $y'$ is the integration variable of \cite{GS}. The table lists the nodes of the classical reference (\texttt{classical.tex}) in their order, and the corresponding steps here.
+Take $\M=VN(\Rn)$ as in the companion document, and write $f_j=\Delta_j^\Theta f$, $g_j=\Delta_j^\Theta g$ and $k_j=[\widehat\Psi\,\sigma(2^j\cdot)]^\vee$; $y'$ is the integration variable of \cite{GS}. The table lists the nodes of the classical reference (\texttt{classical.tex}) in their order.
 
 \medskip
 \noindent
 \begin{tabular}{|p{0.15\linewidth}|p{0.25\linewidth}|p{0.13\linewidth}|p{0.37\linewidth}|}
 \hline
 \textbf{Classical} & \textbf{Here} & \textbf{Relation} & \textbf{What is replaced} \\ \hline
-\texttt{GS:data} & Section~\ref{S:B} & analogue & $\Rn$, $\widehat{\ }$, $\Delta_j$ $\to$ Fourier structure, $\Ps j$, $\Th j$ over $\mathcal Z$; $K\to K(A)$; $M_{L^q}\to\mathfrak M_q$ \\
+\texttt{GS:data} & Section~\ref{S:B} & analogue & $\Rn$, $\widehat{\ }$, $\Delta_j$ $\to$ Fourier structure, $\Ps j$, $\Th j$ over $\mathcal Z$; $K\to K(A)$; $M_{L^q}\to\Mx_q$ \\
 \texttt{GS:L21o}, \cite[(2.4)]{GS} & Lemma~\ref{L:GS21}(a)--(d) & same & balls $B(0,r)\to\chi_{[0,r]}(\D)$ \\
-\texttt{GS:L21} & Lemma~\ref{L:GS21}(e); Hypothesis~\ref{H:mink} & differs & dilation: same; translation $\to$ averaged Hypothesis~\ref{H:mink} \\
+\texttt{GS:L21} & Lemma~\ref{L:GS21}(e); Hypothesis~\ref{H:mink} & differs & dilation: same; translation $\to$ Hypothesis~\ref{H:mink} \\
 \texttt{GS:H12} & Lemmas~\ref{L:decomp}, \ref{L:scale}(b), \eqref{E:Holder} & analogue & point evaluation, Fourier inversion, translations $\to$ pairing with $Y_j$, Parseval twice; H\"older at a point $\to$ trace inequality \\
 $\xi=2^j\xi'$, \cite[(2.14)--(2.16)]{GS} & Lemma~\ref{L:scale}(a) & analogue & dilation $\to$ image measure along $T_j$; scale via $\delta_j$ \\
 \texttt{GS:H4} & Lemmas~\ref{L:HY}, \ref{L:weight}, \ref{L:kernel} & same & --- \\
 \texttt{GS:pw} & \eqref{E:pw}: Lemma~\ref{L:onescale}, Corollary~\ref{C:maxW}, Hypothesis~\ref{H:mink} & differs & pointwise bound $\to$ bound for the pairing; Lemma~2.1 and Minkowski in reversed order \\
 \texttt{GS:HLP} & Lemma~\ref{L:LPup}, Corollary~\ref{C:LPlow}, Hypothesis~\ref{H:MT} & same & multiplier bound is a hypothesis for general $\M$ \\
 \texttt{GS:HFS} & Hypothesis~\ref{H:FS} & same on $\Rn$ & hypothesis for general $\M$ \\
-\texttt{GS:T22}, Step~1 & Step~1 & dual form & lower bound $\to$ duality through Lemma~\ref{L:decomp} \\
-\texttt{GS:T22}, Steps~2--4 & Steps~2--4 & same, dual form & upper bound also on $L^{p'}$ \\
-\texttt{GS:T22}, $p<2$ & Case $1<p<2$ & differs & adjoint $T_{\bar\sigma}$ $\to$ exchange of $x$ and $y$ \\
+\texttt{GS:T22}, Step~1 & Lemma~\ref{L:decomp}, Proposition~\ref{P:reduce} & dual form & lower bound $\to$ duality through Lemma~\ref{L:decomp} \\
+\texttt{GS:T22}, Steps~2--4 & Proposition~\ref{P:Cp} & same, dual form & upper bound also on $L^{p'}$ \\
+\texttt{GS:T22}, $p<2$ & form~(y) & differs & adjoint $T_{\bar\sigma}$ $\to$ exchange of $x$ and $y$ \\
 \hline
 \end{tabular}
 
-\medskip
-\noindent\emph{Kernel formula (\texttt{GS:H12}).} Pairing $\Delta_jT_\sigma f(x)=\int_{\Rn}f_j(x+2^{-j}y')\,k_j(y')\,dy'$ with $g_j$ and using $\Delta_j=\Delta_j\Delta_j^\Theta$ gives
+\paragraph{What the setting replaces.}
+\begin{enumerate}
+\item \emph{Evaluation at a point} $x$ is replaced by pairing with the test element $Y_j=\Th jy$ at each scale (Lemma~\ref{L:scale}(b)). Lorentz H\"older at a point becomes the trace inequality \eqref{E:Holder}.
+\item \emph{The change of variables} $\xi=2^j\xi'$ becomes the change of variables along $T_j$ of a scalar measure on the spectrum, from the base band $E_0$ (Lemma~\ref{L:scale}(a)). No dilation operators are used; the scale reaches $\M$ only through $\delta_j$.
+\item \emph{Fourier inversion and translations} are replaced by the Parseval identity used twice (\eqref{S:kernel}). The data enter only through the correlation $\G_j(x,y)$, the symbol only through its kernel $\Fi[\Ps jA]$.
+\item \emph{Translations} reappear only in Hypothesis~\ref{H:mink} and in the maximal function of Hypothesis~\ref{H:FS}. On $\Rn$, $\G_j(x,y)(h)=\int_{\Rn}g_j(v+h)\,\overline{f_j(v)}\,dv$ (companion document).
+\end{enumerate}
 
+\paragraph{The change of variables (Lemma~\ref{L:scale}(a)).} On $\Rn$, $d\nu_j=\sigma\,\widehat{f_j}\,\overline{\widehat{g_j}}\,d\xi$, and
 \[
-\ip{\Delta_jT_\sigma f}{y}=\int_{\Rn}k_j(y')\,\overline{c_j(y')}\,dy',\qquad c_j(y')=\int_{\Rn}g_j(v)\,\overline{f_j(v+2^{-j}y')}\,dv .
+d\big(T_j^*\nu_j\big)(\xi')=2^{jn}\,\sigma(2^j\xi')\,\widehat{f_j}(2^j\xi')\,\overline{\widehat{g_j}(2^j\xi')}\,d\xi' .
+\]
+So the Jacobian $2^{jn}$ of \cite{GS} sits inside $T_j^*\nu_j$, and the symbol appears as $\widehat\Psi(\xi')\,\sigma(2^j\xi')$, the piece measured by $K$. Passing from $E_j$ to $E_0$ is what turns $\delta_j^{-s}\|\J^s_{\delta_j}[\Ps jA]\|$ and $\delta_j^{s}\|W_j\|$ into unit-scale quantities. For a function $\varphi$ on $X$ and constant Jacobian, $\|\varphi\circ T_j^{-1}\|_{L^{n/s,1}(\mu)}=\delta_j^{s}\|\varphi\|_{L^{n/s,1}(\mu)}$; this is the normalization in \eqref{E:K}.
+
+\paragraph{Kernel formula (\texttt{GS:H12}).} Pairing $\Delta_jT_\sigma f(x)=\int_{\Rn}f_j(x+2^{-j}y')\,k_j(y')\,dy'$ with $g_j$ and using $\Delta_j=\Delta_j\Delta_j^\Theta$ gives
+\[
+\ip{\Delta_jT_\sigma f}{g}=\int_{\Rn}k_j(y')\,\overline{c_j(y')}\,dy',\qquad c_j(y')=\int_{\Rn}g_j(v)\,\overline{f_j(v+2^{-j}y')}\,dv .
 \]
 Up to the reflection $y'\mapsto-y'$ and the rescaling $h=2^{-j}y'$, $c_j$ is the correlation $\G_j(x,y)$ (companion document), and this identity is $\ip{\Ps jAX_j}{Y_j}=\tau(W_j^*K_j)$.
 
-\noindent\emph{Pointwise bound (\texttt{GS:pw}).} \cite{GS} apply Lemma~2.1 at every point $x$ and then integrate in $x$. We integrate over the base points first (Parseval), so the factor $\delta_j^s\|W_j\|_{\Lor{\frac ns}\infty\M}$ involves the correlation $\G_j(x,y)$ as one operator, and Corollary~\ref{C:maxW} bounds it by $C_q\,\mathfrak M_q(\G_j(x,y)^*)$; on $\Rn$ this is $M_{L^q}\G_j(0)$ up to a constant. Only then are the base points used: on $\Rn$, $\G_j(x,y)(h)=\int_{\Rn}g_j(v)\overline{f_j(v-h)}\,dv$ is an average over $v$, and Minkowski's inequality in $L^q$ (Hypothesis~\ref{H:mink}) gives
+\paragraph{Pointwise bound (\texttt{GS:pw}).} \cite{GS} apply Lemma~2.1 at every point $x$ and then integrate in $x$. Here the base points are integrated first (Parseval), so the factor $\delta_j^s\|W_j\|_{\Lor{\frac ns}\infty\M}$ involves the correlation $\G_j(x,y)$ as one operator, and Corollary~\ref{C:maxW} bounds it by $C_q\,\Mx_q(\G_j(x,y)^*)$; on $\Rn$ this is a multiple of $M_{L^q}\G_j(0)$. Only then are the base points used: on $\Rn$, $\G_j(x,y)$ is an average over $v$, and Minkowski's inequality in $L^q$ (Hypothesis~\ref{H:mink}) gives
 \[
-\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}\le C_q\,\mathfrak M_q\big(\G_j(x,y)^*\big)\le C\int_{\Rn}|g_j(v)|\,M_{L^q}f_j(v)\,dv .
+\delta_j^s\,\|W_j\|_{\Lor{\frac ns}\infty\M}\lesssim\Mx_q\big(\G_j(x,y)^*\big)\lesssim\int_{\Rn}|g_j(v)|\,M_{L^q}f_j(v)\,dv .
 \]
-Combined with \eqref{E:onescale}, this is the pointwise bound $|\Delta_jT_\sigma f(x)|\le CK\,M_{L^q}f_j(x)$ of \cite{GS}, integrated against $|g_j(x)|\,dx$.
+Combined with \eqref{E:onescale}, this is \eqref{E:pw}. Because the order is reversed, Minkowski's inequality is needed only in the Banach space $L^q$ ($q\ge1$, constant $1$), not in $L^{\frac ns,\infty}$. The price is Hypothesis~\ref{H:mink}, which has no counterpart in the pointwise argument and is the one step that needs translations.
 
-\noindent\emph{Littlewood--Paley and Fefferman--Stein (\texttt{GS:HLP}, \texttt{GS:HFS}).} The lower Littlewood--Paley bound $\|F\|_{L^p}\lesssim\|(\sum_j|\Delta_jF|^2)^{1/2}\|_{L^p}$ (Corollary~\ref{C:LPlow}) is itself proved by duality, from $\ip F g=\sum_j\ip{\Delta_jF}{\Delta_j^\Theta g}$, which is Lemma~\ref{L:decomp}, and the upper bound for $g$ on $L^{p'}$. We use this duality directly. Then Cauchy--Schwarz in $j$ and H\"older in $v$ (Lemma~\ref{L:colHolder}) give
+\paragraph{Littlewood--Paley and Fefferman--Stein (\texttt{GS:HLP}, \texttt{GS:HFS}).} The lower Littlewood--Paley bound is itself proved by duality, from $\ip Fg=\sum_j\ip{\Delta_jF}{\Delta_j^\Theta g}$ (Lemma~\ref{L:decomp}) and the upper bound for $g$ on $L^{p'}$; in general $\M$ this is Corollary~\ref{C:LPlow} (Section~\ref{S:LPtheory}). The proof here uses the duality directly. Cauchy--Schwarz in $j$ and H\"older in $v$ (Lemma~\ref{L:colHolder}) give
 \[
 \sum_j\int_{\Rn}|g_j|\,M_{L^q}f_j\le\Big\|\Big(\sum_j|g_j|^2\Big)^{\frac12}\Big\|_{L^{p'}}\Big\|\Big(\sum_j(M_{L^q}f_j)^2\Big)^{\frac12}\Big\|_{L^p},
 \]
-the dual form of the $L^p(\ell^2)$ chain of \cite{GS}. The first factor needs the upper Littlewood--Paley bound on $L^{p'}$ (Lemma~\ref{L:LPup}), the second the Fefferman--Stein inequality (Hypothesis~\ref{H:FS}) and the upper bound on $L^p$. These are Steps~2--4 of the proof of Theorem~\ref{T:main}.
+the dual form of the $L^p(\ell^2)$ chain of \cite{GS}.
 
-\noindent\emph{Case $p<2$.} \cite{GS} dualize the theorem and use $T_{\bar\sigma}$. Here the theorem itself is not dualized: for $p<2$ the translation is put on $g_j$ instead of $f_j$ (companion document, case $p<2$).
+\paragraph{Case $p<2$.} \cite{GS} dualize the theorem and use $T_{\bar\sigma}$, which has the same constant $K$. Here the theorem is not dualized: the translation is put on $g_j$ instead of $f_j$ (form~(y); companion document, case $p<2$).
+
+\section{Material not needed for the theorem}\label{S:extra}
+
+\begin{lemma}[Almost orthogonality]\label{L:orth}
+\lean{GSSpectral.LPData.sum_theta_sq_le, GSSpectral.LPData.theta_le_one, GSSpectral.LPData.sum_theta}\leanok
+\uses{D:LP}
+For every $\omega\in X$ at which the partition of unity holds, $0\le\Theta_j(\omega)\le1$ for all $j$, $\sum_j\Theta_j(\omega)=3$, and the series $\sum_j\Theta_j(\omega)^2$ converges with
+\[
+\sum_{j\in\Z}\Theta_j(\omega)^2\le3 .
+\]
+\end{lemma}
+
+\begin{proof}
+\leanok
+The number $\Theta_j(\omega)$ is the sum of three terms of the nonnegative family $\big(\Psi_{j+k}(\omega)\big)_{k\in\Z}$, which sums to $1$; hence $0\le\Theta_j(\omega)\le1$. Summing over $j$,
+\[
+\sum_{j}\Theta_j(\omega)=\sum_{k=-1}^{1}\ \sum_{j}\Psi_{j+k}(\omega)=3 .
+\]
+Since $0\le\Theta_j(\omega)\le1$, we have $\Theta_j(\omega)^2\le\Theta_j(\omega)$. By comparison, $\sum_j\Theta_j(\omega)^2$ converges and is at most $\sum_j\Theta_j(\omega)=3$.
+\end{proof}
+
+It gives only the value $C_{\rm MT}(2)=3$ after Hypothesis~\ref{H:MT}.
+
+\begin{remark}[A gap found during formalization]\label{R:gap}
+An earlier version of this note, following \cite{ART}, required only $E_i\cap E_{i+2}=\emptyset$ in Definition~\ref{D:LP}. That is not enough for the reproducing identity (Lemma~\ref{L:repro}): it allows $E_0\cap E_3\neq\emptyset$, and then $\Psi_3$ may be nonzero on $E_0$, so that $\Theta_0\neq1$ there. The condition in Definition~\ref{D:LP} holds for dyadic annuli. The gap was found when formalizing Lemma~\ref{L:repro}.
+\end{remark}
+
+\begin{remark}[Noncommutative $\M$, $r<2$]\label{R:LPnc}
+For noncommutative $\M$ and $r<2$ the Rademacher average does not control the column norm. In $M_n(\mathbb C)$ with the trace, take $z_k=e_{1k}$, $1\le k\le n$: every $\sum_k\varepsilon_kz_k$ has the single singular value $\sqrt n$, so its $L^r$ norm is $n^{1/2}$, while $(\sum_kz_k^*z_k)^{1/2}=I_n$ has $L^r$ norm $n^{1/r}>n^{1/2}$. The argument of Lemma~\ref{L:LPup} therefore gives only the column$+$row bound, Theorem~\ref{T:LPup}(iii). Whether the column bound holds for $(\Th jz)$ in a given noncommutative Fourier structure is open. In Theorem~\ref{T:main} it is an additional assumption for whichever of $r=p$ and $r=p'$ is less than $2$. Remark~\ref{R:Cpfails} shows that it can fail, and that the correlation estimate $(\mathrm C_p)$ can then fail as well; Section~\ref{S:nc} gives a route that uses only the bounds for $r\ge2$.
+\end{remark}
+
+\begin{remark}[A matrix-valued example: $(\mathrm C_p)$ and the column bound fail]\label{R:Cpfails}
+Let $\M=L^\infty(\R)\bar\otimes B(\ell^2)$ and $\Mh=L^\infty(\R)\bar\otimes B(\ell^2)$, both with the trace $\int\otimes\mathrm{Tr}$, and let $\F$ be the Fourier transform tensored with the identity. Then $L^r(\M)=L^r(\R;S_r)$. Definition~\ref{D:Fourier}(i) holds because $\|\hat x(\xi)\|_{B(\ell^2)}\le\|\hat x(\xi)\|_{S_1}\le\int\|x(t)\|_{S_1}dt$, and (ii), (iii) are Plancherel's theorem in $L^2(\R;S_2)$. Take $\mathcal Z=L^\infty(\R)\otimes1$ with the dyadic decomposition of $\R$ as on $\Rn$, and $\D=2\pi|t|\otimes1+1\otimes L$ with $L=\mathrm{diag}(1,2,3,\dots)$, so that $\tau(\chi_{[0,R]}(\D))\lesssim R^2$ and (A5) holds with $n=2$. Hypothesis~\ref{H:MT} holds for every $1<r<\infty$: the symbols $\sum_{|j|\le N}\varepsilon_j\Theta_j$ satisfy Mikhlin's condition uniformly, and scalar Mikhlin multipliers are bounded on $L^r(\R;S_r)$ because $S_r$ is a UMD space.
+
+Fix Schwartz functions $\varphi,\psi$ with $\hat\varphi,\hat\psi$ supported in $[-\frac14,\frac14]$ and $\hat\varphi\overline{\hat\psi}\not\equiv0$, put $\xi_k=2^{3k}$, $\varphi_k=e^{2\pi i\xi_kt}\varphi$, $\psi_k=e^{2\pi i\xi_kt}\psi$, and for $N\ge1$
+\[
+y=\sum_{k=1}^N\varphi_k\otimes e_{1k},\qquad x=\sum_{k=1}^N\psi_k\otimes e_{kk}.
+\]
+Since $\Theta_j=1$ on $E_j$ and $\Theta_j=0$ on $E_{j'}$ for $|j-j'|\ge3$, we have $\Th{3k}y=\varphi_k\otimes e_{1k}$ and $\Th{3k}x=\psi_k\otimes e_{kk}$.
+
+\emph{Column bound, $1<r<2$.} $y(t)y(t)^*=N|\varphi(t)|^2e_{11}$, so $\|y\|_r=N^{1/2}\|\varphi\|_r$, while $\sum_j(\Th jy)^*(\Th jy)\ge|\varphi|^2\otimes\sum_ke_{kk}$, so $\|(\Th jy)\|_{L^r(\M;\ell^2_c)}\ge N^{1/r}\|\varphi\|_r$. The ratio $N^{\frac1r-\frac12}$ is unbounded.
+
+\emph{$(\mathrm C_p)$, $p>2$.} $\G_{3k}(x,y)=g_k\otimes e_{1k}$ with $\hat g_k=\hat\varphi_k\overline{\hat\psi_k}$, so $|g_k|=|g_0|$. The weight acts on the row index $1$, where $L=1$, so $\|(1+\delta\D)^{-s}\G_{3k}\|_{\Lor{\frac ns}\infty\M}=\|(1+\delta(2\pi|h|+1))^{-s}g_0\|_{\Lor{\frac ns}\infty\R}$. Multiplied by $\delta^s$ this increases with $\delta$, so each term of $(\mathrm C_p)$ with $j=3k$, $k\ge1$, is at least a constant $c_0>0$, and the left side of $(\mathrm C_p)$ is at least $c_0N$. The right side is $C_{\rm corr}\|x\|_p\|y\|_{p'}=C_{\rm corr}N^{\frac1p}\|\psi\|_pN^{\frac12}\|\varphi\|_{p'}$. Since $\frac1p+\frac12<1$, no constant $C_{\rm corr}$ works.
+
+So in this Fourier structure the chain of Theorem~\ref{T:main} cannot be closed for $p>2$, by any choice of the conditions of Section~\ref{S:cond}. The obstruction is the passage to absolute values at each scale: $|\Th{3k}y|=|\varphi|\otimes e_{kk}$ is spread over $N$ diagonal entries although $y$ is a single row. This motivates Section~\ref{S:nc}. The example says nothing against the conclusion of Theorem~\ref{T:main} itself.
+\end{remark}
 
 \begin{thebibliography}{99}
 \bibitem{ART} R.~Akylzhanov, M.~Ruzhansky and K.~Tulenov, \emph{H\"ormander--Mikhlin type theorem on non-commutative spaces}, arXiv:2503.01240 (2025).
-\bibitem{BL} J.~Bergh and J.~L\"ofstr\"om, \emph{Interpolation Spaces. An Introduction}, Springer, Berlin, 1976.
 \bibitem{FK} T.~Fack and H.~Kosaki, \emph{Generalized $s$-numbers of $\tau$-measurable operators}, Pacific J.\ Math.\ \textbf{123} (1986), 269--300.
 \bibitem{GS} L.~Grafakos and L.~Slav\'ikov\'a, \emph{A sharp version of the H\"ormander multiplier theorem}, arXiv:1706.06507.
+\bibitem{CXY} Z.~Chen, Q.~Xu and Z.~Yin, \emph{Harmonic analysis on quantum tori}, Comm.\ Math.\ Phys.\ (2013), doi:10.1007/s00220-013-1745-7; arXiv:1206.3358.
+\bibitem{JX} M.~Junge and Q.~Xu, \emph{Noncommutative maximal ergodic theorems}, J.\ Amer.\ Math.\ Soc.\ \textbf{20} (2007), 385--439.
+\bibitem{JMP} M.~Junge, T.~Mei and J.~Parcet, \emph{Smooth Fourier multipliers on group von Neumann algebras}, arXiv:1010.5320.
+\bibitem{LMS} C.~Le~Merdy and F.~Sukochev, \emph{Rademacher averages on noncommutative symmetric spaces}, J.\ Funct.\ Anal.\ \textbf{255} (2008), 3329--3355.
+\bibitem{LPP} F.~Lust-Piquard and G.~Pisier, \emph{Non commutative Khintchine and Paley inequalities}, Ark.\ Mat.\ \textbf{29} (1991), 241--260.
 \bibitem{LuP} F.~Lust-Piquard, \emph{In\'egalit\'es de Khintchine dans $C_p$ $(1<p<\infty)$}, C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ I Math.\ \textbf{303} (1986), 289--292.
+\bibitem{PX97} G.~Pisier and Q.~Xu, \emph{Non-commutative martingale inequalities}, Comm.\ Math.\ Phys.\ \textbf{189} (1997), 667--698.
 \bibitem{PX} G.~Pisier and Q.~Xu, \emph{Non-commutative $L^p$-spaces}, in: Handbook of the Geometry of Banach Spaces, Vol.~2, North-Holland, Amsterdam, 2003, 1459--1517.
+\bibitem{CT} A.~P.~Calder\'on and A.~Torchinsky, \emph{Parabolic maximal functions associated with a distribution, II}, Adv.\ Math.\ \textbf{24} (1977), 101--171.
+\bibitem{FS} C.~Fefferman and E.~M.~Stein, \emph{Some maximal inequalities}, Amer.\ J.\ Math.\ \textbf{93} (1971), 107--115.
+\bibitem{Hor} L.~H\"ormander, \emph{Estimates for translation invariant operators in $L^p$ spaces}, Acta Math.\ \textbf{104} (1960), 93--140.
+\bibitem{Mik} S.~G.~Mikhlin, \emph{On the multipliers of Fourier integrals}, Dokl.\ Akad.\ Nauk SSSR (N.S.) \textbf{109} (1956), 701--703.
+\bibitem{Par} J.~Parcet, \emph{Pseudo-localization of singular integrals and noncommutative Calder\'on--Zygmund theory}, J.\ Funct.\ Anal.\ \textbf{256} (2009), 509--593.
 \end{thebibliography}
