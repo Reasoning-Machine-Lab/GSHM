@@ -13,7 +13,8 @@ GSSpectral/
     Weights.lean                 (1+δt)^s ≤ 2^{s/2}(1+δ²t²)^{s/2};  1/(n/s)' − 1 = −s/n
   Skeleton/                      deductions; analytic inputs are structure fields
     Endpoint.lean                P:reduce: endpoint from L:decomp, L:scale, L:kernel, E:Holder and (C_p)
-    Correlation.lean             P:Cp: (C_p) from C:maxW + H:mink, H:FS, L:LPup; T:main (deductions)
+    Correlation.lean             P:Cp: (C_p) from C:maxW, H:mink, H:FS, L:LPup; T:main, forms (x) and (y)
+    LittlewoodPaley.lean         T:LPup, T:LPlow: spectral LP bounds from Khintchine (H:Kh) and H:MT
   Classical/                     the classical proof of Grafakos–Slavíková (reference)
     Lemma21.lean                 GS Lemma 2.1 on any finite-dim. space with Haar measure (proved)
     Endpoint.lean                GS Theorem 2.2 as a deduction (GSData)
@@ -28,12 +29,12 @@ docs/                            VERIFICATION.md (audit log), RELEASE.md, CONTRI
 
 Three LaTeX documents in `blueprint/src/`:
 
-* `content.tex`: the main proof, grouped by technique. Section 1: setting (Fourier structure,
-  Littlewood–Paley decomposition over an abelian subalgebra); 2: scale decomposition and kernel
-  bound; 3: estimates by the maximal operator (Grafakos–Slavíková Lemma 2.1 at the origin,
-  Minkowski, pointwise bound); 4: Littlewood–Paley and Fefferman–Stein; 5: the endpoint theorem
-  and its proof in the four steps of Grafakos–Slavíková Theorem 2.2.
-  Appendices: Lean status table, comparison with the classical reference.
+* `content.tex`: the main proof, in the order of the argument. Section 1: the theorem and a map
+  of the proof; 2: minimal definitions and Littlewood–Paley lemmas; 3: the one-scale estimate;
+  4: the correlation estimate (C_p), proved from Grafakos–Slavíková Lemma 2.1 at the origin and
+  the stated analytic conditions; 5: summation over scales and the end of the proof; 6: upper and
+  lower Littlewood–Paley inequalities for the spectral decomposition; 7: status table. Each step names its counterpart in Grafakos–Slavíková. Appendices: Lean correspondence,
+  detailed comparison with the classical proof, material not needed for the theorem.
 * `examples.tex`: the companion, covering the cases `M = VN(R^n)` and stratified Lie groups.
 * `classical.tex`: the classical proof (Grafakos–Slavíková Lemma 2.1 and Theorem 2.2) in the
   paper's order and notation, the reference for the Fourier-structure proof.
