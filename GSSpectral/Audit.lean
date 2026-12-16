@@ -2,6 +2,7 @@ import GSSpectral.Elementary.Reproducing
 import GSSpectral.Elementary.Weights
 import GSSpectral.Skeleton.Endpoint
 import GSSpectral.Skeleton.Correlation
+import GSSpectral.Skeleton.LittlewoodPaley
 import GSSpectral.Classical.Lemma21
 import GSSpectral.Classical.Endpoint
 
@@ -16,6 +17,19 @@ and `Quot.sound`. All analytic inputs are explicit hypotheses (structure fields)
 #print axioms GSSpectral.EndpointData.endpoint
 #print axioms GSSpectral.CorrData.Cp_holds
 #print axioms GSSpectral.CorrData.endpoint_corr
+#print axioms GSSpectral.CorrData.endpoint_corr_dual
+#print axioms GSSpectral.radAvg_le
+#print axioms GSSpectral.conj_ge_two
+#print axioms GSSpectral.conj_lt_two
+#print axioms GSSpectral.LPInputs.upper_col
+#print axioms GSSpectral.LPInputs.upper_row
+#print axioms GSSpectral.LPInputs.upper_mix
+#print axioms GSSpectral.LPDuality.lower_col
+#print axioms GSSpectral.LPDuality.lower_cap
+#print axioms GSSpectral.avg_le_radAvg
+#print axioms GSSpectral.LPDirect.lower_col_direct
+#print axioms GSSpectral.LPDirect.lower_cap_direct
+#print axioms GSSpectral.LPDirect.lower_mix_direct
 #print axioms GSSpectral.Classical.lemma21_origin
 #print axioms GSSpectral.Classical.lemma21
 #print axioms GSSpectral.Classical.GSData.pointwise
