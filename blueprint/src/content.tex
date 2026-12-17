@@ -771,6 +771,57 @@ r^{-n}\int_{2\pi|h|\le r}|\G(z,y)(h)|^2\,dh\le\|\xi\|_2^2\int_{\Rn}|z(u)|^2\,(\P
 since the ball is symmetric. This is (c) and (r) with $C_{\rm CS}=1$. The same argument works for any commutative $\M$ with a measure-preserving translation structure whose balls are the spectral projections of $\D$. Hypothesis~\ref{H:CS} is the one genuinely noncommutative input of this section. In \cite{GS} the base points are handled by Minkowski's inequality under translations. Here they enter only through this inequality, with $q=2$, and with a positive operator $\eta^2$ and an arbitrary $\xi\in L^2$ on the test side. Whether it holds must be checked in each noncommutative Fourier structure (Problem~\ref{P:CS}).
 \end{remark}
 
+\paragraph{The row form from properties of the action.} The correlation needs no translations: it is the coefficient of an action. For $k\in L^1\cap L^2(\M)$ let $\mathfrak A_k$ act on $\M$ by $\F[\mathfrak A_kz]=\F[k]\,\F[z]$ (Definition~\ref{D:Fourier}(iv)); then $\Pi_r=\mathfrak A_{r^{-n}E_{[0,r]}}$, and the Parseval identities give $\tau(\G(z,y)^*k)=\ip{\mathfrak A_kz}{y}$. On $\Rn$, $\mathfrak A_k=\int k(h)\,\tau_h\,dh$ is a superposition of translations, and the correlation at $h$ is the coefficient $\ip{y}{\tau_hz}$. Call $k$ \emph{localized in the ball of radius $r$} if $E_{[0,r]}k=k$ and $\|k\|_2^2\le r^{-n}$. By $L^2$ duality, $r^{-n}\|\G(z,y)^*E_{[0,r]}\|_2^2$ is the supremum of $|\ip{\mathfrak A_kz}{y}|^2$ over such $k$. The classical proof of Hypothesis~\ref{H:CS} uses that each $\tau_h$ is multiplicative and measure preserving; for a general action these become block positivity, invariance and symmetry. They give the row form (r) of Hypothesis~\ref{H:CS} with $C_{\rm CS}=1$.
+
+\begin{hypothesis}[Structural properties of the action]\label{H:actdom}
+\lean{GSSpectral.ActionDominationData}\leanok
+\uses{D:correl,D:ball}
+For $r>0$, $k$ localized in the ball of radius $r$, $z$ in $\M\cap L^2(\M)$ and positive $b\in L^1\cap L^\infty(\M)$:
+\begin{enumerate}
+\item[(P2)] \emph{Block positivity.} The block action $[x_{ab}]\mapsto[\mathfrak A_{p_{ab}}x_{ab}]$ is positive on $M_2(\M)$ for every positive $[p_{ab}]\in M_2(\M)$. It is applied to $\begin{bmatrix}zz^*&z\\z^*&1\end{bmatrix}\ge0$ with the kernel $\begin{bmatrix}E_{[0,r]}&k\\k^*&k^*k\end{bmatrix}=\begin{bmatrix}E_{[0,r]}\\k^*\end{bmatrix}\begin{bmatrix}E_{[0,r]}&k\end{bmatrix}\ge0$.
+\item[(I)] \emph{Invariance.} $\|\mathfrak A_{q}1\|\le\tau(q)$ for positive $q$; in particular $\|\mathfrak A_{k^*k}1\|\le\|k\|_2^2\le r^{-n}$.
+\item[(S)] \emph{Symmetry.} $\tau(\Pi_r(a)\,b)=\tau(a\,\Pi_r(b))$.
+\end{enumerate}
+In Lean these enter as fields, together with the operator-norm bound, the positivity of $\tau(\cdot\,b)$ and the duality identity above.
+\end{hypothesis}
+
+\begin{lemma}[Off-diagonal block bound]\label{L:offdiag}
+\lean{GSSpectral.offdiag_le_of_block_nonneg}\leanok
+Let $a,\beta,\delta,d\in\R$ with $d\ge0$ and $\delta\le d\beta$. If $a-2t\beta+t^2\delta\ge0$ for every $t\in\R$, then $\beta\le d\,a$. Consequently, if $\begin{bmatrix}A&B\\B^*&D\end{bmatrix}\ge0$, then $BB^*\le\|D\|\,A$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+If $d=0$, then $\delta\le0$ and $a-2t\beta\ge0$ for all $t>0$, so $\beta\le0$. If $d>0$, take $t=1/d$: $0\le a-2\beta/d+\delta/d^2\le a-\beta/d$. For the consequence, test the block at $(x,-tB^*x)$ with $a=\ip{Ax}{x}$, $\beta=\|B^*x\|^2$ and $\delta=\ip{DB^*x}{B^*x}\le\|D\|\beta$.
+\end{proof}
+
+\begin{lemma}[Row Schwarz domination of localized actions]\label{L:rowdom}
+\lean{GSSpectral.ActionDominationData.row_domination}\leanok
+\uses{H:actdom,L:offdiag}
+Assume Hypothesis~\ref{H:actdom}. For $r>0$, $k$ localized in the ball of radius $r$, and $z$, $b$ as there,
+\[
+\tau\big((\mathfrak A_kz)(\mathfrak A_kz)^*\,b\big)\le\tau\big(zz^*\,\Pi_rb\big).
+\]
+\end{lemma}
+
+\begin{proof}
+\leanok
+By (P2) the block $\begin{bmatrix}\mathfrak A_{E_{[0,r]}}(zz^*)&\mathfrak A_kz\\(\mathfrak A_kz)^*&\mathfrak A_{k^*k}1\end{bmatrix}$ is positive, so Lemma~\ref{L:offdiag} gives $(\mathfrak A_kz)(\mathfrak A_kz)^*\le\|\mathfrak A_{k^*k}1\|\,\mathfrak A_{E_{[0,r]}}(zz^*)$. Trace against $b$, use (I), $\mathfrak A_{E_{[0,r]}}=r^n\Pi_r$ and (S).
+\end{proof}
+
+\begin{corollary}[Cauchy--Schwarz for correlations, row form]\label{C:CSrow}
+\lean{GSSpectral.ActionDominationData.corr_cs_row}\leanok
+\uses{L:rowdom,D:correl,H:CS}
+Under Hypothesis~\ref{H:actdom}, part (r) of Hypothesis~\ref{H:CS} holds with $C_{\rm CS}=1$: $r^{-n}\|\G(z,\eta\xi)^*E_{[0,r]}\|_2^2\le\|\xi\|_2^2\,\tau(zz^*\,\Pi_r(\eta^2))$.
+\end{corollary}
+
+\begin{proof}
+\leanok
+Put $b=\eta^2$. By the duality identity and $|\ip{\mathfrak A_kz}{\eta\xi}|=|\tau(\xi^*\eta\,\mathfrak A_kz)|\le\|\xi\|_2\,\tau((\mathfrak A_kz)(\mathfrak A_kz)^*b)^{1/2}$, the left side is at most $\|\xi\|_2^2$ times the supremum of $\tau((\mathfrak A_kz)(\mathfrak A_kz)^*b)$ over localized $k$. Apply Lemma~\ref{L:rowdom}.
+\end{proof}
+
+The same argument with $\begin{bmatrix}1&z\\z^*&z^*z\end{bmatrix}$ gives the column form (c) only for kernels with $kE_{[0,r]}=k$, whereas the duality identity produces kernels with $E_{[0,r]}k=k$. For noncommutative $\M$ the column form therefore remains part of Hypothesis~\ref{H:CS}.
+
 The duality argument of Lemma~\ref{L:vs} pairs $S_jz$ with test elements $y$ that are not band pieces. So the one-scale bound is needed for arbitrary elements $z,y$, and with the maximal operator at $q=2$. The next lemma obtains it by rereading the proofs of Lemmas~\ref{L:scale}(b) and~\ref{L:onescale} and applying Lemma~\ref{L:GS21}. It corresponds to \texttt{GS:H12}, \texttt{GS:H4} and Lemma~2.1 of \cite{GS} with $q=2$. The pieces $X_j$, $Y_j$ are replaced by arbitrary $z$, $y$, and the exponent $q=2$ is admissible because $s>\frac n2$.
 
 \begin{lemma}[One scale for general elements]\label{L:onescale2}

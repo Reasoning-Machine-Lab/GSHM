@@ -3,6 +3,7 @@ import GSSpectral.Elementary.Weights
 import GSSpectral.Skeleton.Endpoint
 import GSSpectral.Skeleton.Correlation
 import GSSpectral.Skeleton.LittlewoodPaley
+import GSSpectral.Skeleton.SchwarzDomination
 import GSSpectral.Classical.Lemma21
 import GSSpectral.Classical.Endpoint
 
@@ -35,3 +36,6 @@ and `Quot.sound`. All analytic inputs are explicit hypotheses (structure fields)
 #print axioms GSSpectral.Classical.GSData.pointwise
 #print axioms GSSpectral.Classical.GSData.endpoint_ge_two
 #print axioms GSSpectral.Classical.GSData.endpoint_dual
+#print axioms GSSpectral.offdiag_le_of_block_nonneg
+#print axioms GSSpectral.ActionDominationData.row_domination
+#print axioms GSSpectral.ActionDominationData.corr_cs_row
