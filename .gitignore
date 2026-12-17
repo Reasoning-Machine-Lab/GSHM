@@ -17,6 +17,8 @@
 /blueprint/src/*.fdb_latexmk
 /blueprint/src/*.synctex.gz
 /blueprint/src/*.xdv
+# Draft area: sorry allowed, never imported (see CLAUDE.md §7)
+/Scratch/
 # Release archives (attach to the GitHub release instead)
 /dist/
 .DS_Store
