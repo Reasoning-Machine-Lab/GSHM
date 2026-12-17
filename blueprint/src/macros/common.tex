@@ -3,13 +3,13 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newtheorem*{thmA}{Theorem A}
-\newtheorem*{thmB}{Theorem B}
+\newtheorem*{thmB}{Main Theorem}
 \newtheorem*{thmC}{Theorem C}
 
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{problem}[theorem]{Problem}
 
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
@@ -30,3 +30,5 @@
 \newcommand{\Mx}{\mathrm M}  % maximal operators
 \newcommand{\ip}[2]{\langle #1,#2\rangle_\tau}
 \newcommand{\Lor}[3]{L^{#1,#2}(#3)}
+% The Grafakos--Slavikova smoothness condition, always written out in full.
+\newcommand{\smooth}[1]{\sup_{k\in\Z}\rho_k^{-s}\big\|\J^s_{\rho_k}\big[\Ps k#1\big]\big\|_{\Lor{\frac ns}1\Mh}}

@@ -1,7 +1,10 @@
 % !TEX root = print_examples.tex
 
 \noindent
-Companion to the main blueprint \emph{The Grafakos--Slav\'ikov\'a endpoint estimate via spectral calculus and Fourier structures}. The main blueprint proves the endpoint estimate (Theorem~\ref{T:main}) for any Fourier structure satisfying (A1)--(A5): it reduces the estimate to the correlation estimate $(\mathrm C_p)$ and proves $(\mathrm C_p)$ (Proposition~\ref{P:Cp}) following \cite{GS}, from \cite[Lemma~2.1]{GS}, which the main blueprint proves for every $\M$ at the origin (Lemma~\ref{L:GS21} below), Minkowski's inequality over base points, the Fefferman--Stein inequality (Hypothesis \emph{Fefferman--Stein}) and the upper Littlewood--Paley bound, which follows from a Rademacher multiplier bound. Apart from Lemma~\ref{L:GS21}, which holds for every $\M$, these are the hypotheses (H1)--(H3) of Theorem~\ref{T:main} below. Here we verify them, and hence $(\mathrm C_p)$ and the endpoint estimate, in two examples: $\M=VN(\Rn)$, which recovers \cite[Theorem~2.2]{GS}, and stratified Lie groups. Notation ($\delta_j$, $\J^s_\delta$, $K(A)$, $X_j$, $Y_j$, $\G_j$, $W_j$, $C_{n/s}$) is that of the main blueprint.
+\noindent\emph{Note.} This companion records the verification, on $\Rn$ and on stratified Lie groups, of the hypotheses of an earlier version of the main blueprint, which followed the classical route of Grafakos and Slav\'ikov\'a (Minkowski's inequality over base points, the Fefferman--Stein inequality and the correlation estimate $(\mathrm C_p)$); that route remains formalized in Lean. The main blueprint no longer uses it: its Main Theorem assumes a semigroup structure, a Mikhlin functional calculus and a Cauchy--Schwarz inequality for correlations. Verifying those hypotheses in the two examples here is left to a later revision.
+
+\medskip
+Companion to the main blueprint \emph{The Grafakos--Slav\'ikov\'a endpoint estimate via spectral calculus and Fourier structures}. The main blueprint proves the endpoint estimate (Theorem~\ref{T:main}) for any Fourier structure satisfying (A1)--(A5): it reduces the estimate to the correlation estimate $(\mathrm C_p)$ and proves $(\mathrm C_p)$ (Proposition~\ref{P:Cp}) following \cite{GS}, from \cite[Lemma~2.1]{GS}, which the main blueprint proves for every $\M$ at the origin (Lemma~\ref{L:GS21} below), Minkowski's inequality over base points, the Fefferman--Stein inequality (Hypothesis \emph{Fefferman--Stein}) and the upper Littlewood--Paley bound, which follows from a Rademacher multiplier bound. Apart from Lemma~\ref{L:GS21}, which holds for every $\M$, these are the hypotheses (H1)--(H3) of Theorem~\ref{T:main} below. Here we verify them, and hence $(\mathrm C_p)$ and the endpoint estimate, in two examples: $\M=VN(\Rn)$, which recovers \cite[Theorem~2.2]{GS}, and stratified Lie groups. Notation ($\rho_j$, $\J^s_\rho$, $E_{[0,r]}$, $X_j$, $Y_j$, $\G_j$, $W_j$, $C_{n/s}$) is that of the main blueprint.
 
 \paragraph{Formalization status.}
 Proposition~\ref{P:G} and Corollary~\ref{C:G} are checked in Lean as deductions: Lemma~\ref{L:GS21} with Minkowski's inequality, the Fefferman--Stein inequality and the Littlewood--Paley bounds are hypotheses of the Lean statements (the fields \texttt{max\_step}, \texttt{fs}, \texttt{lpX} and \texttt{lpY} of the structure \texttt{CorrData}; the Cauchy--Schwarz and H\"older step is the field \texttt{colHolder}). As in the main blueprint, $x$ and $y$ range over separate classes and $1<p<\infty$ is a hypothesis. The $\Rn$ case is not formalized.
@@ -12,7 +15,7 @@ Proposition~\ref{P:G} and Corollary~\ref{C:G} are checked in Lean as deductions:
 \lean{GSSpectral.EndpointData.Cp}\leanok
 Let $1<p<\infty$. We say that $(\mathrm C_p)$ holds with constant $C_{\rm corr}$ if for all $x\in L^2\cap L^p(\M)$ and $y\in L^2\cap L^{p'}(\M)$,
 \[
-\sum_{j\in\Z}\delta_j^{s}\,\big\|(1+\delta_j\D)^{-s}\,\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}\le C_{\rm corr}\,\|x\|_{L^p(\M)}\,\|y\|_{L^{p'}(\M)}.
+\sum_{j\in\Z}\rho_j^{s}\,\big\|(1+\rho_j\D)^{-s}\,\G_j(x,y)\big\|_{\Lor{\frac ns}\infty\M}\le C_{\rm corr}\,\|x\|_{L^p(\M)}\,\|y\|_{L^{p'}(\M)}.
 \]
 \end{definition}
 
@@ -21,9 +24,9 @@ In Lean, $(\mathrm C_p)$ is the predicate \texttt{EndpointData.Cp}. It is not a 
 \begin{lemma}[{\cite[Lemma~2.1]{GS}} at the origin, main blueprint]\label{L:GS21}
 Assume (A5), $0<s<n$ and $\frac ns<q\le2$. For a $\tau$-measurable $z$ put
 \[
-\Mx_q(z)=\sup_{r>0}\Big(r^{-n}\,\big\|z\,\chi_{[0,r]}(\D)\big\|_{L^q(\M)}^q\Big)^{\frac1q},
+\Mx_q(z)=\sup_{r>0}\Big(r^{-n}\,\big\|z\,E_{[0,r]}\big\|_{L^q(\M)}^q\Big)^{\frac1q},
 \]
-the maximal operator at the origin. Then for every $\delta>0$, $\delta^s\|z(1+\delta\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C_q\,\Mx_q(z)$, with $C_q=C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}$.
+the maximal operator at the origin. Then for every $\rho>0$, $\rho^s\|z(1+\rho\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C_q\,\Mx_q(z)$, with $C_q=C(n,s,q)\,C_{\rm vol}^{\frac sn-\frac1q}$.
 \end{lemma}
 
 The main blueprint proves Lemma~\ref{L:GS21} for every semifinite $\M$, from (A5) alone. On $\Rn$ and on $G$, $\Mx_q(F)$ is a constant multiple of $M_{L^q}F$ at the origin. \cite[Lemma~2.1]{GS} at a point $v$ is the same statement for the translate $F(v+\cdot)$.
@@ -39,15 +42,16 @@ Let $2\le p<\infty$, and let $\Mx$ assign to each $z$ a positive operator $\Mx z
 Then $(\mathrm C_p)$ holds with $C_{\rm corr}=C_1C_{\rm FS}C_{\rm LP}(p)C_{\rm LP}(p')$, $C_1=C_qC_2$. For $1<p<2$ the same holds with the roles of $(x,p)$ and $(y,p')$ exchanged.
 \end{proposition}
 
-The proof applies Lemma~\ref{L:GS21} to $z=\G_j(x,y)^*$, so that $\delta_j^s\|(1+\delta_j\D)^{-s}\G_j(x,y)\|\le C_q\,\Mx_q(\G_j(x,y)^*)$, then (H1), sums over $j$, applies Cauchy--Schwarz in $j$ and H\"older's inequality in the trace, and then (H2) and (H3). Here $\M$ is commutative, so the square functions are the classical ones.
+The proof applies Lemma~\ref{L:GS21} to $z=\G_j(x,y)^*$, so that $\rho_j^s\|(1+\rho_j\D)^{-s}\G_j(x,y)\|\le C_q\,\Mx_q(\G_j(x,y)^*)$, then (H1), sums over $j$, applies Cauchy--Schwarz in $j$ and H\"older's inequality in the trace, and then (H2) and (H3). Here $\M$ is commutative, so the square functions are the classical ones.
 
 \begin{theorem}[Endpoint estimate, main blueprint]\label{T:main}
 \lean{GSSpectral.CorrData.endpoint_corr}\leanok
 \uses{P:Cp}
 Assume (A1)--(A5), let $s\in(\frac n2,n)$, $q\in(\frac ns,2)$ and $2\le p<\infty$, and assume (H1)--(H3) of Proposition~\ref{P:Cp}. Then for all $x\in L^2\cap L^p(\M)$,
 \[
-\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,K(A)\,\|x\|_{L^p(\M)},\qquad C_{\rm corr}=C_1C_{\rm FS}C_{\rm LP}(p)C_{\rm LP}(p').
+\|Ax\|_{L^p(\M)}\le 2^{s/2}C_{n/s}\,C_{\rm corr}\,\smooth{A}\,\|x\|_{L^p(\M)},
 \]
+where $C_{\rm corr}=C_1C_{\rm FS}C_{\rm LP}(p)C_{\rm LP}(p')$.
 For $1<p<2$ the same holds with the roles of $(x,p)$ and $(y,p')$ exchanged.
 \end{theorem}
 
@@ -56,10 +60,10 @@ In the main blueprint, Theorem~\ref{T:main} is the combination of Proposition~\r
 
 \section{The case $\M=VN(\Rn)$}\label{S:VN}
 
-Take $\M=VN(\Rn)$ with the Plancherel trace and $\Mh=\mathcal Z=L^\infty(\Rn)$ (the frequency side), with $\tauh=\int\cdot\,d\xi$, $T_j\xi=2^j\xi$, $E_j=\{2^{j-1}<|\xi|<2^{j+1}\}$, and $\Psi=\widehat\Psi$ as in \cite{GS}. Further, $\D$ corresponds to multiplication by $2\pi|h|$. Identify $L^p(\M,\tau)$ with $L^p(\Rn)$ so that $\Mh$ acts by Fourier multipliers. Then:
+Take $\M=VN(\Rn)$ with the Plancherel trace and $\Mh=\mathcal Z=L^\infty(\Rn)$ (the frequency side), with $\tauh=\int\cdot\,d\xi$, $T_j\xi=2^j\xi$, $\Omega_j=\{2^{j-1}<|\xi|<2^{j+1}\}$, and $\Psi=\widehat\Psi$ as in \cite{GS}. Further, $\D$ corresponds to multiplication by $2\pi|h|$. Identify $L^p(\M,\tau)$ with $L^p(\Rn)$ so that $\Mh$ acts by Fourier multipliers. Then:
 \begin{itemize}
-\item $\delta_j=2^j$, and $\Ps jA$ is the symbol $\widehat\Psi(2^{-j}\xi)\,\sigma(\xi)=m_j(2^{-j}\xi)$ with $m_j=\widehat\Psi\,\sigma(2^j\cdot)$;
-\item $\J^s_{\delta_j}$ acts on $\Mh$ as $(I-2^{2j}\Delta)^{s/2}$, and $(I-2^{2j}\Delta)^{s/2}[m_j(2^{-j}\cdot)]=\big[(I-\Delta)^{s/2}m_j\big](2^{-j}\cdot)$. Since $\|\varphi(2^{-j}\cdot)\|_{L^{n/s,1}}=2^{js}\|\varphi\|_{L^{n/s,1}}$, $K(A)$ equals $\sup_j\|(I-\Delta)^{s/2}[\widehat\Psi\sigma(2^j\cdot)]\|_{L^{n/s,1}}$, the constant $K$ of \cite{GS};
+\item $\rho_j=2^j$, and $\Ps jA$ is the symbol $\widehat\Psi(2^{-j}\xi)\,\sigma(\xi)=m_j(2^{-j}\xi)$ with $m_j=\widehat\Psi\,\sigma(2^j\cdot)$;
+\item $\J^s_{\rho_j}$ acts on $\Mh$ as $(I-2^{2j}\Delta)^{s/2}$, and $(I-2^{2j}\Delta)^{s/2}[m_j(2^{-j}\cdot)]=\big[(I-\Delta)^{s/2}m_j\big](2^{-j}\cdot)$. Since $\|\varphi(2^{-j}\cdot)\|_{L^{n/s,1}}=2^{js}\|\varphi\|_{L^{n/s,1}}$, $\smooth{A}$ equals $\sup_j\|(I-\Delta)^{s/2}[\widehat\Psi\sigma(2^j\cdot)]\|_{L^{n/s,1}}$, the constant $K$ of \cite{GS};
 \item (A5) holds with $C_{\rm vol}=\omega_n(2\pi)^{-n}$.
 \end{itemize}
 For $F,G\in L^2(\Rn)$ we have $\Fi\big[\widehat G\,\overline{\widehat F}\big](h)=\int_{\Rn}G(v+h)\overline{F(v)}\,dv$. With $f_j=\Delta_j^\Theta x$ and $g_j=\Delta_j^\Theta y$,
@@ -80,19 +84,19 @@ For $\M=VN(\Rn)$, $s\in(\frac n2,n)$ and every $1<p<\infty$, (H1)--(H3) of Propo
 The steps below verify, in order, Lemma~\ref{L:GS21} and (H1) (Minkowski), the Cauchy--Schwarz and H\"older step of Proposition~\ref{P:Cp}, and (H2), (H3) (Fefferman--Stein and Littlewood--Paley). (H3) holds by Mikhlin's multiplier theorem applied to $\sum_j\varepsilon_j\widehat\Theta(2^{-j}\cdot)$, uniformly in the signs, and Khintchine's inequality.
 Fix $q\in(\frac ns,2)$.
 
-\emph{Case $p\ge2$.} Use the form $\G_j(h)=\int g_j(v)\overline{f_j(v-h)}\,dv$, in which the translation falls on $f_j\in L^p$. By Lemma~\ref{L:GS21} with $z=\G_j^*$ and $\delta=\delta_j$, $\delta_j^s\|(1+\delta_j\D)^{-s}\G_j\|_{\Lor{\frac ns}\infty{}}\le C_q\,\Mx_q(\G_j^*)$. For each $r>0$, Minkowski's inequality in $L^q(\{2\pi|h|\le r\})$ gives
+\emph{Case $p\ge2$.} Use the form $\G_j(h)=\int g_j(v)\overline{f_j(v-h)}\,dv$, in which the translation falls on $f_j\in L^p$. By Lemma~\ref{L:GS21} with $z=\G_j^*$ and $\rho=\rho_j$, $\rho_j^s\|(1+\rho_j\D)^{-s}\G_j\|_{\Lor{\frac ns}\infty{}}\le C_q\,\Mx_q(\G_j^*)$. For each $r>0$, Minkowski's inequality in $L^q(\{2\pi|h|\le r\})$ gives
 \[
 \Big(r^{-n}\int_{2\pi|h|\le r}|\G_j(h)|^q\,dh\Big)^{\frac1q}\le\int_{\Rn}|g_j(v)|\,\Big(r^{-n}\int_{2\pi|h|\le r}|f_j(v-h)|^q\,dh\Big)^{\frac1q}dv\le(2\pi)^{-\frac nq}\omega_n^{\frac1q}\int_{\Rn}|g_j(v)|\,M_{L^q}f_j(v)\,dv .
 \]
 Taking the supremum over $r$,
 \[
-\delta_j^s\big\|(1+\delta_j\D)^{-s}\G_j\big\|_{\Lor{\frac ns}\infty{}}
+\rho_j^s\big\|(1+\rho_j\D)^{-s}\G_j\big\|_{\Lor{\frac ns}\infty{}}
 \le C_q\,\Mx_q(\G_j^*)
 \le C\int_{\Rn}|g_j(v)|\,M_{L^q}f_j(v)\,dv .
 \]
 Summing over $j$ and applying the Cauchy--Schwarz inequality in $j$ and H\"older's inequality in $v$,
 \[
-\sum_{j}\delta_j^s\big\|(1+\delta_j\D)^{-s}\G_j\big\|_{\Lor{\frac ns}\infty{}}
+\sum_{j}\rho_j^s\big\|(1+\rho_j\D)^{-s}\G_j\big\|_{\Lor{\frac ns}\infty{}}
 \le C\Big\|\Big(\sum_j|g_j|^2\Big)^{\frac12}\Big\|_{L^{p'}}\Big\|\Big(\sum_j(M_{L^q}f_j)^2\Big)^{\frac12}\Big\|_{L^p}
 \le C\|y\|_{L^{p'}}\|x\|_{L^p}.
 \]
@@ -110,7 +114,7 @@ Theorem~\ref{T:main} and Proposition~\ref{P:VN} give \cite[Theorem~2.2]{GS}: for
 
 Let $G$ be a stratified Lie group with homogeneous dimension $Q$, Haar measure $dh$, dilations $\{\delta_r\}_{r>0}$ (group automorphisms with $d(\delta_rh)=r^Q\,dh$), and a homogeneous norm $|\cdot|$ with $|\delta_rh|=r|h|$ and $|h^{-1}|=|h|$ \cite{FoSt}. Put $B_r=\{|h|<r\}$, so $|B_r|=r^Q|B_1|$. Let $L$ be a right-invariant sub-Laplacian; it is affiliated with $VN(G)=\lambda(G)''$ and homogeneous of degree $2$.
 
-\emph{The structure.} Take $\M=L^\infty(G)$ with $\tau=\int\cdot\,dh$, $\Mh=VN(G)$ with the Plancherel trace, and $\F[x]=\lambda(x)=\int_Gx(g)\lambda(g)\,dg$. As in \cite{ART}, this is a Fourier structure, by the Plancherel theorem for the unimodular group $G$. Let $\mathcal Z=W^*(L)\subseteq\Mh$. Its spectrum is $X=[0,\infty)$ with $\mu(B)=\tauh(\chi_B(L))$; by homogeneity, $\mu([0,\lambda])=\mu([0,1])\,\lambda^{Q/2}$. Take $T_j\lambda=4^j\lambda$, $E_j=(4^{j-1},4^{j+1})$, and $\Psi\in C_c^\infty(E_0)$ with $0\le\Psi\le1$ and $\sum_j\Psi(4^{-j}\lambda)=1$ for $\lambda>0$. Let $A=\sigma(L)$ with $\sigma$ bounded, and $\D=|h|$. Then (A1)--(A5) hold with $n=Q$, $C_{\rm vol}=|B_1|$ and $\delta_j=2^j$. The operators $\Ps j=\Psi_j(L)$ and $\Th j=\Theta_j(L)$ act on functions by left convolution.
+\emph{The structure.} Take $\M=L^\infty(G)$ with $\tau=\int\cdot\,dh$, $\Mh=VN(G)$ with the Plancherel trace, and $\F[x]=\lambda(x)=\int_Gx(g)\lambda(g)\,dg$. As in \cite{ART}, this is a Fourier structure, by the Plancherel theorem for the unimodular group $G$. Let $\mathcal Z=W^*(L)\subseteq\Mh$. Its spectrum is $X=[0,\infty)$ with $\mu(B)=\tauh(\chi_B(L))$; by homogeneity, $\mu([0,\lambda])=\mu([0,1])\,\lambda^{Q/2}$. Take $T_j\lambda=4^j\lambda$, $\Omega_j=(4^{j-1},4^{j+1})$, and $\Psi\in C_c^\infty(E_0)$ with $0\le\Psi\le1$ and $\sum_j\Psi(4^{-j}\lambda)=1$ for $\lambda>0$. Let $A=\sigma(L)$ with $\sigma$ bounded, and $\D=|h|$. Then (A1)--(A5) hold with $n=Q$, $C_{\rm vol}=|B_1|$ and $\rho_j=2^j$. The operators $\Ps j=\Psi_j(L)$ and $\Th j=\Theta_j(L)$ act on functions by left convolution.
 
 \emph{The correlation.} For $x,y\in L^2(G)$ put $f_j=\Theta_j(L)x$ and $g_j=\Theta_j(L)y$. Since $\lambda(g_j)\lambda(f_j)^*=\lambda(g_j*f_j^*)$ with $f^*(h)=\overline{f(h^{-1})}$,
 \begin{equation}\label{E:GjG}
@@ -135,13 +139,13 @@ In the setting above, with $s\in(\frac Q2,Q)$ and every $1<p<\infty$, (H1)--(H3)
 \leanok
 Fix $q\in(\frac Qs,2)$ and $x\in L^2\cap L^p(G)$, $y\in L^2\cap L^{p'}(G)$. We give the case $p\ge2$; the case $p<2$ is at the end.
 
-\emph{Step 1: Lemma~2.1 at the origin, then Minkowski.} By Lemma~\ref{L:GS21} with $z=\G_j^*$ and $\delta=\delta_j=2^j$, $\delta_j^s\|W_j\|_{\Lor{\frac Qs}\infty G}\le C_q\,\Mx_q(\G_j^*)$. Use the second form in \eqref{E:GjG}. For each $r>0$, Minkowski's inequality in $L^q(B_r)$ and the substitution $u=h^{-1}$, which preserves Haar measure and $B_r$, give
+\emph{Step 1: Lemma~2.1 at the origin, then Minkowski.} By Lemma~\ref{L:GS21} with $z=\G_j^*$ and $\rho=\rho_j=2^j$, $\rho_j^s\|W_j\|_{\Lor{\frac Qs}\infty G}\le C_q\,\Mx_q(\G_j^*)$. Use the second form in \eqref{E:GjG}. For each $r>0$, Minkowski's inequality in $L^q(B_r)$ and the substitution $u=h^{-1}$, which preserves Haar measure and $B_r$, give
 \[
 \Big(r^{-Q}\int_{B_r}|\G_j(h)|^q\,dh\Big)^{\frac1q}\le\int_G|g_j(v)|\Big(r^{-Q}\int_{B_r}|f_j(uv)|^q\,du\Big)^{\frac1q}dv\le|B_1|^{\frac1q}\int_G|g_j(v)|\,M_{L^q}f_j(v)\,dv .
 \]
 Taking the supremum over $r$,
 \[
-\delta_j^s\,\|W_j\|_{\Lor{\frac Qs}\infty G}\le C_1\,I_j,\qquad I_j:=\int_G|g_j(v)|\,M_{L^q}f_j(v)\,dv,\qquad C_1=C_q\,|B_1|^{\frac1q}.
+\rho_j^s\,\|W_j\|_{\Lor{\frac Qs}\infty G}\le C_1\,I_j,\qquad I_j:=\int_G|g_j(v)|\,M_{L^q}f_j(v)\,dv,\qquad C_1=C_q\,|B_1|^{\frac1q}.
 \]
 
 \emph{Step 2: Cauchy--Schwarz in $j$ and H\"older in $v$.} The series $\sum_jI_j$ converges and
@@ -157,7 +161,7 @@ In the notation of Proposition~\ref{P:Cp}, Step~1 is Lemma~\ref{L:GS21} followed
 
 \emph{Conclusion.} By Steps 1--3, all series converge and
 \begin{align*}
-\sum_j\delta_j^s\,\|W_j\|_{\Lor{\frac Qs}\infty G}
+\sum_j\rho_j^s\,\|W_j\|_{\Lor{\frac Qs}\infty G}
 &\le C_1\sum_jI_j\le C_1\,S_Y(y)\,S_X(x)\\
 &\le C_1\,\big(C_Y\|y\|_{L^{p'}(G)}\big)\big(C_X\|x\|_{L^p(G)}\big)
 =C_1C_XC_Y\,\|x\|_{L^p(G)}\|y\|_{L^{p'}(G)} .
@@ -182,7 +186,7 @@ Theorem~\ref{T:main} and Proposition~\ref{P:G}.
 \end{proof}
 
 \begin{remark}
-For $G=\Rn$, Proposition~\ref{P:G} is Proposition~\ref{P:VN}. In Corollary~\ref{C:G}, $K(\sigma(L))$ is a weighted Lorentz condition on the convolution kernels of $\Psi(4^{-j}L)\sigma(L)$, measured in the Plancherel trace of $VN(G)$. Comparing it with smoothness conditions on $\sigma$ itself, such as the $L^2$-Sobolev condition of order $>\frac Q2$ in \cite{Ch,MM}, requires weighted Plancherel estimates for $L$, which we do not address here.
+For $G=\Rn$, Proposition~\ref{P:G} is Proposition~\ref{P:VN}. In Corollary~\ref{C:G}, the condition $\smooth{\sigma(L)}<\infty$ is a weighted Lorentz condition on the convolution kernels of $\Psi(4^{-j}L)\sigma(L)$, measured in the Plancherel trace of $VN(G)$. Comparing it with smoothness conditions on $\sigma$ itself, such as the $L^2$-Sobolev condition of order $>\frac Q2$ in \cite{Ch,MM}, requires weighted Plancherel estimates for $L$, which we do not address here.
 \end{remark}
 
 \begin{thebibliography}{99}
