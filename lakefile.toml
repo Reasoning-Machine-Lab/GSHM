@@ -1,5 +1,5 @@
 name = "GSSpectral"
-defaultTargets = ["GSSpectral"]
+defaultTargets = ["GSSpectral", "Tests"]
 
 [[require]]
 name = "mathlib"
@@ -9,6 +9,11 @@ rev = "e241a39ed0a565c2cac2706e32510b88abbd8540"
 [[lean_lib]]
 name = "GSSpectral"
 moreLeanArgs = ["--memory=4096"]   # MB per lean process (this Lean has no --maxMemory)
+
+# Statement lock: `lake build` fails if a blueprint-tagged statement drifts (CLAUDE.md §4).
+[[lean_lib]]
+name = "Tests"
+roots = ["Tests.StatementLock"]
 
 [[require]]
 name = "checkdecls"

@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Order.Interval.Finset.Defs
 public import Mathlib.Algebra.Order.Group.Int
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+public import GSSpectral.Notation
 
 /-!
 # Reproducing identity and almost orthogonality on the spectrum
@@ -34,42 +35,26 @@ open Finset
 
 namespace GSSpectral
 
-/-- Littlewood–Paley data on a set `X`: bands `E i`, cutoffs `Ψ i`. -/
-structure LPData (X : Type*) where
-  /-- the bands `E_i` -/
-  E : ℤ → Set X
-  /-- the cutoffs `Ψ_i = Ψ ∘ T_i⁻¹` -/
-  Ψ : ℤ → X → ℝ
-  nonneg : ∀ i x, 0 ≤ Ψ i x
-  supp : ∀ i x, x ∉ E i → Ψ i x = 0
-  /-- bands two or more steps apart are disjoint (strengthens `E_i ∩ E_{i+2} = ∅`) -/
-  disj : ∀ i k : ℤ, 2 ≤ |i - k| → Disjoint (E i) (E k)
-  /-- partition of unity -/
-  sum_one : ∀ x, HasSum (fun i => Ψ i x) 1
-
 namespace LPData
 
 variable {X : Type*} (D : LPData X)
 
-/-- `Θ_j = Ψ_{j-1} + Ψ_j + Ψ_{j+1}`, written as a sum over the shifts `k ∈ {-1,0,1}`. -/
-def Θ (j : ℤ) (x : X) : ℝ := ∑ k ∈ Icc (-1 : ℤ) 1, D.Ψ (j + k) x
-
 /-- The shifted family `k ↦ Ψ_{j+k}(x)` still sums to `1`. -/
-lemma hasSum_shift (j : ℤ) (x : X) : HasSum (fun k => D.Ψ (j + k) x) 1 := by
+lemma hasSum_shift (j : ℤ) (x : X) : HasSum (fun k => Ψ̂[D] (j + k) x) 1 := by
   have h := D.sum_one x
   rw [← (Equiv.addLeft j).hasSum_iff] at h
   simpa [Function.comp_def] using h
 
-lemma theta_nonneg (j : ℤ) (x : X) : 0 ≤ D.Θ j x :=
+lemma theta_nonneg (j : ℤ) (x : X) : 0 ≤ Θ̂[D] j x :=
   sum_nonneg fun _k _ => D.nonneg _ _
 
 /-- `Θ_j ≤ 1`: a partial sum of a nonnegative family summing to `1`. -/
-lemma theta_le_one (j : ℤ) (x : X) : D.Θ j x ≤ 1 :=
+lemma theta_le_one (j : ℤ) (x : X) : Θ̂[D] j x ≤ 1 :=
   sum_le_hasSum _ (fun _k _ => D.nonneg _ _) (D.hasSum_shift j x)
 
 /-- On `E_j`, only the shifts `k ∈ {-1,0,1}` contribute, so `Θ_j = 1` there. -/
-lemma theta_eq_one_on_band (j : ℤ) (x : X) (hx : x ∈ D.E j) : D.Θ j x = 1 := by
-  have hzero : ∀ k ∉ Icc (-1 : ℤ) 1, D.Ψ (j + k) x = 0 := by
+lemma theta_eq_one_on_band (j : ℤ) (x : X) (hx : x ∈ D.E j) : Θ̂[D] j x = 1 := by
+  have hzero : ∀ k ∉ Icc (-1 : ℤ) 1, Ψ̂[D] (j + k) x = 0 := by
     intro k hk
     by_contra hne
     have hxk : x ∈ D.E (j + k) := by
@@ -80,19 +65,19 @@ lemma theta_eq_one_on_band (j : ℤ) (x : X) (hx : x ∈ D.E j) : D.Θ j x = 1 :
       rw [this, abs_neg, le_abs]
       omega
     exact Set.disjoint_left.mp (D.disj j (j + k) hk2) hx hxk
-  have h1 : HasSum (fun k => D.Ψ (j + k) x) (D.Θ j x) :=
-    hasSum_sum_of_ne_finset_zero (f := fun k => D.Ψ (j + k) x) (s := Icc (-1 : ℤ) 1) hzero
+  have h1 : HasSum (fun k => Ψ̂[D] (j + k) x) (Θ̂[D] j x) :=
+    hasSum_sum_of_ne_finset_zero (f := fun k => Ψ̂[D] (j + k) x) (s := Icc (-1 : ℤ) 1) hzero
   exact h1.unique (D.hasSum_shift j x)
 
 /-- **Reproducing identity** `Θ_j Ψ_j = Ψ_j` (Lemma `L:repro`, identity `E:repro`). -/
-theorem reproducing (j : ℤ) (x : X) : D.Θ j x * D.Ψ j x = D.Ψ j x := by
+theorem reproducing (j : ℤ) (x : X) : Θ̂[D] j x * Ψ̂[D] j x = Ψ̂[D] j x := by
   by_cases hx : x ∈ D.E j
   · rw [D.theta_eq_one_on_band j x hx, one_mul]
   · rw [D.supp j x hx, mul_zero]
 
 /-- `∑_j Θ_j(x) = 3`. -/
-theorem sum_theta (x : X) : HasSum (fun j => D.Θ j x) 3 := by
-  have h : HasSum (fun j => ∑ k ∈ Icc (-1 : ℤ) 1, D.Ψ (j + k) x)
+theorem sum_theta (x : X) : HasSum (fun j => Θ̂[D] j x) 3 := by
+  have h : HasSum (fun j => ∑ k ∈ Icc (-1 : ℤ) 1, Ψ̂[D] (j + k) x)
       (∑ _k ∈ Icc (-1 : ℤ) 1, (1 : ℝ)) := by
     refine hasSum_sum fun k _ => ?_
     have h0 := D.sum_one x
@@ -106,16 +91,16 @@ theorem sum_theta (x : X) : HasSum (fun j => D.Θ j x) 3 := by
 
 /-- **Almost orthogonality** `∑_j Θ_j(x)² ≤ 3` (Lemma `L:orth`). -/
 theorem sum_theta_sq_le (x : X) :
-    Summable (fun j => D.Θ j x ^ 2) ∧ ∑' j, D.Θ j x ^ 2 ≤ 3 := by
-  have hle : ∀ j, D.Θ j x ^ 2 ≤ D.Θ j x := fun j => by
+    Summable (fun j => Θ̂[D] j x ^ 2) ∧ ∑' j, Θ̂[D] j x ^ 2 ≤ 3 := by
+  have hle : ∀ j, Θ̂[D] j x ^ 2 ≤ Θ̂[D] j x := fun j => by
     have h0 := D.theta_nonneg j x
     have h1 := D.theta_le_one j x
     nlinarith
   have hsum := D.sum_theta x
-  have hs : Summable (fun j => D.Θ j x ^ 2) :=
+  have hs : Summable (fun j => Θ̂[D] j x ^ 2) :=
     Summable.of_nonneg_of_le (fun j => sq_nonneg _) hle hsum.summable
   refine ⟨hs, ?_⟩
-  calc ∑' j, D.Θ j x ^ 2 ≤ ∑' j, D.Θ j x := hs.tsum_le_tsum hle hsum.summable
+  calc ∑' j, Θ̂[D] j x ^ 2 ≤ ∑' j, Θ̂[D] j x := hs.tsum_le_tsum hle hsum.summable
     _ = 3 := hsum.tsum_eq
 
 open MeasureTheory in
@@ -123,19 +108,19 @@ open MeasureTheory in
 spectrum, `∑_j ∫ Θ_j² g dμ ≤ 3 ∫ g dμ`. With `g = |𝓕[x]|²` and Plancherel this reads
 `∑_j ‖Θ̂_j x‖₂² ≤ 3 ‖x‖₂²`. -/
 theorem sum_lintegral_theta_sq_le [MeasurableSpace X] (μ : Measure X)
-    (hΨ : ∀ i, Measurable (D.Ψ i)) {g : X → ENNReal} (hg : Measurable g) :
-    ∑' j, ∫⁻ x, ENNReal.ofReal (D.Θ j x ^ 2) * g x ∂μ ≤ 3 * ∫⁻ x, g x ∂μ := by
-  have hΘ : ∀ j, Measurable (D.Θ j) := fun j =>
+    (hΨ : ∀ i, Measurable (Ψ̂[D] i)) {g : X → ENNReal} (hg : Measurable g) :
+    ∑' j, ∫⁻ x, ENNReal.ofReal (Θ̂[D] j x ^ 2) * g x ∂μ ≤ 3 * ∫⁻ x, g x ∂μ := by
+  have hΘ : ∀ j, Measurable (Θ̂[D] j) := fun j =>
     Finset.measurable_sum _ fun k _ => hΨ (j + k)
-  have hpt : ∀ x, ∑' j, ENNReal.ofReal (D.Θ j x ^ 2) ≤ 3 := fun x => by
+  have hpt : ∀ x, ∑' j, ENNReal.ofReal (Θ̂[D] j x ^ 2) ≤ 3 := fun x => by
     obtain ⟨hs, hle⟩ := D.sum_theta_sq_le x
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun j => sq_nonneg _) hs]
     simpa using ENNReal.ofReal_le_ofReal hle
-  calc ∑' j, ∫⁻ x, ENNReal.ofReal (D.Θ j x ^ 2) * g x ∂μ
-      = ∫⁻ x, ∑' j, ENNReal.ofReal (D.Θ j x ^ 2) * g x ∂μ :=
+  calc ∑' j, ∫⁻ x, ENNReal.ofReal (Θ̂[D] j x ^ 2) * g x ∂μ
+      = ∫⁻ x, ∑' j, ENNReal.ofReal (Θ̂[D] j x ^ 2) * g x ∂μ :=
         (lintegral_tsum fun j =>
           ((ENNReal.measurable_ofReal.comp ((hΘ j).pow_const 2)).mul hg).aemeasurable).symm
-    _ = ∫⁻ x, (∑' j, ENNReal.ofReal (D.Θ j x ^ 2)) * g x ∂μ := by
+    _ = ∫⁻ x, (∑' j, ENNReal.ofReal (Θ̂[D] j x ^ 2)) * g x ∂μ := by
         simp_rw [ENNReal.tsum_mul_right]
     _ ≤ ∫⁻ x, 3 * g x ∂μ := lintegral_mono fun x => by gcongr; exact hpt x
     _ = 3 * ∫⁻ x, g x ∂μ := lintegral_const_mul 3 hg

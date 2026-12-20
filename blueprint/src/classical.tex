@@ -25,7 +25,7 @@ Mathlib has neither $\Lor{\frac ns}\infty\Rn$ nor $M_{L^q}$, so the Lean stateme
 
 \begin{lemma}[{\cite[(2.4)]{GS}}: Lemma 2.1 at $j=0$, $x=0$]\label{GS:L21o}
 \lean{GSSpectral.Classical.lemma21_origin}\leanok
-Let $0<s<n$ and $q>\frac ns$. There is $C=C(n,s,q)<\infty$ such that for every measurable $g\ge0$ on $\Rn$ and every $A\in[0,\infty]$ with $\int_{B(0,r)}g^q\le A^q|B(0,r)|$ for all $r>0$,
+Let $0<s<n$ and $\frac ns<q$. There is $C=C(n,s,q)<\infty$ such that for every measurable $g\ge0$ on $\Rn$ and every $A\in[0,\infty]$ with $\int_{B(0,r)}g^q\le A^q|B(0,r)|$ for all $r>0$,
 \[
 a\,\Big|\Big\{y:\ \frac{g(y)}{(1+|y|)^s}>a\Big\}\Big|^{\frac sn}\le C\,A\qquad\text{for all }a\in[0,\infty].
 \]
@@ -50,7 +50,7 @@ and $a\,|S|^{\frac sn}\le a\,R^s\big(|B_1|(1+\frac{2^n}{1-r})\big)^{\frac sn}=C\
 \begin{lemma}[{\cite[Lemma~2.1]{GS}}]\label{GS:L21}
 \lean{GSSpectral.Classical.lemma21}\leanok
 \uses{GS:L21o}
-Let $0<s<n$ and $q>\frac ns$. There is $C=C(n,s,q)$ such that for every measurable $f\ge0$, $x\in\Rn$, $j\in\Z$ and $A\ge M_{L^q}f(x)$,
+Let $0<s<n$ and $\frac ns<q$. There is $C=C(n,s,q)$ such that for every measurable $f\ge0$, $x\in\Rn$, $j\in\Z$ and $A\ge M_{L^q}f(x)$,
 \[
 a\,\Big|\Big\{y:\ \frac{f(x+2^{-j}y)}{(1+|y|)^s}>a\Big\}\Big|^{\frac sn}\le C\,A\qquad\text{for all }a,
 \]

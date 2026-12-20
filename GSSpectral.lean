@@ -1,3 +1,5 @@
+import GSSpectral.Defs
+import GSSpectral.Notation
 import GSSpectral.Elementary.Reproducing
 import GSSpectral.Elementary.Weights
 import GSSpectral.Skeleton.Endpoint

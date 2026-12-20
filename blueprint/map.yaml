@@ -1,0 +1,103 @@
+# Map of the blueprint (src/content.tex): why each object exists and which step of the
+# main proof it serves. Only intent lives here; labels, \uses and \lean are read from the
+# .tex itself and are not copied.
+#
+# Fields
+#   why:      one sentence, the reason the object is created
+#   step:     one tag from `chain` below
+#   feeds:    labels where the object is meant to be used (intent; should agree with \uses)
+#   replaces: the classical ingredient of GS it stands in for (for the intro dictionary)
+#   flags:    open issues found while mapping; delete when resolved
+#
+# Status: PILOT — only Section 3 (S:maxi) is filled in.
+
+chain:
+  stage:    "Section 2 setup: algebras, Fourier transform, spectrum, length operator"
+  LPlow:    "||Ax||_p <~ ||(Psi_j A x)||_{c∩r}"
+  scaledec: "Psi_j A x = Psi_j A X_j (the equality)"
+  sq:       "||(Psi_j A X_j)|| <~ [smoothness of A] ||(X_j)|| (the middle inequality)"
+  LPup:     "||(X_j)||_{c∩r} <~ ||x||_p"
+  dual:     "1<p<2 by duality, A* in place of A"
+  hyp:      "deriving the abstract properties (LP_{p*}), (M_u) from conditions (a)-(d)"
+
+sections:
+  S:maxi:
+    why: >-
+      GS use the maximal function twice (Lemma 2.1 pointwise, Fefferman-Stein to sum
+      scales); a semifinite algebra has no points, no translations and no vector-valued
+      maximal inequality, so both are rebuilt from the length operator and a Markov semigroup.
+    step: sq
+    feeds: [S:nc]
+    replaces: "GS Lemma 2.1 and the Fefferman-Stein inequality"
+
+nodes:
+  # --- 3.1 Ball averages and the maximal operator at the origin
+  D:maxo:
+    in: S:maxi
+    why: >-
+      Replaces M_{L^q}F(0): balls centred at the origin exist in every M as E_[0,r], so a
+      maximal operator at one point can be defined without translations.
+    step: sq
+    feeds: [L:GS21, H:CS, L:vs]
+    replaces: "M_{L^q}F(0)"
+
+  D:ball:
+    in: S:maxi
+    why: >-
+      Replaces averages over B(x,r): the operators that the majorant property controls and
+      that appear on the right side of the Cauchy-Schwarz hypothesis.
+    step: sq
+    feeds: [H:SG, H:NM, T:FS, H:CS, H:actdom]
+    replaces: "averages over balls B(x,r)"
+
+  # --- 3.2 Lemma 2.1 at the origin
+  L:GS21:
+    in: S:maxi
+    why: >-
+      Bounds the weighted correlation at scale rho by M_q uniformly in rho (rho is absorbed
+      by the sup over radii), so the one-scale bounds can be summed; uses only (A5).
+    step: sq
+    feeds: [L:onescale2]
+    replaces: "GS Lemma 2.1 at j=0, x=0 (GS:L21o) plus dilation (GS:L21); translation part dropped"
+
+  # --- 3.3 The Markov semigroup and the majorant property
+  H:SG:
+    in: S:maxi
+    why: >-
+      Condition (c) of the Main Theorem. (i) Markov puts us in the setting of the Junge-Xu
+      maximal ergodic theorem; (ii) domination transfers its majorant from H_t to Pi_r.
+    step: hyp
+    feeds: [L:SGNM, C:ncsg]
+
+  H:NM:
+    in: S:maxi
+    why: >-
+      Isolates the one property of ball averages the square-function step needs (a single
+      L^u-bounded majorant B of all Pi_r b), separating that step from where B comes from.
+    step: sq
+    feeds: [T:FS, P:sq, T:nc]
+    replaces: "Hardy-Littlewood maximal theorem (scalar, on one test element)"
+
+  L:SGNM:
+    in: S:maxi
+    why: >-
+      Supplies (M_u) for every 1<u<=infinity from H:SG and Junge-Xu; in the Main Theorem it
+      is used at u=(p*/2)'.
+    step: hyp
+    feeds: [C:ncsg, T:FS]
+    replaces: "GS:HFS (with T:FS and P:sq)"
+    flags:
+      - "Proof cites '(iii)' twice; H:SG has only (i) and (ii). Positivity of Pi_r and the domination are both (ii)."
+
+  # --- 3.4 The Fefferman-Stein substitute
+  T:FS:
+    in: S:maxi
+    why: >-
+      Sums the per-scale bounds over j with one majorant B for every j; the sup over radii is
+      taken after the trace, which is the weak form that survives without vector-valued
+      maximal inequalities.
+    step: sq
+    feeds: [P:sq]
+    replaces: "dual Fefferman-Stein inequality for M_{L^2} (GS:HFS)"
+    flags:
+      - "Statement's last sentence ('Under Hypothesis H:SG ... Lemma L:SGNM') is not reflected in \\uses{H:NM,D:ball}: L:SGNM / H:SG missing."

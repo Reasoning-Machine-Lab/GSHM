@@ -9,7 +9,7 @@ The proof of `(C_p)` follows the proof of Grafakos–Slavíková Theorem 2.2. It
 fields of `CorrData`, named after the blueprint nodes:
 
 * `maxW` — Corollary `C:maxW` (Grafakos–Slavíková Lemma 2.1 at the origin, Lemma `L:GS21`):
-  `δ_j^s ‖W_j‖ ≤ C_q M_q(𝒢_j(x,y)^*)`, where `M_q` is the maximal operator at the origin
+  `ρ_j^s ‖W_j‖ ≤ C_q M_q(𝒢_j(x,y)^*)`, where `M_q` is the maximal operator at the origin
   (Definition `D:maxo`);
 * `mink` — Hypothesis `H:mink` (Minkowski's inequality over base points, the only step that needs
   translations): `M_q(𝒢_j(x,y)^*) ≤ C₂ τ(|Y_j| M X_j)`;
@@ -57,8 +57,8 @@ structure CorrData {p : ℝ} (D : EndpointData p) where
   CLPY_nonneg : 0 ≤ CLPY
   SqY_nonneg : ∀ y, 0 ≤ SqY y
   SqMX_nonneg : ∀ x, 0 ≤ SqMX x
-  /-- Corollary `C:maxW` (Lemma 2.1 at the origin): `δ_j^s ‖W_j‖ ≤ C_q M_q(𝒢_j(x,y)^*)` -/
-  maxW : ∀ j x y, D.δ j ^ D.s * D.normW j x y ≤ Cq * Mq j x y
+  /-- Corollary `C:maxW` (Lemma 2.1 at the origin): `ρ_j^s ‖W_j‖ ≤ C_q M_q(𝒢_j(x,y)^*)` -/
+  maxW : ∀ j x y, ρ[D] j ^ D.s * D.normW j x y ≤ Cq * Mq j x y
   /-- Hypothesis `H:mink` (Minkowski over base points): `M_q(𝒢_j(x,y)^*) ≤ C₂ τ(|Y_j| M X_j)` -/
   mink : ∀ j x y, Mq j x y ≤ C₂ * I j x y
   /-- Lemma `L:colHolder`: Cauchy–Schwarz in `j` and Hölder for column square functions -/
@@ -80,22 +80,22 @@ theorem Cp_holds : D.Cp (H.Cq * H.C₂ * H.CFS * H.CLPX * H.CLPY) := by
   intro x y
   obtain ⟨hsI, hI⟩ := H.colHolder x y
   -- Corollary `C:maxW` followed by Hypothesis `H:mink`
-  have hstep : ∀ j, D.δ j ^ D.s * D.normW j x y ≤ H.Cq * H.C₂ * H.I j x y := fun j =>
-    calc D.δ j ^ D.s * D.normW j x y ≤ H.Cq * H.Mq j x y := H.maxW j x y
+  have hstep : ∀ j, ρ[D] j ^ D.s * D.normW j x y ≤ H.Cq * H.C₂ * H.I j x y := fun j =>
+    calc ρ[D] j ^ D.s * D.normW j x y ≤ H.Cq * H.Mq j x y := H.maxW j x y
       _ ≤ H.Cq * (H.C₂ * H.I j x y) := mul_le_mul_of_nonneg_left (H.mink j x y) H.Cq_nonneg
       _ = H.Cq * H.C₂ * H.I j x y := by ring
   have hC : 0 ≤ H.Cq * H.C₂ := mul_nonneg H.Cq_nonneg H.C₂_nonneg
-  have hnn : ∀ j, 0 ≤ D.δ j ^ D.s * D.normW j x y := fun j =>
-    mul_nonneg (Real.rpow_nonneg (D.δ_pos j).le _) (D.normW_nonneg j x y)
+  have hnn : ∀ j, 0 ≤ ρ[D] j ^ D.s * D.normW j x y := fun j =>
+    mul_nonneg (Real.rpow_nonneg (D.ρ_pos j).le _) (D.normW_nonneg j x y)
   have hsR : Summable fun j => H.Cq * H.C₂ * H.I j x y := hsI.mul_left _
-  have hsL : Summable fun j => D.δ j ^ D.s * D.normW j x y :=
+  have hsL : Summable fun j => ρ[D] j ^ D.s * D.normW j x y :=
     Summable.of_nonneg_of_le hnn hstep hsR
   refine ⟨hsL, ?_⟩
   have hXn := D.normX_nonneg x
   have hYn := D.normY_nonneg y
   have hMX : H.SqMX x ≤ H.CFS * (H.CLPX * D.normX x) :=
     (H.fs x).trans (mul_le_mul_of_nonneg_left (H.lpX x) H.CFS_nonneg)
-  calc ∑' j, D.δ j ^ D.s * D.normW j x y
+  calc ∑' j, ρ[D] j ^ D.s * D.normW j x y
       ≤ ∑' j, H.Cq * H.C₂ * H.I j x y := hsL.tsum_le_tsum hstep hsR
     _ = H.Cq * H.C₂ * ∑' j, H.I j x y := tsum_mul_left
     _ ≤ H.Cq * H.C₂ * (H.SqY y * H.SqMX x) := mul_le_mul_of_nonneg_left hI hC
@@ -122,7 +122,7 @@ theorem endpoint_corr_dual {D : EndpointData p}
     (Cq C₂ CFS CLPX CLPY : ℝ) (hCq : 0 ≤ Cq) (hC₂ : 0 ≤ C₂) (hCFS : 0 ≤ CFS)
     (hCLPX : 0 ≤ CLPX) (hCLPY : 0 ≤ CLPY)
     (hSqX : ∀ x, 0 ≤ SqX x) (hSqMY : ∀ y, 0 ≤ SqMY y)
-    (maxW : ∀ j x y, D.δ j ^ D.s * D.normW j x y ≤ Cq * Mq j x y)
+    (maxW : ∀ j x y, ρ[D] j ^ D.s * D.normW j x y ≤ Cq * Mq j x y)
     (mink : ∀ j x y, Mq j x y ≤ C₂ * I j x y)
     (colHolder : ∀ x y, Summable (fun j => I j x y) ∧ ∑' j, I j x y ≤ SqMY y * SqX x)
     (fs : ∀ y, SqMY y ≤ CFS * SqY y)

@@ -521,7 +521,7 @@ and a term is nonzero only if $\kappa_j\in[\lambda/\beta,\lambda/\alpha]$. If $j
 The last step of the proof of the Main Theorem bounds the square function of the band pieces $\Th jx$ by $\|x\|_{L^p}$. The next theorem gives this bound in the norm that is correct for each $r$; parts (i) and (ii), for $r=p_\ast\ge2$, give the upper half of the property $(\mathrm{LP}_{p_\ast})$ (Corollary~\ref{C:RtoLP}) used in Theorem~\ref{T:nc}. The proof combines Theorem~\ref{H:Kh}, the property $(\mathrm R_r)$ and Lemma~\ref{L:radAvg}. As in the upper bound of \texttt{GS:HLP} it is a multiplier bound plus Khintchine, but column and row norms must now be distinguished, and for $r<2$ the column$+$row norm replaces the column norm.
 
 \begin{theorem}[Upper Littlewood--Paley bounds]\label{T:LPup}
-\lean{GSSpectral.LPInputs.upper_col, GSSpectral.LPInputs.upper_row, GSSpectral.LPInputs.upper_mix}
+\lean{GSSpectral.LPInputs.upper_col, GSSpectral.LPInputs.upper_row, GSSpectral.LPInputs.upper_mix}\leanok
 \uses{H:Kh,H:MT}
 Let $1<r<\infty$ and assume $(\mathrm R_r)$. For $z\in L^2\cap L^r(\M)$, with $C=C_{\rm K}(r)\,C_{\rm MT}(r)$,
 \begin{enumerate}
@@ -539,7 +539,7 @@ Fix $N$. By Theorem~\ref{H:Kh}, (i) for $r\ge2$, (iii) for commutative $\M$, (ii
 The first step of the proof of the Main Theorem bounds $\|Ax\|_{L^p}$ by the square function of the pieces $\Ps jAx$. The next theorem gives this lower bound for any $z$, in the correct norm for each $r$; part (ii) gives the lower half of the property $(\mathrm{LP}_{p_\ast})$ (Corollary~\ref{C:RtoLP}), which Theorem~\ref{T:nc} uses with $z=Ax$, and it needs $(\mathrm R_r)$ only at the exponent of the bound itself. It is proved from Lemma~\ref{L:repro}, the property $(\mathrm R_r)$, Theorem~\ref{H:Kh}(iv)--(vi) and the power-mean inequality. In \texttt{GS:HLP} the lower bound comes from the upper bound by duality; here it is proved by randomization (Stein's argument), so no dual exponent and no H\"older inequality for square functions are used. For $r<2$ the sum norm appears, which is smaller than the column norm.
 
 \begin{theorem}[Direct lower Littlewood--Paley bounds]\label{T:LPlowdir}
-\lean{GSSpectral.LPDirect.lower_col_direct, GSSpectral.LPDirect.lower_cap_direct, GSSpectral.LPDirect.lower_mix_direct}
+\lean{GSSpectral.LPDirect.lower_col_direct, GSSpectral.LPDirect.lower_cap_direct, GSSpectral.LPDirect.lower_mix_direct}\leanok
 \uses{L:repro,H:MT,H:Kh,D:sqnorms}
 Let $1<r<\infty$ and assume $(\mathrm R_r)$. For $z\in L^2(\M)$ such that every $\sum_{|j|\le N}\varepsilon_j\Ps jz$ lies in $L^r(\M)$, with $C=C_{\rm MT}(r)\,C_{\rm K}^+(r)$ and $\|z\|_{L^r}\in[0,\infty]$,
 \begin{enumerate}

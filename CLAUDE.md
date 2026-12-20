@@ -48,7 +48,11 @@ If a requested proof or formalization cannot be completed directly because it re
 ## 4. Lean 4 & Mathlib Standards
 
 - **Mathlib-First Search:** Before writing manual proof terms, search Mathlib (`exact?`, `apply?`, `rw?`, `#check`, or grep `.lake/packages/mathlib`) to use canonical lemmas.
-- **AST / Outline-First Navigation:** Do not read or grep entire `.lean` files to inspect declarations. Call `lean_file_outline` first to inspect the declaration tree, line numbers, and type signatures, and read specific line ranges only when editing a target proof.
+- **AST-First & Per-Edit Verification Loop:** Do not read or grep entire `.lean` files to inspect declarations. Call `lean_file_outline` first to inspect the declaration tree, line numbers, and type signatures, and read specific line ranges only when editing a target proof. If `lean_file_outline` is unavailable, outline with `grep -n` on declaration headers (`theorem|lemma|def|structure|notation|…`) instead. Run `lake env lean <file>` after every single file edit; never batch unverified edits.
+- **Canonical Notation Lock:** Always `open scoped GSSpectral` and write every theorem, lemma, and `have` statement using the canonical notations in `GSSpectral/Notation.lean`. Never expand, unfold, or bypass project notations with raw underlying expressions.
+- **Syntactic Surface-Form Discipline:** Match the blueprint's exact syntactic form (binder order, implicit `{}` vs explicit `()` vs instance `[]` brackets, operator direction `≤` vs `≥`, membership `x ∈ S` vs `S x`, and abstraction boundaries such as `D.Cp` vs its unfolded body), not merely a defeq equivalent. Where Mathlib style forces a form (e.g. `<` over `>`), change the blueprint wording to match Lean, not the reverse.
+- **Unexpander & Precedence Mandate:** Whenever authorized to introduce a new notation, declare it only in `GSSpectral/Notation.lean`, as `scoped[GSSpectral]` with an explicit precedence and a working unexpander: `notation` auto-generates one when its right side is a constant applied to the notation's variables; otherwise write an explicit `@[app_unexpander]` (handling extra applied arguments). Verify via `#check` that goals and `#check` output print the notation. No `local` or file-level notations.
+- **Statement Lock:** Every `\lean{}`-tagged theorem has a `#lock_stmt` entry in `Tests/StatementLock.lean`. Changing a locked statement requires explicit approval; update the lock entry in the same edit.
 - **Idiomatic Tactics:** Prefer concise, maintainable tactics (`simp`, `ring`, `linarith`, `positivity`, `aesop`, `gcongr`, `filter_upwards`, `exact`, `apply`) over brittle manual term-mode proofs.
 - **Wrapper Ban:** Even when authorized to create a definition, never create trivial aliases/wrappers around existing Mathlib expressions unless attaching nontrivial structure or custom typeclass instances.
 - **Cleanliness:** Leave zero unused variables, unused hypotheses, or Lean linter warnings in the declarations you touch.
@@ -70,7 +74,8 @@ Before finishing any task, run the local toolchain to verify every change:
    ```
 3. **Axiom Check (for completed theorems):**
    Add the theorem to `GSSpectral/Audit.lean` and check its `#print axioms` output: only `propext`, `Classical.choice`, `Quot.sound`, and axioms declared in `GSSpectral/External.lean` may appear. Report which external axioms (if any) each new theorem depends on.
-4. **Blueprint Sync Check (whenever `.tex` files or `\leanok` tags are touched):**
+4. **Statement Lock Check:** `lake build` compiles `Tests/StatementLock.lean`; it must pass with every `\lean{}`-tagged theorem locked.
+5. **Blueprint Sync Check (whenever `.tex` files or `\leanok` tags are touched):**
    ```bash
    leanblueprint web
    leanblueprint checkdecls
