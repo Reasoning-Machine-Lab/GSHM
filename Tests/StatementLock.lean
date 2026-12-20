@@ -154,6 +154,6 @@ open scoped ENNReal
     D.normTf f ≤ D.CLP * (D.C21 * D.CK * D.K) * D.CFS * D.CLPΘ * D.normF f
 
 #lock_stmt Classical.GSData.endpoint_dual :
-  ∀ {p : ℝ} (D : Classical.GSData p), 2 ≤ p → ∀ {X : Type} (normT norm : X → ℝ),
+  ∀ {p : ℝ} (D : Classical.GSData p), 2 ≤ p → ∀ {X : Type} (normT norm : X → ℝ≥0∞),
     (∀ B, (∀ g, D.normTf g ≤ B * D.normF g) → ∀ x, normT x ≤ B * norm x) → ∀ (x : X),
     normT x ≤ D.CLP * (D.C21 * D.CK * D.K) * D.CFS * D.CLPΘ * norm x
