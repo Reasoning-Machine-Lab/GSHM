@@ -4,7 +4,15 @@ defaultTargets = ["GSSpectral", "Tests"]
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "e241a39ed0a565c2cac2706e32510b88abbd8540"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"   # = TauCeti main-2026-12-19 manifest pin
+
+# TauCeti: harmonic analysis reused for the classical GS Theorem 2.2 (Littlewood–Paley,
+# Fefferman–Stein, Lorentz spaces, Hausdorff–Young). Pinned to a trusted cached snapshot; the
+# mathlib rev above must equal the one in TauCeti's lake-manifest.json at this commit.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti.git"
+rev = "0e9d92a3853f25ee45d1b1d8c857c001e078f638"   # tag main-2026-12-19
 
 [[lean_lib]]
 name = "GSSpectral"

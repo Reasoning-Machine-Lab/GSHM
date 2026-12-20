@@ -25,6 +25,8 @@ Steps of the paper (Remark `R:classical` of the main blueprint numbers them GS1�
 
 @[expose] public section
 
+open scoped ENNReal
+
 namespace GSSpectral.Classical
 
 /-- Quantities and inputs of the proof of GS Theorem 2.2 for a fixed exponent `p`. -/
@@ -34,40 +36,32 @@ structure GSData (p : ℝ) where
   /-- the class of `f` (Schwartz functions) -/
   F : Type
   /-- `normF f = ‖f‖_{Lᵖ}` -/
-  normF : F → ℝ
+  normF : F → ℝ≥0∞
   /-- `normTf f = ‖T_σ f‖_{Lᵖ}` -/
-  normTf : F → ℝ
+  normTf : F → ℝ≥0∞
   /-- `DT f j x = |Δ_j T_σ f(x)|` -/
-  DT : F → ℤ → Pt → ℝ
+  DT : F → ℤ → Pt → ℝ≥0∞
   /-- `DTh f j x = |Δ_j^Θ f(x)|` -/
-  DTh : F → ℤ → Pt → ℝ
+  DTh : F → ℤ → Pt → ℝ≥0∞
   /-- `MTh f j x = M_{L^q}(Δ_j^Θ f)(x)` -/
-  MTh : F → ℤ → Pt → ℝ
+  MTh : F → ℤ → Pt → ℝ≥0∞
   /-- `wn f j x = ‖(Δ_j^Θ f)(x + 2^{-j} y) / (1+|y|)^s‖_{L^{n/s,∞}_y}` -/
-  wn : F → ℤ → Pt → ℝ
+  wn : F → ℤ → Pt → ℝ≥0∞
   /-- `kn j = ‖(1+|y|)^s k_j‖_{L^{(n/s)',1}}`, `k_j = [Ψ̂ σ(2^j ·)]^∨` -/
-  kn : ℤ → ℝ
+  kn : ℤ → ℝ≥0∞
   /-- `Sq G = ‖(∑_j |G_j|²)^{1/2}‖_{Lᵖ}` -/
-  Sq : (ℤ → Pt → ℝ) → ℝ
+  Sq : (ℤ → Pt → ℝ≥0∞) → ℝ≥0∞
   /-- `K = sup_j ‖(I-Δ)^{s/2}[Ψ̂ σ(2^j ·)]‖_{L^{n/s,1}}` -/
-  K : ℝ
+  K : ℝ≥0∞
   /-- the constant of Lemma 2.1 -/
-  C21 : ℝ
+  C21 : ℝ≥0∞
   /-- the constant of the kernel bound GS4 -/
-  CK : ℝ
+  CK : ℝ≥0∞
   /-- the Littlewood–Paley constants for `Δ_j` (lower) and `Δ_j^Θ` (upper) -/
-  CLP : ℝ
-  CLPΘ : ℝ
+  CLP : ℝ≥0∞
+  CLPΘ : ℝ≥0∞
   /-- the Fefferman–Stein constant -/
-  CFS : ℝ
-  DT_nonneg : ∀ f j x, 0 ≤ DT f j x
-  MTh_nonneg : ∀ f j x, 0 ≤ MTh f j x
-  kn_nonneg : ∀ j, 0 ≤ kn j
-  K_nonneg : 0 ≤ K
-  C21_nonneg : 0 ≤ C21
-  CK_nonneg : 0 ≤ CK
-  CLP_nonneg : 0 ≤ CLP
-  CFS_nonneg : 0 ≤ CFS
+  CFS : ℝ≥0∞
   /-- GS1 + GS2: kernel formula for `Δ_j T_σ f(x)` and Lorentz Hölder at the point `x` -/
   GS12 : ∀ f j x, DT f j x ≤ wn f j x * kn j
   /-- GS3: Lemma 2.1 (proved as `GSSpectral.Classical.lemma21`) -/
@@ -75,8 +69,7 @@ structure GSData (p : ℝ) where
   /-- GS4: the kernel bound -/
   GS4 : ∀ j, kn j ≤ CK * K
   /-- the square-function norm is monotone and homogeneous -/
-  sq_le : ∀ (G H : ℤ → Pt → ℝ) (c : ℝ), 0 ≤ c → (∀ j x, 0 ≤ G j x ∧ G j x ≤ c * H j x) →
-    Sq G ≤ c * Sq H
+  sq_le : ∀ (G H : ℤ → Pt → ℝ≥0∞) (c : ℝ≥0∞), (∀ j x, G j x ≤ c * H j x) → Sq G ≤ c * Sq H
   /-- Littlewood–Paley, lower bound for `T_σ f = ∑_j Δ_j T_σ f` -/
   lp_lower : ∀ f, normTf f ≤ CLP * Sq (DT f)
   /-- Fefferman–Stein in `L^{p/q}(ℓ^{2/q})`; needs `p/q > 1` and `2/q > 1`, used for `p ≥ 2` -/
@@ -93,29 +86,24 @@ variable {p : ℝ} (D : GSData p)
 theorem pointwise (f : D.F) (j : ℤ) (x : D.Pt) :
     D.DT f j x ≤ D.C21 * D.CK * D.K * D.MTh f j x :=
   calc D.DT f j x ≤ D.wn f j x * D.kn j := D.GS12 f j x
-    _ ≤ (D.C21 * D.MTh f j x) * (D.CK * D.K) :=
-        mul_le_mul (D.GS3 f j x) (D.GS4 j) (D.kn_nonneg j)
-          (mul_nonneg D.C21_nonneg (D.MTh_nonneg f j x))
+    _ ≤ (D.C21 * D.MTh f j x) * (D.CK * D.K) := by gcongr; exacts [D.GS3 f j x, D.GS4 j]
     _ = D.C21 * D.CK * D.K * D.MTh f j x := by ring
 
 /-- **GS Theorem 2.2 for `p ≥ 2`**: `‖T_σ f‖_p ≤ C_LP C₂₁ C_K K C_FS C_LP^Θ ‖f‖_p`. -/
 theorem endpoint_ge_two (hp : 2 ≤ p) (f : D.F) :
-    D.normTf f ≤ D.CLP * (D.C21 * D.CK * D.K) * D.CFS * D.CLPΘ * D.normF f := by
-  have hc : 0 ≤ D.C21 * D.CK * D.K :=
-    mul_nonneg (mul_nonneg D.C21_nonneg D.CK_nonneg) D.K_nonneg
-  have h1 : D.Sq (D.DT f) ≤ D.C21 * D.CK * D.K * D.Sq (D.MTh f) :=
-    D.sq_le _ _ _ hc fun j x => ⟨D.DT_nonneg f j x, D.pointwise f j x⟩
+    D.normTf f ≤ D.CLP * (D.C21 * D.CK * D.K) * D.CFS * D.CLPΘ * D.normF f :=
   calc D.normTf f ≤ D.CLP * D.Sq (D.DT f) := D.lp_lower f
+    _ ≤ D.CLP * (D.C21 * D.CK * D.K * D.Sq (D.MTh f)) := by
+        gcongr; exact D.sq_le _ _ _ (D.pointwise f)
     _ ≤ D.CLP * (D.C21 * D.CK * D.K * (D.CFS * (D.CLPΘ * D.normF f))) := by
-        refine mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left ?_ hc)) D.CLP_nonneg
-        exact (D.fs hp f).trans (mul_le_mul_of_nonneg_left (D.lp_upper f) D.CFS_nonneg)
+        gcongr; exact (D.fs hp f).trans (by gcongr; exact D.lp_upper f)
     _ = _ := by ring
 
 /-- **GS6, duality**: for `p < 2`, the bound for `T_σ` on `Lᵖ` follows from the bound for its
 adjoint `T_{σ̄}` on `L^{p'}`, `p' > 2`, whose symbol has the same constant `K`. `D` is the data of
 `T_{σ̄}` on `L^{p'}`; `normT` and `norm` are `‖T_σ f‖_p` and `‖f‖_p` on the `Lᵖ` side, and `hdual`
 is the duality step. -/
-theorem endpoint_dual (hp : 2 ≤ p) {X : Type} (normT norm : X → ℝ)
+theorem endpoint_dual (hp : 2 ≤ p) {X : Type} (normT norm : X → ℝ≥0∞)
     (hdual : ∀ B, (∀ g, D.normTf g ≤ B * D.normF g) → ∀ x, normT x ≤ B * norm x) (x : X) :
     normT x ≤ D.CLP * (D.C21 * D.CK * D.K) * D.CFS * D.CLPΘ * norm x :=
   hdual _ (D.endpoint_ge_two hp) x
