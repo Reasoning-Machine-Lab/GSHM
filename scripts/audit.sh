@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # Writes docs/VERIFICATION.md: a reproducible audit of the formalization.
 #  1. `#print axioms` for every target theorem (GSSpectral/Audit.lean);
-#     only propext, Classical.choice, Quot.sound are allowed.
-#  2. no `sorry` / `admit` / `axiom` in the sources, and no sorryAx in any axiom list.
+#     only propext, Classical.choice, Quot.sound and the approved external axioms
+#     (EXTERNAL below, declared in GSSpectral/External.lean) are allowed.
+#  2. no `sorry` / `admit` in the sources, no `axiom` outside GSSpectral/External.lean,
+#     and no sorryAx in any axiom list.
 #  3. kernel replay of all project modules with `leanchecker`.
 # Exits non-zero if any check fails, so CI can use it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 OUT=docs/VERIFICATION.md
-ALLOWED='propext|Classical.choice|Quot.sound'
+# Approved external axioms (CLAUDE.md §1.4). Adding a name here requires explicit approval.
+EXTERNAL='GSSpectral.Operator.khintchine_capNorm_le_radMoment|GSSpectral.Operator.radMoment_le_khintchine_capNorm|GSSpectral.Operator.maximalErgodic_dual|GSSpectral.Operator.lorentz_hausdorffYoung|GSSpectral.Operator.singVal_star|GSSpectral.Operator.singVal_add_le|GSSpectral.Operator.lintegral_singVal_rpow|GSSpectral.Operator.traceGauge_one_mul_le_lintegral_singVal'
+ALLOWED="propext|Classical.choice|Quot.sound|$EXTERNAL"
 fail=0
 
 toolchain=$(cat lean-toolchain)
@@ -19,11 +23,20 @@ dirty=$(git status --porcelain -- GSSpectral GSSpectral.lean lakefile.toml lake-
 modules=$(find GSSpectral -name '*.lean' | sed 's|/|.|g; s|\.lean$||' | sort)
 
 axioms=$(lake env lean GSSpectral/Audit.lean 2>&1)
-bad_axioms=$(grep -oE "depends on axioms: \[[^]]*\]" <<<"$axioms" | sed -E 's/.*\[(.*)\]/\1/' | tr ',' '\n' | sed 's/^ *//' | grep -vE "^($ALLOWED)$" | sort -u || true)
+# `#print axioms` wraps long lists over several lines: flatten before parsing.
+axioms_flat=$(tr '\n' ' ' <<<"$axioms")
+listed=$(grep -oE "depends on axioms: \[[^]]*\]" <<<"$axioms_flat" | wc -l | tr -d ' ')
+printed=$(grep -c '^#print axioms' GSSpectral/Audit.lean || true)
+[[ $((listed + $(grep -c "does not depend on any axioms" <<<"$axioms" || true))) != "$printed" ]] && fail=1
+bad_axioms=$(grep -oE "depends on axioms: \[[^]]*\]" <<<"$axioms_flat" | sed -E 's/.*\[(.*)\]/\1/' | tr ',' '\n' | sed 's/^ *//' | grep -vE "^($ALLOWED)$" | sort -u || true)
 no_axioms=$(grep -c "does not depend on any axioms" <<<"$axioms" || true)
 [[ -n "$bad_axioms" ]] && fail=1
 
-src_hits=$(grep -rnwE 'sorry|admit|axiom' --include='*.lean' GSSpectral GSSpectral.lean | grep -v '#print axioms' | grep -vE '^\S+:[0-9]+:\s*(--|/-|\*)' || true)
+src_hits=$( { grep -rnwE 'sorry|admit' --include='*.lean' GSSpectral GSSpectral.lean;
+  grep -rnwE 'axiom' --include='*.lean' GSSpectral GSSpectral.lean | grep -v '^GSSpectral/External.lean:'; } |
+  grep -v '#print axioms' | grep -vE '^\S+:[0-9]+:\s*(--|/-|\*)' || true)
+ext_decls=$(grep -cE '^axiom ' GSSpectral/External.lean || true)
+[[ "$ext_decls" != 8 ]] && fail=1
 [[ -n "$src_hits" ]] && fail=1
 
 if checker_out=$(lake env leanchecker $modules 2>&1); then checker=PASS; else checker=FAIL; fail=1; fi
@@ -39,9 +52,10 @@ if checker_out=$(lake env leanchecker $modules 2>&1); then checker=PASS; else ch
   echo "| Lean toolchain | \`$toolchain\` |"
   echo "| Mathlib | \`$mathlib_rev\` (pinned in \`lake-manifest.json\`) |"
   echo "| Generated | $(date -u +%Y-%m-%dT%H:%MZ) |"
-  echo "| Allowed axioms | \`propext\`, \`Classical.choice\`, \`Quot.sound\` |"
+  echo "| Allowed axioms | \`propext\`, \`Classical.choice\`, \`Quot.sound\`; external (\`GSSpectral/External.lean\`): \`${EXTERNAL//|/\`, \`}\` |"
+  echo "| External axioms declared | $ext_decls (expected 8) |"
   echo "| Non-standard axioms used | ${bad_axioms:-none} |"
-  echo "| \`sorry\`/\`admit\`/\`axiom\` in sources | $([[ -z "$src_hits" ]] && echo none || echo FOUND) |"
+  echo "| \`sorry\`/\`admit\`, or \`axiom\` outside External.lean | $([[ -z "$src_hits" ]] && echo none || echo FOUND) |"
   echo "| Kernel replay (\`leanchecker\`) | $checker |"
   echo "| **Result** | $([[ $fail == 0 ]] && echo '**PASS**' || echo '**FAIL**') |"
   echo
@@ -52,7 +66,12 @@ if checker_out=$(lake env leanchecker $modules 2>&1); then checker=PASS; else ch
   echo "Fefferman–Stein, Littlewood–Paley) are fields of \`EndpointData\`, \`CorrData\`"
   echo "and are **not** proved here. \"Standard axioms only\" means no gaps beyond those"
   echo "explicitly stated hypotheses. \`GSSpectral/Classical\`: GS Lemma 2.1 is proved from Mathlib;"
-  echo "GS Theorem 2.2 is a deduction from the fields of \`GSData\`."
+  echo "GS Theorem 2.2 is a deduction from the fields of \`GSData\`. \`GSSpectral/External.lean\` states the"
+  echo "approved results from the literature as axioms (noncommutative Khintchine for r ≥ 2, Junge–Xu,"
+  echo "Lorentz Hausdorff–Young, Fack–Kosaki singular values) over the concrete objects of \`GSSpectral/Operator/Setting.lean\`; each"
+  echo "docstring gives its source. A result depends on one of them only if \`#print axioms\` lists it."
+  echo "\`GSSpectral/Operator\`: the truncated Main Theorem over concrete von Neumann algebras is proved from"
+  echo "these axioms and from hypotheses (a)–(d) and the smoothness of the symbol, which are assumptions."
   echo
   echo "## \`#print axioms\`"
   echo

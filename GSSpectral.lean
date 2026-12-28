@@ -8,4 +8,12 @@ import GSSpectral.Skeleton.LittlewoodPaley
 import GSSpectral.Skeleton.SchwarzDomination
 import GSSpectral.Classical.Lemma21
 import GSSpectral.Classical.Endpoint
+import GSSpectral.Operator.Setting
+import GSSpectral.External
+import GSSpectral.Operator.LittlewoodPaley
+import GSSpectral.Operator.LpBound
+import GSSpectral.Operator.OneScale
+import GSSpectral.Operator.OneScaleBound
+import GSSpectral.Operator.QuadraticForm
+import GSSpectral.Operator.MainBound
 import GSSpectral.Audit
