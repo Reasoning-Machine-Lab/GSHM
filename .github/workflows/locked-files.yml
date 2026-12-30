@@ -1,0 +1,36 @@
+# Fails a pull request that changes a locked file (CLAUDE.md §9) without the label
+# `spec-change-approved`.
+#
+# `pull_request_target` runs this workflow and the script from the base repository, so a pull
+# request cannot change its own check. The token can write, therefore this job must NEVER check
+# out or run code from the pull request: it only reads the list of changed files.
+name: locked-files
+on:
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize, labeled, unlabeled]
+permissions:
+  contents: read
+  pull-requests: write # only to remove the label
+jobs:
+  locked-files:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4 # the base repository, not the pull request
+        with:
+          persist-credentials: false
+
+      - name: New commits cancel an earlier approval
+        if: >-
+          github.event.action == 'synchronize' &&
+          contains(github.event.pull_request.labels.*.name, 'spec-change-approved')
+        run: gh api -X DELETE "repos/$REPO/issues/$PR/labels/spec-change-approved"
+
+      - name: Locked files need the label spec-change-approved
+        run: |
+          gh api --paginate --slurp "repos/$REPO/pulls/$PR/files?per_page=100" > "$RUNNER_TEMP/files.json"
+          gh api "repos/$REPO/issues/$PR/labels?per_page=100" > "$RUNNER_TEMP/labels.json"
+          python3 scripts/check_locked_files.py "$RUNNER_TEMP/files.json" "$RUNNER_TEMP/labels.json"
