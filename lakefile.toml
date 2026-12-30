@@ -18,10 +18,11 @@ rev = "0e9d92a3853f25ee45d1b1d8c857c001e078f638"   # tag main-2026-12-19
 name = "GSSpectral"
 moreLeanArgs = ["--memory=4096"]   # MB per lean process (this Lean has no --maxMemory)
 
-# Statement lock: `lake build` fails if a blueprint-tagged statement drifts (CLAUDE.md §4).
+# Statement lock and verification gate: `lake build` fails if a blueprint-tagged statement or a
+# definition drifts, or if an unapproved axiom is used (CLAUDE.md §4, §9).
 [[lean_lib]]
 name = "Tests"
-roots = ["Tests.StatementLock"]
+roots = ["Tests.StatementLock", "Tests.Verify"]
 
 [[require]]
 name = "checkdecls"
