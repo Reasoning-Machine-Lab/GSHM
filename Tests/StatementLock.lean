@@ -126,6 +126,20 @@ open scoped ENNReal
     (∀ y, SqY y ≤ CLPY * D.normY y) → ∀ (x : D.EX),
     D.normAx x ≤ 2 ^ (D.s / 2) * D.CHY * (Cq * C₂ * CFS * CLPX * CLPY) * D.KA * D.normX x
 
+/-! ## Row Schwarz domination (content.tex: `L:offdiag`, `L:rowdom`, `C:CSrow`) -/
+
+#lock_stmt offdiag_le_of_block_nonneg :
+  ∀ {a β δ d : ℝ}, 0 ≤ d → δ ≤ d * β →
+    (∀ t : ℝ, 0 ≤ a - 2 * t * β + t ^ 2 * δ) → β ≤ d * a
+
+#lock_stmt ActionDominationData.row_domination :
+  ∀ (H : ActionDominationData) {r : ℝ} {k : H.Ker} {z : H.E} {b : H.Test},
+    0 < r → H.loc r k → H.rowQ k z b ≤ H.ballQ r z b
+
+#lock_stmt ActionDominationData.corr_cs_row :
+  ∀ (H : ActionDominationData) {r : ℝ} {z : H.E} {b : H.Test} {ξ : H.Xi},
+    0 < r → H.corrQ r z b ξ ≤ H.normξ ξ ^ 2 * H.ballQ r z b
+
 /-! ## Classical reference (classical.tex: `GS:L21o`, `GS:L21`, `GS:pw`, `GS:T22`) -/
 
 #lock_stmt Classical.lemma21_origin :
