@@ -24,3 +24,5 @@
 .DS_Store
 # Third-party paper sources (not redistributed)
 /docs/references/
+# Unlock marker of the verification hooks (CLAUDE.md §9)
+/.claude/UNLOCK

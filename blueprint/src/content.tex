@@ -102,7 +102,7 @@ base points, Minkowski's inequality & Cauchy--Schwarz for correlations & Hypothe
 \item Definition~\ref{D:LP} asks the maps $T_j$ to be bijections with bounded Radon--Nikod\'ym derivatives. On a purely atomic spectrum this forces all bands to have the same measure, so dyadic decompositions of $\Z^n$ are not covered.
 \end{itemize}
 
-\paragraph{Formalisation.} A Lean~4 development based on Mathlib accompanies the text. It proves the elementary lemmas: the reproducing identity, almost orthogonality, the weight comparison, and the exponent and power-mean inequalities. It also checks the deduction of the Littlewood--Paley bounds (Theorems~\ref{T:LPup} and~\ref{T:LPlowdir}) from the Rademacher property and the Khintchine inequalities, which enter as fields of structures. Only the standard axioms are used. The repository also formalizes an earlier argument along the classical route, which this text no longer uses. The Main Theorem is proved on paper. Section~\ref{S:status} and Appendix~\ref{S:lean} give the details.
+\paragraph{Formalisation.} A Lean~4 development based on Mathlib accompanies the text. It proves the elementary lemmas: the reproducing identity, almost orthogonality, the weight comparison, and the exponent and power-mean inequalities. It also checks the deduction of the Littlewood--Paley bounds (Theorems~\ref{T:LPup} and~\ref{T:LPlowdir}) from the Rademacher property and the Khintchine inequalities, which enter as fields of structures. Besides Lean's own axioms, eight statements from the literature are external axioms over concrete operator objects (Appendix~\ref{S:lean}): the noncommutative Khintchine inequalities for $r\ge2$ (two), the Junge--Xu maximal inequality, Hausdorff--Young in Lorentz spaces, and four properties of singular values due to Fack and Kosaki. The truncated Littlewood--Paley inequalities for $r\ge2$ are proved in Lean over these objects from the Mikhlin calculus, the Khintchine inequalities and the Junge--Xu inequality, and the truncated Main Theorem for $1<p<\infty$ is proved from the external axioms and from hypotheses (a)--(d) (Subsections~\ref{S:concreteLP} and~\ref{S:concreteOS}); no other result checked so far depends on the external axioms. The repository also formalizes an earlier argument along the classical route, which this text no longer uses. The Main Theorem is proved on paper. Section~\ref{S:status} and Appendix~\ref{S:lean} give the details.
 
 \paragraph{Organisation.} Section~\ref{S:B} sets up the Fourier structure: the two algebras and the Fourier transform between them, the abelian subalgebra and its functional calculus, and the length operator with its ball projections and the Lorentz spaces. Section~\ref{S:maxi} develops the maximal inequalities: the maximal operator at the origin, Lemma~2.1 of \cite{GS} at the origin, the majorant given by the maximal ergodic theorem, and the Fefferman--Stein substitute. Section~\ref{S:LPtheory} develops the spectral Littlewood--Paley theory and all the machinery built on it: the decomposition and the scale, the scale decomposition of the multiplier, the square-function norms, the generator and its Mikhlin calculus, the Khintchine inequalities and the Littlewood--Paley bounds (Theorem~C), the one-scale estimate, the square functions of the pieces of $Ax$, and the $L^p$ bound. Section~\ref{S:main} derives the Main Theorem from conditions (a)--(d) and discusses the examples. Section~\ref{S:open} lists the open problems, and Section~\ref{S:status} is a status table. The appendices contain the glossary of notation (Appendix~\ref{S:glossary}), the Lean correspondence, a comparison with \cite{GS} step by step, and material that the proofs do not need, including the matrix-valued example. Steps of \cite{GS} are cited by the nodes \texttt{GS:\dots} of the companion \emph{Classical reference} (\texttt{classical.tex}).
 
@@ -620,7 +620,7 @@ The symbol piece $\Ps jA$ is measured at its own scale $\rho_j$, and the factor 
 The first task is to bound the weighted kernel $K_j=(1+\rho_j\D)^{s}\,\Fi[\Ps jA]$ of the $j$-th symbol piece by $\rho_j^s\smooth{A}$ (Lemma~\ref{L:kernel}). This is the only place where $A$ enters the proof; afterwards it appears only through $\smooth{A}$. Two ingredients are needed. Hausdorff--Young in Lorentz spaces (Lemma~\ref{L:HY}) moves the Lorentz norm of the symbol piece on $\Mh$, which $\smooth{A}$ measures, to the Lorentz norm of its kernel on $\M$. The weight comparison (Lemma~\ref{L:weight}) trades the weight $(1+\rho\D)^s$, which suits H\"older's inequality in Lemma~\ref{L:onescale}, for the Bessel potential $\J^s_\rho$ that defines $\smooth{A}$. The same two steps prove \texttt{GS:H4}, $\|(1+|y'|)^sk_j\|_{\Lor{(\frac ns)'}1\Rn}\le CK$; the only changes are that $\Fi$ replaces the inverse Fourier transform and that the scale is $\rho_j$.
 
 \begin{lemma}[Hausdorff--Young in Lorentz spaces]\label{L:HY}
-\uses{D:Fourier}
+\uses{D:Fourier,Ext:HY}
 For $1<r<2$ there is $C_r$ such that
 \[
 \|\Fi[b]\|_{\Lor{r'}1\M}\le C_r\|b\|_{\Lor r1\Mh}.
@@ -991,26 +991,28 @@ In the commutative case Hypothesis~\ref{H:CS} is the Cauchy--Schwarz inequality 
 Lemma~\ref{L:repro} & yes & yes & --- & --- \\
 Lemma~\ref{L:scaledec} & yes & no & --- & --- \\
 Lemmas~\ref{L:weight}, \ref{L:exponent}, \ref{L:radAvg} & yes & yes & --- & --- \\
-Theorem~\ref{H:Kh} & cited \cite{LuP,LPP} & no & \texttt{khinCol}, \texttt{khinRow}, \texttt{khinMix}, \texttt{khinUp*} & --- \\
+Theorem~\ref{H:Kh} & cited \cite{LuP,LPP} & no & \texttt{khinCol}, \texttt{khinRow}, \texttt{khinMix}, \texttt{khinUp*}; (i), (iv): external axiom, Theorem~\ref{Ext:Kh} & --- \\
 $(\mathrm R_r)$, Def.~\ref{H:MT} & $r=2$; from Hyp.~\ref{H:HM} by Lemma~\ref{L:HMMT} & no & \texttt{mt} & --- \\
 Theorems~\ref{T:LPup}, \ref{T:LPlowdir} & yes, from $(\mathrm R_r)$ and Theorem~\ref{H:Kh} & deduction checked & --- & --- \\
 $(\mathrm{LP}_r)$, Def.~\ref{H:LP}; Corollary~\ref{C:RtoLP} & yes, from $(\mathrm R_r)$ & no & --- & --- \\
 Hypotheses~\ref{H:gen}, \ref{H:SG} & on $\Rn$, stratified groups & no & --- & structural \\
 Hypothesis~\ref{H:HM} & on $\Rn$, stratified groups & no & --- & Problem~\ref{P:HM} \\
-Lemma~\ref{L:HMMT}, Corollary~\ref{C:LPsg} & yes & no & --- & --- \\
-Lemmas~\ref{L:HY}, \ref{L:kernel}, \ref{L:scale}, \ref{L:onescale} & yes & no & --- & --- \\
-Lemma~\ref{L:GS21} & yes & no & --- & --- \\
-Lemma~\ref{L:SGNM} & yes, citing \cite{JX} & no & --- & --- \\
-Theorem~\ref{T:FS} & yes, from $(\mathrm M_u)$ & no & --- & --- \\
+Lemma~\ref{L:HMMT}, Corollary~\ref{C:LPsg} & yes & $r\ge2$, truncated, bounded elements: Theorem~\ref{CLP:main} & Theorems~\ref{Ext:Kh}, \ref{Ext:JX} (axioms) & --- \\
+Lemma~\ref{L:HY} & yes, citing \cite{PX} & no & external axiom, Theorem~\ref{Ext:HY} & --- \\
+Lemmas~\ref{L:kernel}, \ref{L:scale}, \ref{L:onescale} & yes & concrete forms, bounded elements: Lemmas~\ref{COS:kernel}, \ref{COS:pair}, \ref{COS:holder}; Lemma~\ref{L:scale}(a) no & Theorems~\ref{Ext:HY}, \ref{Ext:FK} (axioms) & --- \\
+Lemma~\ref{L:GS21} & yes & $q=2$, bounded elements: Lemma~\ref{COS:origin} & Theorem~\ref{Ext:FK} (axiom) & --- \\
+Lemma~\ref{L:SGNM} & yes, citing \cite{JX} & no & dual form: external axiom, Theorem~\ref{Ext:JX} & --- \\
+Theorem~\ref{T:FS} & yes, from $(\mathrm M_u)$ & not separately; its use in Proposition~\ref{P:sq}: Lemma~\ref{CLP:sq} & Theorem~\ref{Ext:JX} (axiom) & --- \\
 Hypothesis~\ref{H:CS} & on $\Rn$ (Remark~\ref{R:CSRn}) & no & --- & Problem~\ref{P:CS} \\
-Lemmas~\ref{L:onescale2}, \ref{L:vs}; Proposition~\ref{P:sq} & yes & no & --- & --- \\
-Theorem~\ref{T:nc} & yes, under its conditions & no & --- & --- \\
-Theorem~\ref{C:ncsg} & yes, under Hypotheses~\ref{H:gen}, \ref{H:HM}, \ref{H:SG}, \ref{H:CS} & no & --- & as its hypotheses \\ \hline
+Lemmas~\ref{L:onescale2}, \ref{L:vs} & yes & bounded elements: Lemma~\ref{COS:quad} & (c), (d) (hypotheses); Theorems~\ref{Ext:HY}, \ref{Ext:FK} (axioms) & --- \\
+Proposition~\ref{P:sq} & yes & $p>2$, truncated, bounded elements, from the one-scale bounds: Lemma~\ref{CLP:sq} & one-scale bounds (hypothesis); Theorem~\ref{Ext:JX} (axiom) & --- \\
+Theorem~\ref{T:nc} & yes, under its conditions & $p>2$, truncated, bounded elements, from the one-scale bounds: Theorem~\ref{CLP:pieces} & one-scale bounds, sign sums (hypotheses); Theorems~\ref{Ext:Kh}, \ref{Ext:JX} (axioms) & --- \\
+Theorem~\ref{C:ncsg} & yes, under Hypotheses~\ref{H:gen}, \ref{H:HM}, \ref{H:SG}, \ref{H:CS} & truncated, bounded elements: Theorems~\ref{COS:gt}, \ref{COS:two}, \ref{COS:lt} & (a)--(d) (hypotheses); Theorems~\ref{Ext:Kh}--\ref{Ext:FK} (axioms) & as its hypotheses \\ \hline
 \end{tabular}
 }
 
 \medskip
-No result whose analytic input is a Lean input is marked as formalized: Theorems~\ref{T:LPup} and~\ref{T:LPlowdir} are checked in Lean only as deductions.
+No result whose analytic input is a Lean input is marked as formalized: Theorems~\ref{T:LPup} and~\ref{T:LPlowdir} are checked in Lean only as deductions. ``External axiom'' means that the cited statement, restricted to bounded elements, is an axiom in \texttt{GSSpectral/External.lean} (Subsection~\ref{S:external}).
 
 \appendix
 
@@ -1154,7 +1156,7 @@ $M_{L^q}$ & the $L^q$ Hardy--Littlewood maximal function & $\Mx_q$; the majorant
 
 \section{Lean correspondence}\label{S:lean}
 
-The Lean project \texttt{gs\_spectral\_lean} introduces no axioms beyond Lean's own (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Every analytic input is a field of a structure or an explicit hypothesis. The objects are represented by real numbers: norms, pairings and the scales $\rho_j$ (named \texttt{delta} in Lean). The Lean structure \texttt{LPData} records the bands $\Omega_j$, the functions $\Psi_j$, the disjointness condition and the partition of unity of (A2); the maps $T_j$ and the measure $\mu$ enter only through the numbers $\rho_j$. The bands $\Omega_j$ are called \texttt{E} in Lean.
+Besides Lean's own axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), the Lean project \texttt{gs\_spectral\_lean} states eight results from the literature as axioms, in \texttt{GSSpectral/External.lean} (Subsection~\ref{S:external}); \texttt{\#print axioms} shows which results depend on them; so far these are the results of Subsections~\ref{S:concreteLP} and~\ref{S:concreteOS}. Every other analytic input is a field of a structure or an explicit hypothesis. The objects are represented by real numbers: norms, pairings and the scales $\rho_j$ (named \texttt{delta} in Lean). The Lean structure \texttt{LPData} records the bands $\Omega_j$, the functions $\Psi_j$, the disjointness condition and the partition of unity of (A2); the maps $T_j$ and the measure $\mu$ enter only through the numbers $\rho_j$. The bands $\Omega_j$ are called \texttt{E} in Lean.
 
 \medskip
 \noindent
@@ -1176,6 +1178,287 @@ Theorem~\ref{T:LPlowdir} & \texttt{LPDirect.lower\_col\_direct}, \texttt{lower\_
 Lean checks the order of the inequalities, the finite Rademacher averages, the supremum over truncations, the exponent arithmetic and the constants. It does not check the fields.
 
 The repository also contains the structures \texttt{EndpointData} and \texttt{CorrData} (files \texttt{Skeleton/Endpoint.lean} and \texttt{Skeleton/Correlation.lean}) and \texttt{LPDuality}. They formalize the deduction of an earlier version of this text along the classical route of \cite{GS}: a bilinear estimate over all scales, Minkowski's inequality over base points, the Fefferman--Stein inequality, and lower Littlewood--Paley bounds by duality. That route is not used here. Remark~\ref{R:Cpfails} shows that it cannot be completed for noncommutative $\M$ in general.
+
+\subsection{Concrete operator setting and external axioms}\label{S:external}
+
+The external axioms are stated over concrete objects, so that they assert true statements about genuine operators rather than about arbitrary data: a concrete von Neumann algebra on a Hilbert space, a normal semifinite faithful trace, and the trace gauges $\tau(|b|^r)^{1/r}$ of bounded elements $b$. Only bounded elements occur. In each axiom the constant is chosen before the algebra, so that it depends only on the exponent, as in the literature.
+
+\begin{definition}[Concrete operator setting]\label{D:opset}
+\lean{GSSpectral.Operator.IsNSFTrace, GSSpectral.Operator.colNorm, GSSpectral.Operator.rowNorm, GSSpectral.Operator.capNorm, GSSpectral.Operator.radMoment, GSSpectral.Operator.singVal, GSSpectral.Operator.lorentzGauge, GSSpectral.Operator.IsJXSemigroup, GSSpectral.Operator.mikNorm, GSSpectral.Operator.HasMikhlinCalculus}\leanok
+For a concrete von Neumann algebra $\M$ and $\tau:\M\to[0,\infty]$:
+\begin{enumerate}
+\item[(a)] $\tau$ is a \emph{normal semifinite faithful trace} if it is a faithful semifinite trace on $\M_+$ whose values are those of a normal trace;
+\item[(b)] for a finite family $(z_i)$ of bounded elements, the column, row and intersection norms of Definition~\ref{D:sqnorms} are $\|(\sum_iz_i^*z_i)^{1/2}\|_r$, $\|(\sum_iz_iz_i^*)^{1/2}\|_r$ and their maximum, and the Rademacher moment is $\big(2^{-n}\sum_{\varepsilon\in\{\pm1\}^n}\|\sum_i\varepsilon_iz_i\|_r^r\big)^{1/r}$;
+\item[(c)] for bounded $a$, $\lambda(t;a)=\inf\{\|ae\|:e\text{ a projection},\ \tau(1-e)\le t\}$, and $\|a\|_{\Lor pq\M}$ is the Lorentz norm of $t\mapsto\lambda(t;a)$ on $(0,\infty)$;
+\item[(d)] a semigroup $(T_t)_{t\ge0}$ of linear maps on $\M$ satisfies the \emph{Junge--Xu conditions} if $T_0=\mathrm{id}$, $T_{s+t}=T_sT_t$, each $T_t$ is a positive contraction with $\tau\circ T_t\le\tau$ on $\M_+$, $\tau(x^{1/2}T_t(y)x^{1/2})=\tau(y^{1/2}T_t(x)y^{1/2})$ for positive $x,y\in L^2\cap\M$, and $t\mapsto T_tx$ is strongly continuous;
+\item[(e)] for $m\in C^N((0,\infty))$, $\|m\|_{{\rm Mik},N}$ is as before Hypothesis~\ref{H:HM}, and a multiplier action $m\mapsto m(L)$ has the Mikhlin calculus at $r$ with order $N$ and constant $C$ if $\|m(L)z\|_r\le C\|m\|_{{\rm Mik},N}\|z\|_r$ for $m\in C^N((0,\infty))$ and bounded $z\in L^2(\M)$. Hypothesis~\ref{H:HM} at $r$ says that this holds for some $N$ and $C$. It is a hypothesis of the Main Theorem, open in general (Problem~\ref{P:HM}), and is not an external axiom.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Noncommutative Khintchine inequalities for $r\ge2$ {\cite[Theorem~6.1(i)]{PX}}]\label{Ext:Kh}
+\lean{GSSpectral.Operator.khintchine_capNorm_le_radMoment, GSSpectral.Operator.radMoment_le_khintchine_capNorm}\leanok
+\uses{D:opset}
+For $2\le r<\infty$ there is $C$ such that for every $\M$ with a normal semifinite faithful trace and every finite family $(z_i)$ of bounded elements with $\|z_i\|_r<\infty$, the intersection norm of $(z_i)$ is at most $C$ times its Rademacher moment, and the Rademacher moment is at most $C$ times the intersection norm.
+\end{theorem}
+
+This is Theorem~\ref{H:Kh}(i) and~(iv) for bounded elements; the left constant $1$ of \cite[Theorem~6.1(i)]{PX} is weakened to $C$. The result is due to Lust-Piquard \cite{LuP} for Schatten classes and Lust-Piquard--Pisier \cite{LPP} in general. In Lean it is an external axiom. The abstract deductions attached to Theorems~\ref{T:LPup} and~\ref{T:LPlowdir} take the Khintchine inequalities as structure fields; the concrete forms in Subsection~\ref{S:concreteLP} use this axiom.
+
+\begin{theorem}[Junge--Xu maximal inequality, dual finite form {\cite[Corollary~5.11(i)]{JX}}]\label{Ext:JX}
+\lean{GSSpectral.Operator.maximalErgodic_dual}\leanok
+\uses{D:opset}
+For $1<p<\infty$ there is $C$ such that for every $\M$ with a normal semifinite faithful trace, every semigroup $(T_t)$ with the Junge--Xu conditions, all positive $a_1,\dots,a_n,b\in\M$ and all $t_1,\dots,t_n\ge0$,
+\[
+\sum_i\tau\big(a_i^{1/2}\,T_{t_i}(b)\,a_i^{1/2}\big)\le C\,\Big\|\sum_ia_i\Big\|_{p'}\,\|b\|_p .
+\]
+\end{theorem}
+
+\cite[Corollary~5.11(i)]{JX} gives, for positive $b\in L^p(\M)$, a positive $B\in L^p(\M)$ with $T_tb\le B$ for all $t$ and $\|B\|_p\le C\|b\|_p$; pairing with the $a_i$ and H\"older's inequality give the inequality above. This dual form avoids asserting that $B$ can be chosen bounded. The Junge--Xu conditions are implied by Hypothesis~\ref{H:SG}(i). The form above is what Theorem~\ref{T:FS} needs together with Hypothesis~\ref{H:SG}(ii); the proof of Lemma~\ref{L:SGNM} on paper uses the majorant form instead, so neither depends on this axiom yet.
+
+\begin{theorem}[Hausdorff--Young in Lorentz spaces, abstract form {\cite[Corollary~2.2]{PX}, \cite[Theorem~5.3.1]{BL}}]\label{Ext:HY}
+\lean{GSSpectral.Operator.lorentz_hausdorffYoung}\leanok
+\uses{D:opset}
+For $1<r<2$ there is $C_r$ such that for all $\M$, $\Mh$ with normal semifinite faithful traces and every linear map $F$ from the trace domain $L^1\cap\Mh$ to $\M$ with $\|F[b]\|_{\M}\le\|b\|_{L^1(\Mh)}$ and $\|F[b]\|_{L^2(\M)}\le\|b\|_{L^2(\Mh)}$,
+\[
+\|F[b]\|_{\Lor{r'}1\M}\le C_r\,\|b\|_{\Lor r1\Mh}\qquad(b\in L^1\cap\Mh).
+\]
+\end{theorem}
+
+This is the real interpolation argument of the proof of Lemma~\ref{L:HY}, stated for every map with the two bounds that the proof uses; Lemma~\ref{L:HY} is the case $F=\Fi$, by Definition~\ref{D:Fourier}(i) and~(iii).
+
+\begin{theorem}[Properties of singular values {\cite[Lemma~2.5(ii),(v), Corollary~2.8, Theorem~4.2(iii)]{FK}}]\label{Ext:FK}
+\lean{GSSpectral.Operator.singVal_star, GSSpectral.Operator.singVal_add_le, GSSpectral.Operator.lintegral_singVal_rpow, GSSpectral.Operator.traceGauge_one_mul_le_lintegral_singVal}\leanok
+\uses{D:opset}
+For every $\M$ with a normal semifinite faithful trace and all $a,b\in\M$:
+\begin{enumerate}
+\item[(i)] $\lambda(t;a^*)=\lambda(t;a)$ for $t>0$;
+\item[(ii)] $\lambda(s+t;a+b)\le\lambda(s;a)+\lambda(t;b)$ for $s,t>0$;
+\item[(iii)] $\int_0^\infty\lambda(t;a)^p\,dt=\tau(|a|^p)$ for $0<p<\infty$;
+\item[(iv)] $\|ab\|_1\le\int_0^\infty\lambda(t;a)\,\lambda(t;b)\,dt$.
+\end{enumerate}
+\end{theorem}
+
+In \cite{FK} these are proved for $\tau$-measurable operators; here they are stated for bounded elements only. Part~(iii) is \cite[Corollary~2.8]{FK} for $f(x)=x^p$. Part~(iv) is \cite[Theorem~4.2(iii)]{FK} for $f(x)=x$, with $t\to\infty$ by monotone convergence. In Lean the four parts are external axioms. They are used in Subsection~\ref{S:concreteOS}.
+
+\subsection{Concrete Littlewood--Paley inequalities and the truncated $L^p$ bound}\label{S:concreteLP}
+
+This subsection records the results that Lean proves over the objects of Definition~\ref{D:opset}, for $r\ge2$, bounded elements and finitely many bands. Every constant depends only on the data listed before it, not on $\M$ or on the number of bands. The passage to infinitely many bands is not formalized.
+
+\begin{lemma}[H\"older's inequality for positive elements]\label{CLP:holder}
+\lean{GSSpectral.Operator.trace_sqrt_mul_sqrt_le}\leanok
+\uses{D:opset,Ext:JX}
+For $1<p<\infty$ there is $C$ such that $\tau(a^{1/2}ba^{1/2})\le C\,\|a\|_{p'}\|b\|_p$ for every $\M$ with a normal semifinite faithful trace and all positive $a,b\in\M$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+The constant semigroup $T_t=\mathrm{id}$ satisfies the Junge--Xu conditions; the symmetry condition is the trace identity for $b^{1/2}a^{1/2}$. Apply Theorem~\ref{Ext:JX} with one term. (The inequality holds with $C=1$; this form suffices here.)
+\end{proof}
+
+\begin{lemma}[Upper bound from sign sums]\label{CLP:up}
+\lean{GSSpectral.Operator.capNorm_le_of_signSum_le}\leanok
+\uses{D:opset,Ext:Kh}
+For $2\le r<\infty$ there is $C$ such that, if $\|z_i\|_r<\infty$ for all $i$ and $\|\sum_i\varepsilon_iz_i\|_r\le B$ for all signs, then $\|(z_i)\|_{L^r(\M;\ell^2_{c\cap r})}\le CB$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+The Rademacher moment is an $L^r$ average of numbers at most $B$, so it is at most $B$. Apply Theorem~\ref{Ext:Kh}.
+\end{proof}
+
+\begin{lemma}[Lower bound from sign sums]\label{CLP:low}
+\lean{GSSpectral.Operator.traceGauge_sum_le_capNorm}\leanok
+\uses{D:opset,Ext:Kh,CLP:holder}
+For $2\le r<\infty$ there is $C$ such that the following holds. Let $\Theta_i$ be linear maps on $\M$ with $\|\sum_i\varepsilon_i\Theta_ix\|_r\le K\|x\|_r$ for all signs and all $x\in\M\cap L^2$, and let $w_i\in\M\cap L^2$ with $\Theta_iw_i=w_i$. Then $\|\sum_iw_i\|_r\le CK\,\|(w_i)\|_{L^r(\M;\ell^2_{c\cap r})}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Put $z=\sum_iw_i$, $w_\varepsilon=\sum_j\varepsilon_jw_j$ and $x_\varepsilon=\sum_k\varepsilon_k\Theta_kw_\varepsilon$. Since $\mathbb E\,\varepsilon_k\varepsilon_j=\delta_{kj}$, $\mathbb E\,x_\varepsilon=z$. Hence $\mathbb E\,x_\varepsilon^*x_\varepsilon-z^*z=\mathbb E\,(x_\varepsilon-z)^*(x_\varepsilon-z)\ge0$. For $r=2$ take traces. For $r>2$ compress by the square root of $|z|^{r-2}$ and take traces; Lemma~\ref{CLP:holder} at $p=\frac r2$ gives $\tau(|z|^r)\le C\,\mathbb E\|x_\varepsilon\|_r^2\;\tau(|z|^r)^{1-2/r}$. Since $z$ is bounded and in $L^2$, $\tau(|z|^r)<\infty$, so $\|z\|_r^2\le C\,\mathbb E\|x_\varepsilon\|_r^2\le CK^2\,\mathbb E\|w_\varepsilon\|_r^2$. By the power-mean inequality this is at most $CK^2(\mathbb E\|w_\varepsilon\|_r^r)^{2/r}$. Apply Theorem~\ref{Ext:Kh}.
+\end{proof}
+
+\begin{lemma}[Sign sums from the Mikhlin calculus]\label{CLP:sign}
+\lean{GSSpectral.Operator.signSum_le_of_hasMikhlinCalculus}\leanok
+\uses{D:opset}
+Let $\theta\in C^N(\R)$ with $\operatorname{supp}\theta\subseteq[\alpha,\beta]$, $\alpha>0$, and let $a>1$. There is $C$ such that the following holds for every multiplier action $m\mapsto m(L)$ with the Mikhlin calculus at $r$ with order $N$ and constant $C_{\rm HM}$. Let $\kappa_1,\dots,\kappa_n>0$ with $a\,\kappa_i\le\kappa_j$ for $i<j$, and let the action be additive on the sums $\sum_i\varepsilon_i\theta(\cdot/\kappa_i)$. Then $\|\sum_i\varepsilon_i\theta(\kappa_i^{-1}L)z\|_r\le C\,C_{\rm HM}\|z\|_r$ for all signs and all $z\in\M\cap L^2$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+The functions $x^k\theta^{(k)}(x)$, $k\le N$, are bounded by some $A$ and vanish off $[\alpha,\beta]$. Choose $m\in\mathbb N$ with $a^m>\beta/\alpha$. If $\lambda/\kappa_i$ and $\lambda/\kappa_j$ both lie in $[\alpha,\beta]$, then $\kappa_j/\kappa_i\le\beta/\alpha<a^m$, so $|i-j|<m$. Hence at most $m$ terms are nonzero at $\lambda$, and the Mikhlin norm of the sign sum is at most $mA$.
+\end{proof}
+
+\begin{theorem}[Spectral Littlewood--Paley inequalities, truncated]\label{CLP:main}
+\lean{GSSpectral.Operator.littlewoodPaley_of_hasMikhlinCalculus}\leanok
+\uses{D:opset,CLP:up,CLP:low,CLP:sign}
+Let $2\le r<\infty$ and let $\theta$, $a$, $N$ be as in Lemma~\ref{CLP:sign}. There is $C$ such that, for every action and $\kappa_1,\dots,\kappa_n$ as there, with $\Theta_i=\theta(\kappa_i^{-1}L)$, and all linear maps $\Psi_i$ on $\M$ such that $\Theta_i$ and $\Psi_i$ preserve $\M\cap L^2$ and $\Theta_i\Psi_i=\Psi_i$ there, every $z\in\M\cap L^2$ satisfies
+\[
+\|(\Theta_iz)\|_{L^r(\M;\ell^2_{c\cap r})}\le C\,C_{\rm HM}\|z\|_r,\qquad
+\Big\|\sum_i\Psi_iz\Big\|_r\le C\,C_{\rm HM}\,\|(\Psi_iz)\|_{L^r(\M;\ell^2_{c\cap r})} .
+\]
+\end{theorem}
+
+\begin{proof}
+\leanok
+Lemma~\ref{CLP:sign} bounds the sign sums of the $\Theta_i$. The first inequality is Lemma~\ref{CLP:up} for $z_i=\Theta_iz$, and the second is Lemma~\ref{CLP:low} for $w_i=\Psi_iz$.
+\end{proof}
+
+\begin{lemma}[Square functions of the pieces from one-scale bounds]\label{CLP:sq}
+\lean{GSSpectral.Operator.capNorm_le_of_oneScale}\leanok
+\uses{D:opset,Ext:JX}
+For $1<t<\infty$ there is $C$ such that the following holds for every $\M$ with a normal semifinite faithful trace and every semigroup $(T_s)$ with the Junge--Xu conditions. Let $z_1,\dots,z_n\in\M$, $a_1,\dots,a_n\in\M\cap L^2$ and $Q\ge0$ satisfy, for all $i$ and all positive $b\in\M$ with $\tau(b)<\infty$,
+\[
+\tau\big(b^{1/2}a_i^*a_i\,b^{1/2}\big)\le Q^2\sup_{s\ge0}\tau\big((z_i^*z_i)^{1/2}\,T_s(b)\,(z_i^*z_i)^{1/2}\big),
+\]
+and the same with $a_ia_i^*$, $z_iz_i^*$ in place of $a_i^*a_i$, $z_i^*z_i$. Then $\|(a_i)\|_{L^{2t}(\M;\ell^2_{c\cap r})}\le CQ\,\|(z_i)\|_{L^{2t}(\M;\ell^2_{c\cap r})}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Put $A=\sum_ia_i^*a_i$, $Z=\sum_iz_i^*z_i$ and $X=\tau(A^t)$. Since $A$ is bounded and $\tau(A)<\infty$, $X<\infty$. Sum the hypothesis over $i$. For finitely many $i$, the sum of the suprema is the supremum over the choices of one time $s_i$ for each $i$. Theorem~\ref{Ext:JX} at the exponent $t'$ gives $\tau(b^{1/2}Ab^{1/2})\le CQ^2\|Z\|_t\|b\|_{t'}$. For $\delta>0$ take $b=(A^{t-1}-\delta)_+$. It vanishes on small spectral values of $A$, so $b\le\kappa A$ for some $\kappa$ and $\tau(b)<\infty$. Also $b^{t'}\le A^t$ and $A^t\le b^{1/2}Ab^{1/2}+\delta A$. Hence $X\le CQ^2\|Z\|_tX^{1/t'}+\delta\,\tau(A)$. Let $\delta\to0$ and divide by $X^{1/t'}$ to get $\|A\|_t\le CQ^2\|Z\|_t$; take square roots. The rows are the same with $a_ia_i^*$ and $z_iz_i^*$.
+\end{proof}
+
+\begin{theorem}[Truncated $L^p$ bound for $p>2$]\label{CLP:pieces}
+\lean{GSSpectral.Operator.traceGauge_sum_pieces_le}\leanok
+\uses{D:opset,CLP:up,CLP:low,CLP:sq}
+For $1<t<\infty$ there is $C$ such that the following holds for every $\M$ with a normal semifinite faithful trace and every semigroup $(T_s)$ with the Junge--Xu conditions. Let $\Theta_i,S_i$ $(1\le i\le n)$ be linear maps on $\M$ that preserve $\M\cap L^2$, with $\Theta_iS_i=S_i=S_i\Theta_i$ there. Suppose that $\|\sum_i\varepsilon_i\Theta_ix\|_{2t}\le K\|x\|_{2t}$ for all signs and all $x\in\M\cap L^2$, and that for every such $x$ and every $i$ the two one-scale bounds of Lemma~\ref{CLP:sq} hold with $a_i=S_ix$ and $z_i=x$. Then
+\[
+\Big\|\sum_iS_ix\Big\|_{2t}\le CK^2Q\,\|x\|_{2t}\qquad(x\in\M\cap L^2).
+\]
+\end{theorem}
+
+\begin{proof}
+\leanok
+Lemma~\ref{CLP:low} with $w_i=S_ix$ bounds the left side by $CK$ times the column$\cap$row norm of $(S_ix)$. Since $S_ix=S_i\Theta_ix$, Lemma~\ref{CLP:sq} with $z_i=\Theta_ix$ bounds that norm by $CQ$ times the norm of $(\Theta_ix)$. Lemma~\ref{CLP:up} bounds the last norm by $CK\|x\|_{2t}$.
+\end{proof}
+
+This is the chain of Theorem~\ref{T:nc}(i) with $S_i=\Ps iA$ and $\Theta_i=\Th i$. The one-scale bounds, which carry the smoothness of $A$, are hypotheses here; Lemma~\ref{COS:quad} proves them from hypotheses (c) and (d).
+
+\subsection{The one-scale estimate and the truncated Main Theorem}\label{S:concreteOS}
+
+This subsection proves the one-scale bounds that Theorem~\ref{CLP:pieces} assumes, and combines them with Subsection~\ref{S:concreteLP}. Write $L^1\cap\M$ for the trace domain of $\tau$; all elements are bounded.
+
+\paragraph{Correction to Definition~\ref{D:Fourier}.} As printed, $\F$ maps $\mathcal N_\tau(\M)=L^2\cap\M$ into bounded elements of $\Mh$. This fails on $\Rn$, where the Fourier transform of a bounded square-integrable function need not be bounded. The definition below takes $\F$ and $\Fi$ on $L^1\cap L^\infty$ only.
+
+\begin{definition}[Concrete Fourier structure]\label{COS:fourier}
+\lean{GSSpectral.Operator.FourierPair, GSSpectral.Operator.FourierPair.corr, GSSpectral.Operator.FourierPair.IsMultiplier}\leanok
+\uses{D:opset}
+A \emph{Fourier pair} between $(\M,\tau)$ and $(\Mh,\tauh)$ consists of linear maps $\F:L^1\cap\M\to\Mh$ and $\Fi:L^1\cap\Mh\to\M$ with $\|\F x\|\le\|x\|_1$, $\|\Fi y\|\le\|y\|_1$, $\|\F x\|_2=\|x\|_2$, $\|\Fi y\|_2=\|y\|_2$ and $\tauh(y^*\F x)=\tau((\Fi y)^*x)$. For $z,y\in L^1\cap\M$ the \emph{correlation} is $\G(z,y)=\Fi[\F y\,(\F z)^*]$. A linear map $S$ on $\M$ is \emph{the multiplier with symbol} $B\in L^1\cap\Mh$ if $Sz=\Fi[B\,\F z]$ for $z\in L^1\cap\M$ and $S$ is bounded on $L^2\cap\M$.
+\end{definition}
+
+\begin{definition}[Concrete length operator]\label{COS:length}
+\lean{GSSpectral.Operator.LengthPVM, GSSpectral.Operator.LengthPVM.ball, GSSpectral.Operator.LengthPVM.func, GSSpectral.Operator.weightSymbol, GSSpectral.Operator.besselSymbol, GSSpectral.Operator.maxOrigin, GSSpectral.Operator.FourierPair.ballAvg, GSSpectral.Operator.FourierPair.IsBessel}\leanok
+\uses{D:opset,COS:fourier}
+The length $\D$ is given by its spectral measure on $[0,\infty)$, with projections in $\M$ and $\tau(E_{[0,R]})\le VR^n$ for $R>0$. For bounded Borel $f$, $f(\D)\in\M$ is the integral of $f$. Put $\Mx_2(z)=\sup_{r>0}(r^{-n}\|zE_{[0,r]}\|_2^2)^{1/2}$ and $\Pi_rb=r^{-n}\Fi[\F[E_{[0,r]}]\,\F b]$ for $b\in L^1\cap\M$. An element $B'\in L^1\cap\Mh$ is \emph{the Bessel potential} $\J^s_\rho B$ of $B\in L^1\cap\Mh$ if $\Fi B=(1+\rho^2\D^2)^{-s/2}\,\Fi B'$. This is stricter than the paper, which only asks that the Lorentz norm of $\J^s_\rho B$ be finite.
+\end{definition}
+
+\begin{definition}[Concrete hypotheses (c) and (d)]\label{COS:hyp}
+\lean{GSSpectral.Operator.FourierPair.DominatesBalls, GSSpectral.Operator.FourierPair.CorrCauchySchwarz}\leanok
+\uses{COS:fourier,COS:length}
+(c) There is $\varphi$ with $0\le\Pi_rb\le C_{\rm G}T_{\varphi(r)}b$ for all $r>0$ and positive $b\in L^1\cap\M$. (d) The two inequalities of Hypothesis~\ref{H:CS} hold with constant $C_{\rm CS}$ for $z,\xi\in L^1\cap\M$ and self-adjoint $\eta$ with $\eta^2\in L^1\cap\M$. Both are hypotheses; (d) is open in general (Problem~\ref{P:CS}).
+\end{definition}
+
+\begin{lemma}[Pairing formula]\label{COS:pair}
+\lean{GSSpectral.Operator.linearMap_star_mul_eq_corr}\leanok
+\uses{COS:fourier}
+If $S$ is the multiplier with symbol $B\in L^1\cap\Mh$, then $\tau(y^*Sz)=\tau(\G(z,y)^*\,\Fi B)$ for $z,y\in L^1\cap\M$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+By polarization $\tau((\Fi w)^*\Fi u)=\tauh(w^*u)$ on $L^1\cap\Mh$. By adjointness $\tau(y^*Sz)=\tauh((\F y)^*B\,\F z)$, which by traciality is $\tauh((\F y(\F z)^*)^*B)$.
+\end{proof}
+
+\begin{lemma}[Lemma 2.1 at the origin, $q=2$]\label{COS:origin}
+\lean{GSSpectral.Operator.lorentzGauge_mul_weight_le_maxOrigin}\leanok
+\uses{COS:length,Ext:FK}
+Let $\frac n2<s<n$. There is $C=C(n,s)$ with $\rho^s\|z(1+\rho\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le C\,V^{\frac sn-\frac12}\Mx_2(z)$ for all $\rho>0$ and $z\in\M$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Let $w=z(1+\rho\D)^{-s}$, $t>0$, and choose $R$ with $t=4VR^n$. Split $w$ over $[0,R]$, $(R,2^mR]$ and $(2^mR,\infty)$. The first part has $\lambda(\frac t4;\cdot)=0$, since $\tau(E_{[0,R]})\le\frac t4$. The last has norm at most $\|z\|(\rho2^mR)^{-s}$. For the middle part, sum the squares of the $L^2$ norms over the $m$ orthogonal dyadic annuli; the $k$-th is at most $(\rho2^kR)^{-2s}(2^{k+1}R)^n\Mx_2(z)^2$, and the sum is geometric because $2s>n$. Chebyshev's inequality at $\frac t2$ and Theorem~\ref{Ext:FK}(ii) bound $\lambda(t;w)$; let $m\to\infty$. The powers of $\rho$ and $R$ cancel. Unlike the proof of Lemma~\ref{L:GS21}, only finite sums occur and no separate dilation step is needed.
+\end{proof}
+
+\begin{lemma}[H\"older's inequality in Lorentz spaces]\label{COS:holder}
+\lean{GSSpectral.Operator.traceGauge_one_mul_le_lorentzGauge}\leanok
+\uses{D:opset,Ext:FK}
+For $1<r<\infty$ and $a,b\in\M$, $\|ab\|_1\le\|a\|_{\Lor r\infty\M}\|b\|_{\Lor{r'}1\M}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Theorem~\ref{Ext:FK}(iv) and $\lambda(t;a)\le t^{-1/r}\|a\|_{\Lor r\infty\M}$ for almost every $t$. A nonincreasing function equals its decreasing rearrangement almost everywhere.
+\end{proof}
+
+\begin{lemma}[Kernel bound, concrete form]\label{COS:kernel}
+\lean{GSSpectral.Operator.exists_kernel_lorentzGauge_le}\leanok
+\uses{COS:length,L:weight,Ext:HY}
+Let $\frac n2<s<n$. There is $C=C(n,s)$ such that, if $B'=\J^s_\rho B$, then $\Fi B=(1+\rho\D)^{-s}K$ for some $K\in\M$ with $\|K\|_{\Lor{(\frac ns)'}1\M}\le C\|B'\|_{\Lor{\frac ns}1\Mh}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Take $K=g(\D)\Fi B'$ with $g(x)=(1+\rho x)^s(1+\rho^2x^2)^{-s/2}\le2^{s/2}$ (Lemma~\ref{L:weight}). Use $\lambda(t;ab)\le\|a\|\lambda(t;b)$ and Theorem~\ref{Ext:HY} for $\Fi$.
+\end{proof}
+
+\begin{lemma}[Quadratic form at one scale, concrete form]\label{COS:quad}
+\lean{GSSpectral.Operator.quadraticForm_le_iSup_semigroup}\leanok
+\uses{COS:hyp,COS:pair,COS:origin,COS:holder,COS:kernel}
+Let $\frac n2<s<n$. There is $C=C(n,s)$ such that, under (c) and (d), if $S$ is the multiplier with symbol $B$, $\rho>0$ and $\|\J^s_\rho B\|_{\Lor{\frac ns}1\Mh}\le\kappa\rho^s$, then the two one-scale bounds of Lemma~\ref{CLP:sq} hold for $z_i=x\in L^2\cap\M$, $a_i=Sx$ and $Q=C\kappa V^{\frac sn-\frac12}(C_{\rm CS}C_{\rm G})^{1/2}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Let first $x\in L^1\cap\M$ and $\eta=b^{1/2}$. For the column form put $\xi=(Sx)\eta\in L^1\cap\M$; then $\|\xi\|_2^2=\tau((\xi\eta)^*Sx)$. By Lemma~\ref{COS:pair} and $|\tau(c)|\le\|c\|_1$, Lemmas~\ref{COS:holder}, \ref{COS:kernel} and~\ref{COS:origin} bound this by $C\kappa V^{\frac sn-\frac12}\Mx_2(\G(x,\xi\eta)^*)$. Apply (d), divide by $\|\xi\|_2$, and apply (c). The row form is the same with $\xi=\eta\,Sx$. For $x\in L^2\cap\M$, cut off the small spectral values of $x^*x$: this gives $x_k=xg_k\in L^1\cap\M$ with $x_k\to x$ in $L^2$ by normality of $\tau$, $x_k^*x_k\le x^*x$ and $x_kx_k^*\le xx^*$. The left sides converge since $S$ is bounded on $L^2\cap\M$, and the right sides for $x_k$ are at most those for $x$.
+\end{proof}
+
+\begin{definition}[Band system and smoothness]\label{COS:bands}
+\lean{GSSpectral.Operator.IsBandSystem, GSSpectral.Operator.IsSmoothAtScales}\leanok
+\uses{COS:fourier,COS:length}
+A \emph{band system} for a bounded $A\in\Mh$ consists of $\kappa_1,\dots,\kappa_k>0$ with $a\kappa_i\le\kappa_j$ for $i<j$ and self-adjoint symbols $\vartheta_i,\psi_i\in L^1\cap\Mh$ that commute with $A$, with $\vartheta_i\psi_i=\psi_i$, such that $\theta(\kappa_i^{-1}L)$ is the multiplier with symbol $\vartheta_i$ and $m\mapsto m(L)$ is additive on the sums $\sum_i\pm\theta(\cdot/\kappa_i)$. The operator $A$ is \emph{smooth at the scales} $\rho_i>0$ with constant $K$ if $\|\J^s_{\rho_i}[\psi_iA]\|_{\Lor{\frac ns}1\Mh}\le K\rho_i^s$ for every $i$.
+\end{definition}
+
+\begin{theorem}[Truncated Main Theorem, $p>2$]\label{COS:gt}
+\lean{GSSpectral.Operator.traceGauge_sum_pieces_le_of_two_lt}\leanok
+\uses{COS:bands,COS:hyp,CLP:sign,CLP:pieces,COS:quad}
+Let $2<p<\infty$, $\frac n2<s<n$, and let $\theta,a,N$ be as in Lemma~\ref{CLP:sign}. There is $C$, independent of the algebras and of the number of bands, such that for a band system for $A$, the Mikhlin calculus at $p$ with constant $C_{\rm HM}$, a semigroup with the Junge--Xu conditions, (c), (d), and $A$ smooth at the scales with constant $K$, the multipliers $S_i$ with symbols $\psi_iA$ satisfy
+\[
+\Big\|\sum_iS_ix\Big\|_p\le C\,C_{\rm HM}^2\,K\,V^{\frac sn-\frac12}(C_{\rm CS}C_{\rm G})^{1/2}\,\|x\|_p\qquad(x\in L^2\cap\M).
+\]
+\end{theorem}
+
+\begin{proof}
+\leanok
+Lemma~\ref{CLP:sign} bounds the sign sums of $\Theta_i=\theta(\kappa_i^{-1}L)$, and Lemma~\ref{COS:quad} gives the one-scale bounds with $Q$ independent of $i$. On $L^1\cap\M$ the product of multipliers has the product symbol, so $\Theta_iS_i=S_i=S_i\Theta_i$; this extends to $L^2\cap\M$ by density and boundedness. Apply Theorem~\ref{CLP:pieces} with $t=\frac p2$.
+\end{proof}
+
+\begin{theorem}[Truncated Main Theorem, $p=2$]\label{COS:two}
+\lean{GSSpectral.Operator.traceGauge_two_sum_pieces_le}\leanok
+\uses{COS:bands,CLP:sign,CLP:up,CLP:low,COS:holder,COS:kernel}
+With $n,s,\theta,a,N$ as in Theorem~\ref{COS:gt}, there is $C$ such that for a band system for $A$, the Mikhlin calculus at $2$, and $A$ smooth at the scales with constant $K$,
+\[
+\Big\|\sum_iS_ix\Big\|_2\le C\,C_{\rm HM}^2\,K\,V^{\frac sn}\,\|x\|_2\qquad(x\in L^2\cap\M).
+\]
+Neither (c) nor (d) is used.
+\end{theorem}
+
+\begin{proof}
+\leanok
+Let $L=C K V^{s/n}$. Computed directly from the balls, $\|(1+\rho_i\D)^{-s}\|_{\Lor{\frac ns}\infty\M}\le CV^{\frac sn}\rho_i^{-s}$, so Lemmas~\ref{COS:kernel} and~\ref{COS:holder} give $\|\Fi(\psi_iA)\|_1\le L$. Approximate $\Fi(\psi_iA)$ in $L^2$ by $y\in L^1\cap\M$ with $\|y\|_1\le L$; then $\|\F y\|\le L$, and $\F y$ approximates $\psi_iA$ in $L^2$. Passing to the limit, $\|S_ix\|_2\le3L\|x\|_2$ on $L^1\cap\M$, and by density on $L^2\cap\M$. As in Theorem~\ref{COS:gt}, $\Theta_iS_i=S_i=S_i\Theta_i$. For $r=2$ the column and row norms are both $(\sum_i\|z_i\|_2^2)^{1/2}$. Hence Lemma~\ref{CLP:low} for $w_i=S_ix=S_i\Theta_ix$, the bound for $S_i$, and Lemma~\ref{CLP:up} for $z_i=\Theta_ix$, with the sign sums from Lemma~\ref{CLP:sign}, give the claim.
+\end{proof}
+
+\begin{theorem}[Truncated Main Theorem, $1<p<2$]\label{COS:lt}
+\lean{GSSpectral.Operator.traceGauge_sum_pieces_le_of_lt_two}\leanok
+\uses{COS:bands,COS:hyp,COS:gt,Ext:FK}
+Let $1<p<2$. The bound of Theorem~\ref{COS:gt} holds at $p$ if the Mikhlin calculus is assumed at $p'$ and the smoothness for $A^*$, and the multipliers with symbols $\psi_iA^*$ are given.
+\end{theorem}
+
+\begin{proof}
+\leanok
+The bands commute with $A^*$ as well, so Theorem~\ref{COS:gt} at $p'$ bounds $\sum_iS_i'$ by the constant $N$ above, where $S_i'$ has symbol $\psi_iA^*$. The symbols give $\tau(y^*S_ix)=\tau((S_i'y)^*x)$ on $L^1\cap\M$, and by density on $L^2\cap\M$. H\"older's inequality, obtained from Lemma~\ref{CLP:holder} and truncation, gives $|\tau(y^*z)|\le CN\|y\|_{p'}\|x\|_p$ for $z=\sum_iS_ix$ and $y\in L^2\cap\M$. For $\varepsilon>0$ take $y=z\,k(|z|)$, where $k$ vanishes near $0$, so that the pairing dominates $\tau((|z|-\varepsilon)_+^p)$; this gives $\tau((|z|-\varepsilon)_+^p)^{1/p}\le CN\|x\|_p$. Let $\varepsilon\to0$, using Theorem~\ref{Ext:FK}(iii) and Fatou's lemma on $(0,\infty)$.
+\end{proof}
+
+Theorems~\ref{COS:gt}--\ref{COS:lt} are the concrete, truncated form of Theorems~\ref{T:nc} and~\ref{C:ncsg}. The sums are finite, the passage to $Ax$ is not formalized, and hypotheses (a)--(d) and the smoothness of $A$ remain hypotheses.
 
 \section{Comparison with the classical proof}\label{S:compare}
 
@@ -1251,6 +1534,7 @@ So in this Fourier structure the classical chain cannot be closed for $p>2$, wha
 
 \begin{thebibliography}{DOS02}
 \bibitem[ART25]{ART} R.~Akylzhanov, M.~Ruzhansky and K.~Tulenov, \emph{H\"ormander--Mikhlin type theorem on non-commutative spaces}, arXiv:2503.01240 (2025).
+\bibitem[BL76]{BL} J.~Bergh and J.~L\"ofstr\"om, \emph{Interpolation Spaces. An Introduction}, Grundlehren der mathematischen Wissenschaften \textbf{223}, Springer, Berlin, 1976.
 \bibitem[CT77]{CT} A.~P.~Calder\'on and A.~Torchinsky, \emph{Parabolic maximal functions associated with a distribution, II}, Adv.\ Math.\ \textbf{24} (1977), 101--171.
 \bibitem[CXY13]{CXY} Z.~Chen, Q.~Xu and Z.~Yin, \emph{Harmonic analysis on quantum tori}, Comm.\ Math.\ Phys.\ (2013), doi:10.1007/s00220-013-1745-7; arXiv:1206.3358.
 \bibitem[DOS02]{DOS} X.~T.~Duong, E.~M.~Ouhabaz and A.~Sikora, \emph{Plancherel-type estimates and sharp spectral multipliers}, J.\ Funct.\ Anal.\ \textbf{196} (2002), 443--485.

@@ -6,9 +6,17 @@ import GSSpectral.Skeleton.LittlewoodPaley
 import GSSpectral.Skeleton.SchwarzDomination
 import GSSpectral.Classical.Lemma21
 import GSSpectral.Classical.Endpoint
+import GSSpectral.External
+import GSSpectral.Operator.LittlewoodPaley
+import GSSpectral.Operator.LpBound
+import GSSpectral.Operator.OneScale
+import GSSpectral.Operator.OneScaleBound
+import GSSpectral.Operator.QuadraticForm
+import GSSpectral.Operator.MainBound
 
 /-! Axiom audit: every result below should depend only on `propext`, `Classical.choice`
-and `Quot.sound`. All analytic inputs are explicit hypotheses (structure fields). -/
+and `Quot.sound`, and on the approved external axioms of `GSSpectral/External.lean` (listed before
+the results of `Operator/`, which use them). All other analytic inputs are explicit hypotheses (structure fields). -/
 
 #print axioms GSSpectral.LPData.reproducing
 #print axioms GSSpectral.LPData.sum_theta_sq_le
@@ -39,3 +47,26 @@ and `Quot.sound`. All analytic inputs are explicit hypotheses (structure fields)
 #print axioms GSSpectral.offdiag_le_of_block_nonneg
 #print axioms GSSpectral.ActionDominationData.row_domination
 #print axioms GSSpectral.ActionDominationData.corr_cs_row
+#print axioms GSSpectral.Operator.khintchine_capNorm_le_radMoment
+#print axioms GSSpectral.Operator.radMoment_le_khintchine_capNorm
+#print axioms GSSpectral.Operator.maximalErgodic_dual
+#print axioms GSSpectral.Operator.lorentz_hausdorffYoung
+#print axioms GSSpectral.Operator.singVal_star
+#print axioms GSSpectral.Operator.singVal_add_le
+#print axioms GSSpectral.Operator.lintegral_singVal_rpow
+#print axioms GSSpectral.Operator.traceGauge_one_mul_le_lintegral_singVal
+#print axioms GSSpectral.Operator.trace_sqrt_mul_sqrt_le
+#print axioms GSSpectral.Operator.capNorm_le_of_signSum_le
+#print axioms GSSpectral.Operator.traceGauge_sum_le_capNorm
+#print axioms GSSpectral.Operator.signSum_le_of_hasMikhlinCalculus
+#print axioms GSSpectral.Operator.littlewoodPaley_of_hasMikhlinCalculus
+#print axioms GSSpectral.Operator.capNorm_le_of_oneScale
+#print axioms GSSpectral.Operator.traceGauge_sum_pieces_le
+#print axioms GSSpectral.Operator.linearMap_star_mul_eq_corr
+#print axioms GSSpectral.Operator.lorentzGauge_mul_weight_le_maxOrigin
+#print axioms GSSpectral.Operator.traceGauge_one_mul_le_lorentzGauge
+#print axioms GSSpectral.Operator.exists_kernel_lorentzGauge_le
+#print axioms GSSpectral.Operator.quadraticForm_le_iSup_semigroup
+#print axioms GSSpectral.Operator.traceGauge_sum_pieces_le_of_two_lt
+#print axioms GSSpectral.Operator.traceGauge_two_sum_pieces_le
+#print axioms GSSpectral.Operator.traceGauge_sum_pieces_le_of_lt_two

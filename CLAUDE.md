@@ -11,7 +11,7 @@ You are operating as a strict formalization and proof executor for a Lean 4 repo
 2. **NO Statement Alteration:** Never weaken, strengthen, re-index, reorder hypotheses, or rewrite a target statement's type signature to make a proof easier. Prove the exact statement specified.
 3. **NO Scope Creep:** Formalize or prove *only* the exact declaration(s) requested. Do not refactor unrelated code, alter existing definitions, or prove unrequested corollaries/generalizations.
 4. **Placeholders and axioms:**
-   - **Main modules (`GSSpectral/`) never contain `sorry` or `admit`.** Every statement there must be fully proved.
+   - **Main modules (`GSSpectral/`) never contain `sorry`, `admit`, `opaque` or `unsafe`, even temporarily.** Every statement there must be fully proved.
    - **`sorry` is allowed only in the draft area** (`Scratch/`, not imported by `GSSpectral.lean`, git-ignored). See §7.
    - **External axioms:** a result from the literature that this project does not prove may be stated as an `axiom`, and only under all of these conditions:
      - it lives in `GSSpectral/External.lean` and nowhere else;
@@ -21,6 +21,8 @@ You are operating as a strict formalization and proof executor for a Lean 4 repo
      - it has a blueprint entry carrying `\lean{...}`, `\leanok`, and a `\cite{...}` to its source, so it shows up as a separate node in the dependency graph.
    - Prefer passing an external input as an explicit hypothesis (as the existing structures do) when it is used in only one place; use an external axiom when it is reused across modules.
    - Any other `axiom` is forbidden.
+5. **NO Extra Hypotheses:** Never add a hypothesis, a structure field, or a helper definition to make a theorem provable.
+6. **Locked files (enforced by hooks, §9):** the specification and verification files are immutable for the agent. Edit only proof files in `GSSpectral/` and drafts in `Scratch/`.
 
 ---
 
@@ -31,6 +33,8 @@ If a requested proof or formalization cannot be completed directly because it re
 1. **STOP immediately.** Do not invent the definition, modify the signature, or add a helper lemma on your own.
 2. **Report the obstruction** concisely: state which exact goal or hypothesis cannot be bridged with current declarations.
 3. **Propose the minimal addition** (exact signature only) and **wait for explicit user approval** before writing it.
+
+**Three-attempt limit:** if a subgoal is still open after 3 attempts, STOP, show the current tactic state, and ask the user for guidance.
 
 ---
 
@@ -52,7 +56,9 @@ If a requested proof or formalization cannot be completed directly because it re
 - **Canonical Notation Lock:** Always `open scoped GSSpectral` and write every theorem, lemma, and `have` statement using the canonical notations in `GSSpectral/Notation.lean`. Never expand, unfold, or bypass project notations with raw underlying expressions.
 - **Syntactic Surface-Form Discipline:** Match the blueprint's exact syntactic form (binder order, implicit `{}` vs explicit `()` vs instance `[]` brackets, operator direction `≤` vs `≥`, membership `x ∈ S` vs `S x`, and abstraction boundaries such as `D.Cp` vs its unfolded body), not merely a defeq equivalent. Where Mathlib style forces a form (e.g. `<` over `>`), change the blueprint wording to match Lean, not the reverse.
 - **Unexpander & Precedence Mandate:** Whenever authorized to introduce a new notation, declare it only in `GSSpectral/Notation.lean`, as `scoped[GSSpectral]` with an explicit precedence and a working unexpander: `notation` auto-generates one when its right side is a constant applied to the notation's variables; otherwise write an explicit `@[app_unexpander]` (handling extra applied arguments). Verify via `#check` that goals and `#check` output print the notation. No `local` or file-level notations.
-- **Statement Lock:** Every `\lean{}`-tagged theorem has a `#lock_stmt` entry in `Tests/StatementLock.lean`. Changing a locked statement requires explicit approval; update the lock entry in the same edit.
+- **Statement Lock:** Every `\lean{}`-tagged theorem has a `#lock_stmt` entry in `Tests/StatementLock.lean`. Changing a locked statement requires explicit approval; update the lock entry in the same edit. The lock file is itself locked (§9): propose the entry, and write it only after the user has unlocked.
+- **Audit Before Tactics:** Before writing tactics, read every structure field and hypothesis available to the goal (the structures it uses, `GSSpectral/Defs.lean`, `GSSpectral/Operator/Setting.lean`).
+- **Small Steps:** Advance a proof 1–3 tactics at a time, and check the result of each edit before the next one.
 - **Idiomatic Tactics:** Prefer concise, maintainable tactics (`simp`, `ring`, `linarith`, `positivity`, `aesop`, `gcongr`, `filter_upwards`, `exact`, `apply`) over brittle manual term-mode proofs.
 - **Wrapper Ban:** Even when authorized to create a definition, never create trivial aliases/wrappers around existing Mathlib expressions unless attaching nontrivial structure or custom typeclass instances.
 - **Cleanliness:** Leave zero unused variables, unused hypotheses, or Lean linter warnings in the declarations you touch.
@@ -74,7 +80,7 @@ Before finishing any task, run the local toolchain to verify every change:
    ```
 3. **Axiom Check (for completed theorems):**
    Add the theorem to `GSSpectral/Audit.lean` and check its `#print axioms` output: only `propext`, `Classical.choice`, `Quot.sound`, and axioms declared in `GSSpectral/External.lean` may appear. Report which external axioms (if any) each new theorem depends on.
-4. **Statement Lock Check:** `lake build` compiles `Tests/StatementLock.lean`; it must pass with every `\lean{}`-tagged theorem locked.
+4. **Statement Lock Check:** `lake build` compiles `Tests/StatementLock.lean`; it must pass with every `\lean{}`-tagged theorem locked. It also compiles `Tests/Verify.lean`, which checks the axioms of every declaration and the fingerprint of every definition (§9).
 5. **Blueprint Sync Check (whenever `.tex` files or `\leanok` tags are touched):**
    ```bash
    leanblueprint web
@@ -110,3 +116,17 @@ For every proof completed in `GSSpectral/`, report a short map in the final mess
 
 - **Status** is one of: `matches`, `gap` (step missing or needs an unstated fact), `mismatch` (Lean proves something different from the prose).
 - Never fix a `gap`/`mismatch` by silently changing the math or the prose: flag it and apply the Stop-and-Ask rule (§2).
+
+---
+
+## 9. Locked Files and Hooks
+
+The hooks in `.claude/settings.json` enforce the rules above. Do not work around them.
+
+- **Locked files:** `Tests/StatementLock.lean`, `Tests/Verify.lean`, `GSSpectral/Defs.lean`, `GSSpectral/Notation.lean`, `GSSpectral/External.lean`, `GSSpectral/Operator/Setting.lean`, `CLAUDE.md`, `.claude/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `scripts/audit.sh`.
+- **Before each `Edit`, `Write` or `Bash` call,** `.claude/hooks/guard_spec.py` blocks changes to the locked files. Reading them is allowed.
+- **After each `Edit` or `Write`** of a Lean file in `GSSpectral/` or `Tests/`, `.claude/hooks/verify_proof.sh` searches for forbidden keywords and runs `lake build` on the edited module and on `Tests`. A Lean file changed through `Bash` is not checked automatically: use `Edit` or `Write` for proofs.
+- **`Tests/Verify.lean`** fails the build on an unapproved axiom, on `opaque`/`unsafe`/`partial`, and on a definition or structure in `GSSpectral/` that is new, missing or changed.
+- **`Scratch/`** is exempt: `sorry` is allowed there (§7).
+
+**Unlocking (user only).** To add or change a statement, a definition or an approved axiom, the agent proposes the exact text and waits. The user then runs `touch .claude/UNLOCK` in their own terminal, which unlocks the files for 60 minutes; `rm .claude/UNLOCK` locks them again. `.claude/` stays locked throughout; the user edits it by hand. A new or changed definition also needs its entry in `fingerprints` in `Tests/Verify.lean`; the build error prints the entry to paste.

@@ -126,6 +126,20 @@ open scoped ENNReal
     (∀ y, SqY y ≤ CLPY * D.normY y) → ∀ (x : D.EX),
     D.normAx x ≤ 2 ^ (D.s / 2) * D.CHY * (Cq * C₂ * CFS * CLPX * CLPY) * D.KA * D.normX x
 
+/-! ## Row Schwarz domination (content.tex: `L:offdiag`, `L:rowdom`, `C:CSrow`) -/
+
+#lock_stmt offdiag_le_of_block_nonneg :
+  ∀ {a β δ d : ℝ}, 0 ≤ d → δ ≤ d * β →
+    (∀ t : ℝ, 0 ≤ a - 2 * t * β + t ^ 2 * δ) → β ≤ d * a
+
+#lock_stmt ActionDominationData.row_domination :
+  ∀ (H : ActionDominationData) {r : ℝ} {k : H.Ker} {z : H.E} {b : H.Test},
+    0 < r → H.loc r k → H.rowQ k z b ≤ H.ballQ r z b
+
+#lock_stmt ActionDominationData.corr_cs_row :
+  ∀ (H : ActionDominationData) {r : ℝ} {z : H.E} {b : H.Test} {ξ : H.Xi},
+    0 < r → H.corrQ r z b ξ ≤ H.normξ ξ ^ 2 * H.ballQ r z b
+
 /-! ## Classical reference (classical.tex: `GS:L21o`, `GS:L21`, `GS:pw`, `GS:T22`) -/
 
 #lock_stmt Classical.lemma21_origin :
@@ -157,3 +171,331 @@ open scoped ENNReal
   ∀ {p : ℝ} (D : Classical.GSData p), 2 ≤ p → ∀ {X : Type} (normT norm : X → ℝ≥0∞),
     (∀ B, (∀ g, D.normTf g ≤ B * D.normF g) → ∀ x, normT x ≤ B * norm x) → ∀ (x : X),
     normT x ≤ D.CLP * (D.C21 * D.CK * D.K) * D.CFS * D.CLPΘ * norm x
+
+/-! ## External axioms (`GSSpectral/External.lean`; content.tex: `H:Kh`, `T:JX`, `T:RI`) -/
+
+universe u v w
+
+open scoped NNReal
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.khintchine_capNorm_le_radMoment :
+    ∀ r : ℝ≥0, 2 ≤ r → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ → ∀ (n : ℕ) (z : Fin n → M.toStarSubalgebra),
+      (∀ i, traceGauge τ r (z i) < ∞) → capNorm τ r z ≤ C * radMoment τ r z
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.radMoment_le_khintchine_capNorm :
+    ∀ r : ℝ≥0, 2 ≤ r → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ → ∀ (n : ℕ) (z : Fin n → M.toStarSubalgebra),
+      (∀ i, traceGauge τ r (z i) < ∞) → radMoment τ r z ≤ C * capNorm τ r z
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.maximalErgodic_dual :
+    ∀ p : ℝ≥0, 1 < p → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsNSFTrace M τ → IsJXSemigroup M τ T →
+      ∀ (n : ℕ) (a : Fin n → M.toStarSubalgebra) (s : Fin n → ℝ≥0) (b : M.toStarSubalgebra),
+      (∀ i, 0 ≤ a i) → 0 ≤ b →
+      ∑ i, τ (CFC.sqrt (a i) * T (s i) b * CFC.sqrt (a i)) ≤
+        C * traceGauge τ p.conjExponent (∑ i, a i) * traceGauge τ p b
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.lorentz_hausdorffYoung :
+    ∀ r : ℝ≥0, 1 < r → r < 2 → ∃ C : ℝ≥0,
+      ∀ (H₁ : Type v) [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
+        (H₂ : Type w) [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
+        (M₁ : VonNeumannAlgebra H₁) (M₂ : VonNeumannAlgebra H₂)
+        (τ₁ : M₁.toStarSubalgebra → ℝ≥0∞) (τ₂ : M₂.toStarSubalgebra → ℝ≥0∞),
+        IsNSFTrace M₁ τ₁ → IsNSFTrace M₂ τ₂ →
+        ∀ F : domain τ₂ →ₗ[ℂ] M₁.toStarSubalgebra,
+        (∀ b, ‖F b‖ₑ ≤ traceGauge τ₂ 1 (b : M₂.toStarSubalgebra)) →
+        (∀ b, traceGauge τ₁ 2 (F b) ≤ traceGauge τ₂ 2 (b : M₂.toStarSubalgebra)) →
+        ∀ b, lorentzGauge τ₁ (F b) (r.conjExponent : ℝ≥0∞) 1 ≤
+          C * lorentzGauge τ₂ (b : M₂.toStarSubalgebra) r 1
+
+/-! ### Fack–Kosaki properties of singular values (content.tex: `Ext:FK`) -/
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.singVal_star :
+    ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+      (M : VonNeumannAlgebra H) (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ (a : M.toStarSubalgebra) (t : ℝ), 0 < t → singVal τ (star a) t = singVal τ a t
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.singVal_add_le :
+    ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+      (M : VonNeumannAlgebra H) (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ (a b : M.toStarSubalgebra) (s t : ℝ), 0 < s → 0 < t →
+      singVal τ (a + b) (s + t) ≤ singVal τ a s + singVal τ b t
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.lintegral_singVal_rpow :
+    ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+      (M : VonNeumannAlgebra H) (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ (p : ℝ≥0), 0 < p → ∀ a : M.toStarSubalgebra,
+      ∫⁻ t in Set.Ioi (0 : ℝ), singVal τ a t ^ (p : ℝ) = τ (CFC.abs a ^ p)
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.traceGauge_one_mul_le_lintegral_singVal :
+    ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+      (M : VonNeumannAlgebra H) (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ a b : M.toStarSubalgebra, traceGauge τ 1 (a * b) ≤
+      ∫⁻ t in Set.Ioi (0 : ℝ), singVal τ a t * singVal τ b t
+
+/-! ## Concrete Littlewood–Paley inequalities (`GSSpectral/Operator/LittlewoodPaley.lean`;
+content.tex: `S:concreteLP`) -/
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.trace_sqrt_mul_sqrt_le :
+    ∀ p : ℝ≥0, 1 < p → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ a b : M.toStarSubalgebra, 0 ≤ a → 0 ≤ b →
+      τ (CFC.sqrt a * b * CFC.sqrt a) ≤
+        C * traceGauge τ p.conjExponent a * traceGauge τ p b
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.capNorm_le_of_signSum_le :
+    ∀ r : ℝ≥0, 2 ≤ r → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ (n : ℕ) (z : Fin n → M.toStarSubalgebra) (B : ℝ≥0∞),
+      (∀ i, traceGauge τ r (z i) < ∞) →
+      (∀ ε : Fin n → Bool, traceGauge τ r (∑ i, (if ε i then (1 : ℂ) else -1) • z i) ≤ B) →
+      capNorm τ r z ≤ C * B
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.traceGauge_sum_le_capNorm :
+    ∀ r : ℝ≥0, 2 ≤ r → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ (n : ℕ) (Θ : Fin n → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (K : ℝ≥0)
+        (w : Fin n → M.toStarSubalgebra),
+      (∀ (ε : Fin n → Bool) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+        traceGauge τ r (∑ i, (if ε i then (1 : ℂ) else -1) • Θ i x) ≤ K * traceGauge τ r x) →
+      (∀ i, traceGauge τ 2 (w i) < ∞) → (∀ i, Θ i (w i) = w i) →
+      traceGauge τ r (∑ i, w i) ≤ C * K * capNorm τ r w
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.signSum_le_of_hasMikhlinCalculus :
+    ∀ (N : ℕ) (θ : ℝ → ℂ) (α β a : ℝ), 0 < α → 1 < a → ContDiff ℝ N θ →
+      tsupport θ ⊆ Set.Icc α β → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (r CHM : ℝ≥0)
+      (mult : (ℝ → ℂ) → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      HasMikhlinCalculus M τ r N CHM mult →
+      ∀ (n : ℕ) (κ : Fin n → ℝ), (∀ i, 0 < κ i) → (∀ i j, i < j → a * κ i ≤ κ j) →
+      (∀ (ε : Fin n → Bool) (z : M.toStarSubalgebra),
+        mult (fun l => ∑ i, (if ε i then (1 : ℂ) else -1) * θ (l / κ i)) z =
+          ∑ i, (if ε i then (1 : ℂ) else -1) • mult (fun l => θ (l / κ i)) z) →
+      ∀ (ε : Fin n → Bool) (z : M.toStarSubalgebra), traceGauge τ 2 z < ∞ →
+        traceGauge τ r (∑ i, (if ε i then (1 : ℂ) else -1) • mult (fun l => θ (l / κ i)) z) ≤
+          C * CHM * traceGauge τ r z
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.littlewoodPaley_of_hasMikhlinCalculus :
+    ∀ r : ℝ≥0, 2 ≤ r → ∀ (N : ℕ) (θ : ℝ → ℂ) (α β a : ℝ), 0 < α → 1 < a → ContDiff ℝ N θ →
+      tsupport θ ⊆ Set.Icc α β → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (CHM : ℝ≥0)
+      (mult : (ℝ → ℂ) → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsNSFTrace M τ → HasMikhlinCalculus M τ r N CHM mult →
+      ∀ (n : ℕ) (κ : Fin n → ℝ) (Ψ : Fin n → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      (∀ i, 0 < κ i) → (∀ i j, i < j → a * κ i ≤ κ j) →
+      (∀ (ε : Fin n → Bool) (z : M.toStarSubalgebra),
+        mult (fun l => ∑ i, (if ε i then (1 : ℂ) else -1) * θ (l / κ i)) z =
+          ∑ i, (if ε i then (1 : ℂ) else -1) • mult (fun l => θ (l / κ i)) z) →
+      (∀ i z, traceGauge τ 2 z < ∞ → traceGauge τ 2 (mult (fun l => θ (l / κ i)) z) < ∞) →
+      (∀ i z, traceGauge τ 2 z < ∞ → traceGauge τ 2 (Ψ i z) < ∞) →
+      (∀ i z, traceGauge τ 2 z < ∞ → mult (fun l => θ (l / κ i)) (Ψ i z) = Ψ i z) →
+      ∀ z : M.toStarSubalgebra, traceGauge τ 2 z < ∞ →
+        capNorm τ r (fun i => mult (fun l => θ (l / κ i)) z) ≤ C * CHM * traceGauge τ r z ∧
+        traceGauge τ r (∑ i, Ψ i z) ≤ C * CHM * capNorm τ r (fun i => Ψ i z)
+
+/-! ## Truncated `L^p` bound (`GSSpectral/Operator/LpBound.lean`; content.tex: `CLP:sq`,
+`CLP:pieces`) -/
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.capNorm_le_of_oneScale :
+    ∀ t : ℝ≥0, 1 < t → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsNSFTrace M τ → IsJXSemigroup M τ T →
+      ∀ (n : ℕ) (z a : Fin n → M.toStarSubalgebra) (Q : ℝ≥0),
+      (∀ i, traceGauge τ 2 (a i) < ∞) →
+      (∀ i, ∀ b : M.toStarSubalgebra, 0 ≤ b → τ b < ∞ →
+        τ (CFC.sqrt b * (star (a i) * a i) * CFC.sqrt b) ≤
+          Q ^ 2 * ⨆ s, τ (CFC.sqrt (star (z i) * z i) * T s b * CFC.sqrt (star (z i) * z i))) →
+      (∀ i, ∀ b : M.toStarSubalgebra, 0 ≤ b → τ b < ∞ →
+        τ (CFC.sqrt b * (a i * star (a i)) * CFC.sqrt b) ≤
+          Q ^ 2 * ⨆ s, τ (CFC.sqrt (z i * star (z i)) * T s b * CFC.sqrt (z i * star (z i)))) →
+      capNorm τ (2 * t) a ≤ C * Q * capNorm τ (2 * t) z
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.traceGauge_sum_pieces_le :
+    ∀ t : ℝ≥0, 1 < t → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsNSFTrace M τ → IsJXSemigroup M τ T →
+      ∀ (n : ℕ) (Θ S : Fin n → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (K Q : ℝ≥0),
+      (∀ i x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (Θ i x) < ∞) →
+      (∀ i x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (S i x) < ∞) →
+      (∀ i x, traceGauge τ 2 x < ∞ → Θ i (S i x) = S i x) →
+      (∀ i x, traceGauge τ 2 x < ∞ → S i (Θ i x) = S i x) →
+      (∀ (ε : Fin n → Bool) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+        traceGauge τ (2 * t) (∑ i, (if ε i then (1 : ℂ) else -1) • Θ i x) ≤
+          K * traceGauge τ (2 * t) x) →
+      (∀ i, ∀ x b : M.toStarSubalgebra, traceGauge τ 2 x < ∞ → 0 ≤ b → τ b < ∞ →
+        τ (CFC.sqrt b * (star (S i x) * S i x) * CFC.sqrt b) ≤
+          Q ^ 2 * ⨆ s, τ (CFC.sqrt (star x * x) * T s b * CFC.sqrt (star x * x))) →
+      (∀ i, ∀ x b : M.toStarSubalgebra, traceGauge τ 2 x < ∞ → 0 ≤ b → τ b < ∞ →
+        τ (CFC.sqrt b * (S i x * star (S i x)) * CFC.sqrt b) ≤
+          Q ^ 2 * ⨆ s, τ (CFC.sqrt (x * star x) * T s b * CFC.sqrt (x * star x))) →
+      ∀ x : M.toStarSubalgebra, traceGauge τ 2 x < ∞ →
+        traceGauge τ (2 * t) (∑ i, S i x) ≤ C * K ^ 2 * Q * traceGauge τ (2 * t) x
+
+/-! ## One-scale estimate and truncated Main Theorem (`GSSpectral/Operator/OneScale.lean`,
+`OneScaleBound.lean`, `QuadraticForm.lean`, `MainBound.lean`; content.tex: `S:concreteOS`) -/
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.linearMap_star_mul_eq_corr :
+    ∀ {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+      {H' : Type v} [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
+      {M : VonNeumannAlgebra H} {τ : M.toStarSubalgebra → ℝ≥0∞} {M' : VonNeumannAlgebra H'}
+      {τ' : M'.toStarSubalgebra → ℝ≥0∞}
+      {hτ : IsTrace τ} {hτ' : IsTrace τ'}
+    (Φ : FourierPair M τ M' τ' hτ hτ') (B : domain τ')
+    (S : M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (_ : Φ.IsMultiplier B S) (z y : domain τ),
+      ∃ h : star (Φ.corr z y) * Φ.Finv B ∈ domain τ,
+      hτ.linearMap ⟨star (y : M.toStarSubalgebra) * S z,
+          hτ.mul_mem_domain_right (S z) (star_mem_domain y.2)⟩ =
+        hτ.linearMap ⟨star (Φ.corr z y) * Φ.Finv B, h⟩
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.lorentzGauge_mul_weight_le_maxOrigin :
+    ∀ n s : ℝ≥0, s < n → n < 2 * s → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ → ∀ (V : ℝ≥0), 0 < V →
+      ∀ (D : LengthPVM M τ n V) (ρ : ℝ≥0), 0 < ρ → ∀ z : M.toStarSubalgebra,
+      ((ρ ^ (s : ℝ) : ℝ≥0) : ℝ≥0∞) *
+          lorentzGauge τ (z * D.func (weightSymbol s ρ)) ((n / s : ℝ≥0) : ℝ≥0∞) ∞ ≤
+        C * ((V ^ ((s / n : ℝ) - 1 / 2) : ℝ≥0) : ℝ≥0∞) * maxOrigin D z
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.traceGauge_one_mul_le_lorentzGauge :
+    ∀ {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+      {M : VonNeumannAlgebra H} {τ : M.toStarSubalgebra → ℝ≥0∞}
+      (_ : IsNSFTrace M τ) (r : ℝ≥0) (_ : 1 < r)
+    (a b : M.toStarSubalgebra),
+      traceGauge τ 1 (a * b) ≤
+      lorentzGauge τ a (r : ℝ≥0∞) ∞ * lorentzGauge τ b (r.conjExponent : ℝ≥0∞) 1
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.exists_kernel_lorentzGauge_le :
+    ∀ n s : ℝ≥0, s < n → n < 2 * s → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (H' : Type v) [NormedAddCommGroup H']
+      [InnerProductSpace ℂ H'] [CompleteSpace H'] (M : VonNeumannAlgebra H)
+      (M' : VonNeumannAlgebra H') (τ : M.toStarSubalgebra → ℝ≥0∞)
+      (τ' : M'.toStarSubalgebra → ℝ≥0∞) (hτ : IsNSFTrace M τ) (hτ' : IsNSFTrace M' τ')
+      (Φ : FourierPair M τ M' τ' hτ.1 hτ'.1) (V : ℝ≥0) (D : LengthPVM M τ n V) (ρ : ℝ≥0)
+      (B B' : domain τ'), Φ.IsBessel D s ρ B B' →
+      ∃ K : M.toStarSubalgebra, Φ.Finv B = D.func (weightSymbol s ρ) * K ∧
+        lorentzGauge τ K ((n / s).conjExponent : ℝ≥0∞) 1 ≤
+          C * lorentzGauge τ' (B' : M'.toStarSubalgebra) ((n / s : ℝ≥0) : ℝ≥0∞) 1
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.quadraticForm_le_iSup_semigroup :
+    ∀ n s : ℝ≥0, s < n → n < 2 * s → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (H' : Type v) [NormedAddCommGroup H']
+      [InnerProductSpace ℂ H'] [CompleteSpace H'] (M : VonNeumannAlgebra H)
+      (M' : VonNeumannAlgebra H') (τ : M.toStarSubalgebra → ℝ≥0∞)
+      (τ' : M'.toStarSubalgebra → ℝ≥0∞) (hτ : IsNSFTrace M τ) (hτ' : IsNSFTrace M' τ')
+      (Φ : FourierPair M τ M' τ' hτ.1 hτ'.1) (V : ℝ≥0) (_ : 0 < V) (D : LengthPVM M τ n V)
+      (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (CG CCS κ ρ : ℝ≥0)
+      (B B' : domain τ') (S : M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra), 0 < ρ →
+      Φ.DominatesBalls D T CG → Φ.CorrCauchySchwarz D CCS → Φ.IsBessel D s ρ B B' →
+      lorentzGauge τ' (B' : M'.toStarSubalgebra) ((n / s : ℝ≥0) : ℝ≥0∞) 1 ≤
+        ((κ * ρ ^ (s : ℝ) : ℝ≥0) : ℝ≥0∞) →
+      Φ.IsMultiplier B S →
+      ∀ x b : M.toStarSubalgebra, traceGauge τ 2 x < ∞ → 0 ≤ b → τ b < ∞ →
+        τ (CFC.sqrt b * (star (S x) * S x) * CFC.sqrt b) ≤
+            ((C * κ * V ^ ((s / n : ℝ) - 1 / 2) * NNReal.sqrt (CCS * CG) : ℝ≥0) : ℝ≥0∞) ^ 2 *
+              ⨆ t, τ (CFC.sqrt (star x * x) * T t b * CFC.sqrt (star x * x)) ∧
+        τ (CFC.sqrt b * (S x * star (S x)) * CFC.sqrt b) ≤
+            ((C * κ * V ^ ((s / n : ℝ) - 1 / 2) * NNReal.sqrt (CCS * CG) : ℝ≥0) : ℝ≥0∞) ^ 2 *
+              ⨆ t, τ (CFC.sqrt (x * star x) * T t b * CFC.sqrt (x * star x))
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.traceGauge_sum_pieces_le_of_two_lt :
+    ∀ p n s : ℝ≥0, 2 < p → s < n → n < 2 * s →
+      ∀ (N : ℕ) (θ : ℝ → ℂ) (α β a : ℝ), 0 < α → 1 < a → ContDiff ℝ N θ →
+      tsupport θ ⊆ Set.Icc α β → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (H' : Type v) [NormedAddCommGroup H']
+      [InnerProductSpace ℂ H'] [CompleteSpace H'] (M : VonNeumannAlgebra H)
+      (M' : VonNeumannAlgebra H') (τ : M.toStarSubalgebra → ℝ≥0∞)
+      (τ' : M'.toStarSubalgebra → ℝ≥0∞) (hτ : IsNSFTrace M τ) (hτ' : IsNSFTrace M' τ')
+      (Φ : FourierPair M τ M' τ' hτ.1 hτ'.1) (V : ℝ≥0) (_ : 0 < V) (D : LengthPVM M τ n V)
+      (mult : (ℝ → ℂ) → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra)
+      (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (CHM CG CCS K : ℝ≥0)
+      (A : M'.toStarSubalgebra) (k : ℕ) (κ : Fin k → ℝ) (ρ : Fin k → ℝ≥0)
+      (ϑ ψ : Fin k → domain τ') (S : Fin k → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsBandSystem Φ mult θ a A κ ϑ ψ → HasMikhlinCalculus M τ p N CHM mult →
+      IsJXSemigroup M τ T → Φ.DominatesBalls D T CG → Φ.CorrCauchySchwarz D CCS →
+      IsSmoothAtScales Φ D s K A ρ ψ →
+      (∀ i, Φ.IsMultiplier ⟨(ψ i : M'.toStarSubalgebra) * A,
+        hτ'.1.mul_mem_domain_right A (ψ i).2⟩ (S i)) →
+      ∀ x : M.toStarSubalgebra, traceGauge τ 2 x < ∞ →
+        traceGauge τ p (∑ i, S i x) ≤
+          ((C * CHM ^ 2 * K * V ^ ((s / n : ℝ) - 1 / 2) * NNReal.sqrt (CCS * CG) : ℝ≥0) : ℝ≥0∞) *
+            traceGauge τ p x
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.traceGauge_two_sum_pieces_le :
+    ∀ n s : ℝ≥0, s < n → n < 2 * s →
+      ∀ (N : ℕ) (θ : ℝ → ℂ) (α β a : ℝ), 0 < α → 1 < a → ContDiff ℝ N θ →
+      tsupport θ ⊆ Set.Icc α β → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (H' : Type v) [NormedAddCommGroup H']
+      [InnerProductSpace ℂ H'] [CompleteSpace H'] (M : VonNeumannAlgebra H)
+      (M' : VonNeumannAlgebra H') (τ : M.toStarSubalgebra → ℝ≥0∞)
+      (τ' : M'.toStarSubalgebra → ℝ≥0∞) (hτ : IsNSFTrace M τ) (hτ' : IsNSFTrace M' τ')
+      (Φ : FourierPair M τ M' τ' hτ.1 hτ'.1) (V : ℝ≥0) (_ : 0 < V) (D : LengthPVM M τ n V)
+      (mult : (ℝ → ℂ) → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (CHM K : ℝ≥0)
+      (A : M'.toStarSubalgebra) (k : ℕ) (κ : Fin k → ℝ) (ρ : Fin k → ℝ≥0)
+      (ϑ ψ : Fin k → domain τ') (S : Fin k → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsBandSystem Φ mult θ a A κ ϑ ψ → HasMikhlinCalculus M τ 2 N CHM mult →
+      IsSmoothAtScales Φ D s K A ρ ψ →
+      (∀ i, Φ.IsMultiplier ⟨(ψ i : M'.toStarSubalgebra) * A,
+        hτ'.1.mul_mem_domain_right A (ψ i).2⟩ (S i)) →
+      ∀ x : M.toStarSubalgebra, traceGauge τ 2 x < ∞ →
+        traceGauge τ 2 (∑ i, S i x) ≤
+          ((C * CHM ^ 2 * K * V ^ (s / n : ℝ) : ℝ≥0) : ℝ≥0∞) * traceGauge τ 2 x
+
+open TauCeti GSSpectral.Operator in
+#lock_stmt Operator.traceGauge_sum_pieces_le_of_lt_two :
+    ∀ p n s : ℝ≥0, 1 < p → p < 2 → s < n → n < 2 * s →
+      ∀ (N : ℕ) (θ : ℝ → ℂ) (α β a : ℝ), 0 < α → 1 < a → ContDiff ℝ N θ →
+      tsupport θ ⊆ Set.Icc α β → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (H' : Type v) [NormedAddCommGroup H']
+      [InnerProductSpace ℂ H'] [CompleteSpace H'] (M : VonNeumannAlgebra H)
+      (M' : VonNeumannAlgebra H') (τ : M.toStarSubalgebra → ℝ≥0∞)
+      (τ' : M'.toStarSubalgebra → ℝ≥0∞) (hτ : IsNSFTrace M τ) (hτ' : IsNSFTrace M' τ')
+      (Φ : FourierPair M τ M' τ' hτ.1 hτ'.1) (V : ℝ≥0) (_ : 0 < V) (D : LengthPVM M τ n V)
+      (mult : (ℝ → ℂ) → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra)
+      (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (CHM CG CCS K : ℝ≥0)
+      (A : M'.toStarSubalgebra) (k : ℕ) (κ : Fin k → ℝ) (ρ : Fin k → ℝ≥0)
+      (ϑ ψ : Fin k → domain τ') (S S' : Fin k → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsBandSystem Φ mult θ a A κ ϑ ψ → HasMikhlinCalculus M τ p.conjExponent N CHM mult →
+      IsJXSemigroup M τ T → Φ.DominatesBalls D T CG → Φ.CorrCauchySchwarz D CCS →
+      IsSmoothAtScales Φ D s K (star A) ρ ψ →
+      (∀ i, Φ.IsMultiplier ⟨(ψ i : M'.toStarSubalgebra) * A,
+        hτ'.1.mul_mem_domain_right A (ψ i).2⟩ (S i)) →
+      (∀ i, Φ.IsMultiplier ⟨(ψ i : M'.toStarSubalgebra) * star A,
+        hτ'.1.mul_mem_domain_right (star A) (ψ i).2⟩ (S' i)) →
+      ∀ x : M.toStarSubalgebra, traceGauge τ 2 x < ∞ →
+        traceGauge τ p (∑ i, S i x) ≤
+          ((C * CHM ^ 2 * K * V ^ ((s / n : ℝ) - 1 / 2) * NNReal.sqrt (CCS * CG) : ℝ≥0) : ℝ≥0∞) *
+            traceGauge τ p x
