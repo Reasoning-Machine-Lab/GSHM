@@ -499,3 +499,145 @@ open TauCeti GSSpectral.Operator in
         traceGauge τ p (∑ i, S i x) ≤
           ((C * CHM ^ 2 * K * V ^ ((s / n : ℝ) - 1 / 2) * NNReal.sqrt (CCS * CG) : ℝ≥0) : ℝ≥0∞) *
             traceGauge τ p x
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra in
+#lock_stmt Operator.martingaleTransform_le :
+    ∀ p : ℝ≥0, 1 < p → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ → τ 1 < ∞ →
+      ∀ E : ℕ → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra,
+      (∀ m, IsTraceExpectation M τ (E m)) → (∀ j k, j ≤ k → (E j).comp (E k) = E k) →
+      ∀ (n : ℕ) (c : ℕ → ℂ), (∀ i, ‖c i‖ ≤ 1) → ∀ x : M.toStarSubalgebra,
+      traceGauge τ p (∑ i ∈ Finset.range n, c i • (E i x - E (i + 1) x) + c n • E n x) ≤
+        C * traceGauge τ p x
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra in
+#lock_stmt Operator.finiteTrace_rotaDilation :
+    ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsNSFTrace M τ → τ 1 < ∞ → IsJXSemigroup M τ T → (∀ t, T t 1 = 1) →
+      (∀ t, ∃ Φ : M.toStarSubalgebra →CP M.toStarSubalgebra, ∀ x, Φ x = T t x) →
+      HasRotaDilation M τ T
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra in
+#lock_stmt Operator.traceGauge_interpolation :
+    ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ (p q : ℝ≥0) (θ : ℝ), 2 < q → 0 < θ → θ < 1 → (p : ℝ)⁻¹ = (1 - θ) / 2 + θ / q →
+      ∀ (S : M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (B₀ B₁ : ℝ≥0),
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (S x) ≤ B₀ * traceGauge τ 2 x) →
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ q (S x) ≤ B₁ * traceGauge τ q x) →
+      ∀ x, traceGauge τ 2 x < ∞ →
+        traceGauge τ p (S x) ≤ (B₀ : ℝ≥0∞) ^ (1 - θ) * (B₁ : ℝ≥0∞) ^ θ * traceGauge τ p x
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra in
+#lock_stmt Operator.heatBand_signSum_le_of_finite :
+    ∀ p : ℝ≥0, 1 < p → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsNSFTrace M τ → τ 1 < ∞ → IsJXSemigroup M τ T → (∀ t, T t 1 = 1) →
+      (∀ t, ∃ Φ : M.toStarSubalgebra →CP M.toStarSubalgebra, ∀ x, Φ x = T t x) →
+      ∀ (k₀ : ℤ) (n : ℕ) (ε : Fin n → Bool) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+      traceGauge τ p (∑ i : Fin n, (if ε i then (1 : ℂ) else -1) •
+        (T (4 ^ (k₀ + i)) x - T (4 ^ (k₀ + i + 1)) x)) ≤ C * traceGauge τ p x
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra in
+#lock_stmt Operator.traceGauge_sum_le :
+    ∀ p : ℝ≥0, 2 ≤ p → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ {ι : Type} (s : Finset ι) (y : ι → M.toStarSubalgebra),
+      traceGauge τ p (∑ i ∈ s, y i) ≤ C * ∑ i ∈ s, traceGauge τ p (y i)
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra in
+#lock_stmt Operator.traceGauge_sum_apply_le_capNorm :
+    ∀ p : ℝ≥0, 2 ≤ p → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ (n : ℕ) (D : Fin n → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (K : ℝ≥0),
+      (∀ (ε : Fin n → Bool) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+        traceGauge τ p (∑ i, (if ε i then (1 : ℂ) else -1) • D i x) ≤ K * traceGauge τ p x) →
+      ∀ a : Fin n → M.toStarSubalgebra, (∀ i, traceGauge τ 2 (a i) < ∞) →
+        traceGauge τ p (∑ i, D i (a i)) ≤ C * K * capNorm τ p a
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra in
+#lock_stmt Operator.semigroup_gns :
+    ∀ {H : Type u} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+    (τ : M.toStarSubalgebra → ℝ≥0∞) (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra)
+    (hτ : IsNSFTrace M τ) (hT : IsJXSemigroup M τ T),
+    ∃ U : ℝ≥0 → (hτ.1.GNS →L[ℂ] hτ.1.GNS),
+      (∀ t (x : hτ.1.sqIntegrableSubmodule), ∃ h : T t x ∈ hτ.1.sqIntegrableSubmodule,
+        U t (hτ.1.toGNS x) = hτ.1.toGNS ⟨T t x, h⟩) ∧
+      (∀ s t, U (s + t) = U s * U t) ∧ (∀ t, star (U t) = U t) ∧ ∀ t, ‖U t‖ ≤ 1
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra in
+#lock_stmt Operator.heatBand_multiplier_le_of_two_lt :
+    ∀ p : ℝ≥0, 2 < p → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra)
+      (A : M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (K Q : ℝ≥0),
+      IsNSFTrace M τ → IsJXSemigroup M τ T →
+      -- signs do not matter at the exponent `2p` (Step 1)
+      (∀ (k₀ : ℤ) (n : ℕ) (ε : Fin n → Bool) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+        traceGauge τ (2 * p) (∑ i : Fin n, (if ε i then (1 : ℂ) else -1) •
+          (T (4 ^ (k₀ + i)) x - T (4 ^ (k₀ + i + 1)) x)) ≤ K * traceGauge τ (2 * p) x) →
+      -- `A` commutes with the semigroup and is bounded on `L²`
+      (∀ t x, traceGauge τ 2 x < ∞ → A (T t x) = T t (A x)) →
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (A x) ≤ Q * traceGauge τ 2 x) →
+      -- one scale (Step 3): columns, then rows
+      (∀ (k : ℤ) (z b : M.toStarSubalgebra), traceGauge τ 2 z < ∞ → 0 ≤ b → τ b < ∞ →
+        τ (CFC.sqrt b * (star (T (4 ^ k) (A z) - T (4 ^ (k + 1)) (A z)) *
+            (T (4 ^ k) (A z) - T (4 ^ (k + 1)) (A z))) * CFC.sqrt b) ≤
+          Q ^ 2 * ⨆ s, τ (CFC.sqrt (star z * z) * T s b * CFC.sqrt (star z * z))) →
+      (∀ (k : ℤ) (z b : M.toStarSubalgebra), traceGauge τ 2 z < ∞ → 0 ≤ b → τ b < ∞ →
+        τ (CFC.sqrt b * ((T (4 ^ k) (A z) - T (4 ^ (k + 1)) (A z)) *
+            star (T (4 ^ k) (A z) - T (4 ^ (k + 1)) (A z))) * CFC.sqrt b) ≤
+          Q ^ 2 * ⨆ s, τ (CFC.sqrt (z * star z) * T s b * CFC.sqrt (z * star z))) →
+      ∀ (N : ℕ) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+        traceGauge τ p (((T (4 ^ (-N : ℤ)) - T (4 ^ (N + 1 : ℤ))) ^ 3) (A x)) ≤
+          C * (K + 1) ^ 2 * Q * traceGauge τ p x
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra in
+#lock_stmt Operator.heatBand_multiplier_le_of_lt_two :
+    ∀ p : ℝ≥0, 1 < p → p < 2 → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra)
+      (A A' : M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (K Q : ℝ≥0)
+      (hτ : IsNSFTrace M τ), IsJXSemigroup M τ T →
+      -- `A'` is the adjoint of `A` on `L²`
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (A x) < ∞) →
+      (∀ x y, traceGauge τ 2 x < ∞ → traceGauge τ 2 y < ∞ →
+        ∀ (h : star y * A x ∈ domain τ) (h' : star (A' y) * x ∈ domain τ),
+        hτ.1.linearMap ⟨_, h⟩ = hτ.1.linearMap ⟨_, h'⟩) →
+      -- signs do not matter at the exponent `2p'` (Step 1)
+      (∀ (k₀ : ℤ) (n : ℕ) (ε : Fin n → Bool) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+        traceGauge τ (2 * p.conjExponent) (∑ i : Fin n, (if ε i then (1 : ℂ) else -1) •
+          (T (4 ^ (k₀ + i)) x - T (4 ^ (k₀ + i + 1)) x)) ≤
+            K * traceGauge τ (2 * p.conjExponent) x) →
+      -- `A'` commutes with the semigroup and is bounded on `L²`
+      (∀ t x, traceGauge τ 2 x < ∞ → A' (T t x) = T t (A' x)) →
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (A' x) ≤ Q * traceGauge τ 2 x) →
+      -- one scale (Step 3): columns, then rows
+      (∀ (k : ℤ) (z b : M.toStarSubalgebra), traceGauge τ 2 z < ∞ → 0 ≤ b → τ b < ∞ →
+        τ (CFC.sqrt b * (star (T (4 ^ k) (A' z) - T (4 ^ (k + 1)) (A' z)) *
+            (T (4 ^ k) (A' z) - T (4 ^ (k + 1)) (A' z))) * CFC.sqrt b) ≤
+          Q ^ 2 * ⨆ s, τ (CFC.sqrt (star z * z) * T s b * CFC.sqrt (star z * z))) →
+      (∀ (k : ℤ) (z b : M.toStarSubalgebra), traceGauge τ 2 z < ∞ → 0 ≤ b → τ b < ∞ →
+        τ (CFC.sqrt b * ((T (4 ^ k) (A' z) - T (4 ^ (k + 1)) (A' z)) *
+            star (T (4 ^ k) (A' z) - T (4 ^ (k + 1)) (A' z))) * CFC.sqrt b) ≤
+          Q ^ 2 * ⨆ s, τ (CFC.sqrt (z * star z) * T s b * CFC.sqrt (z * star z))) →
+      ∀ (N : ℕ) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+        traceGauge τ p (((T (4 ^ (-N : ℤ)) - T (4 ^ (N + 1 : ℤ))) ^ 3) (A x)) ≤
+          C * (K + 1) ^ 2 * Q * traceGauge τ p x

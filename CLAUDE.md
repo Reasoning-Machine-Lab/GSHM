@@ -130,3 +130,17 @@ The hooks in `.claude/settings.json` enforce the rules above. Do not work around
 - **`Scratch/`** is exempt: `sorry` is allowed there (§7).
 
 **Unlocking (user only).** To add or change a statement, a definition or an approved axiom, the agent proposes the exact text and waits. The user then runs `touch .claude/UNLOCK` in their own terminal, which unlocks the files for 60 minutes; `rm .claude/UNLOCK` locks them again. `.claude/` stays locked throughout; the user edits it by hand. A new or changed definition also needs its entry in `fingerprints` in `Tests/Verify.lean`; the build error prints the entry to paste.
+
+---
+
+## 10. Mathematical Prose
+
+Applies to every `.tex` file and every mathematical text written for readers. Details and examples: `docs/PROSE_STYLE.md`.
+
+- **Never** mention Lean tactics, variable names from code, or Mathlib lemma names in prose.
+- **Never** narrate mechanical algebra ("rearranging terms", "applying transitivity"). State the conclusion.
+- **Never** use filler ("crucially", "delve", "notably", "moreover", "it is worth noting", "straightforwardly").
+- State the key insight of each step first, then justify it in 1–2 sentences.
+- Use the notation of `blueprint/src/content.tex`; do not invent symbols.
+- Paragraphs have at most 5 sentences. Omit steps that a graduate mathematician can verify mentally.
+- Names of Lean theorems appear only in `\lean{}` tags and in a Lean correspondence table.

@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 
 OUT=docs/VERIFICATION.md
 # Approved external axioms (CLAUDE.md §1.4). Adding a name here requires explicit approval.
-EXTERNAL='GSSpectral.Operator.khintchine_capNorm_le_radMoment|GSSpectral.Operator.radMoment_le_khintchine_capNorm|GSSpectral.Operator.maximalErgodic_dual|GSSpectral.Operator.lorentz_hausdorffYoung|GSSpectral.Operator.singVal_star|GSSpectral.Operator.singVal_add_le|GSSpectral.Operator.lintegral_singVal_rpow|GSSpectral.Operator.traceGauge_one_mul_le_lintegral_singVal'
+EXTERNAL='GSSpectral.Operator.khintchine_capNorm_le_radMoment|GSSpectral.Operator.radMoment_le_khintchine_capNorm|GSSpectral.Operator.maximalErgodic_dual|GSSpectral.Operator.lorentz_hausdorffYoung|GSSpectral.Operator.singVal_star|GSSpectral.Operator.singVal_add_le|GSSpectral.Operator.lintegral_singVal_rpow|GSSpectral.Operator.traceGauge_one_mul_le_lintegral_singVal|GSSpectral.Operator.martingaleTransform_le|GSSpectral.Operator.finiteTrace_rotaDilation|GSSpectral.Operator.traceGauge_interpolation'
 ALLOWED="propext|Classical.choice|Quot.sound|$EXTERNAL"
 fail=0
 
@@ -36,7 +36,7 @@ src_hits=$( { grep -rnwE 'sorry|admit' --include='*.lean' GSSpectral GSSpectral.
   grep -rnwE 'axiom' --include='*.lean' GSSpectral GSSpectral.lean | grep -v '^GSSpectral/External.lean:'; } |
   grep -v '#print axioms' | grep -vE '^\S+:[0-9]+:\s*(--|/-|\*)' || true)
 ext_decls=$(grep -cE '^axiom ' GSSpectral/External.lean || true)
-[[ "$ext_decls" != 8 ]] && fail=1
+[[ "$ext_decls" != 11 ]] && fail=1
 [[ -n "$src_hits" ]] && fail=1
 
 if checker_out=$(lake env leanchecker $modules 2>&1); then checker=PASS; else checker=FAIL; fail=1; fi
@@ -53,7 +53,7 @@ if checker_out=$(lake env leanchecker $modules 2>&1); then checker=PASS; else ch
   echo "| Mathlib | \`$mathlib_rev\` (pinned in \`lake-manifest.json\`) |"
   echo "| Generated | $(date -u +%Y-%m-%dT%H:%MZ) |"
   echo "| Allowed axioms | \`propext\`, \`Classical.choice\`, \`Quot.sound\`; external (\`GSSpectral/External.lean\`): \`${EXTERNAL//|/\`, \`}\` |"
-  echo "| External axioms declared | $ext_decls (expected 8) |"
+  echo "| External axioms declared | $ext_decls (expected 11) |"
   echo "| Non-standard axioms used | ${bad_axioms:-none} |"
   echo "| \`sorry\`/\`admit\`, or \`axiom\` outside External.lean | $([[ -z "$src_hits" ]] && echo none || echo FOUND) |"
   echo "| Kernel replay (\`leanchecker\`) | $checker |"
@@ -68,7 +68,7 @@ if checker_out=$(lake env leanchecker $modules 2>&1); then checker=PASS; else ch
   echo "explicitly stated hypotheses. \`GSSpectral/Classical\`: GS Lemma 2.1 is proved from Mathlib;"
   echo "GS Theorem 2.2 is a deduction from the fields of \`GSData\`. \`GSSpectral/External.lean\` states the"
   echo "approved results from the literature as axioms (noncommutative Khintchine for r ≥ 2, Junge–Xu,"
-  echo "Lorentz Hausdorff–Young, Fack–Kosaki singular values) over the concrete objects of \`GSSpectral/Operator/Setting.lean\`; each"
+  echo "Lorentz Hausdorff–Young, Fack–Kosaki singular values, Pisier–Xu martingale transforms, Rota dilation, interpolation) over the concrete objects of \`GSSpectral/Operator/Setting.lean\`; each"
   echo "docstring gives its source. A result depends on one of them only if \`#print axioms\` lists it."
   echo "\`GSSpectral/Operator\`: the truncated Main Theorem over concrete von Neumann algebras is proved from"
   echo "these axioms and from hypotheses (a)–(d) and the smoothness of the symbol, which are assumptions."

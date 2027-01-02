@@ -13,6 +13,7 @@ import GSSpectral.Operator.OneScale
 import GSSpectral.Operator.OneScaleBound
 import GSSpectral.Operator.QuadraticForm
 import GSSpectral.Operator.MainBound
+import GSSpectral.Operator.HeatBands
 
 /-! Axiom audit: every result below should depend only on `propext`, `Classical.choice`
 and `Quot.sound`, and on the approved external axioms of `GSSpectral/External.lean` (listed before
@@ -70,3 +71,12 @@ the results of `Operator/`, which use them). All other analytic inputs are expli
 #print axioms GSSpectral.Operator.traceGauge_sum_pieces_le_of_two_lt
 #print axioms GSSpectral.Operator.traceGauge_two_sum_pieces_le
 #print axioms GSSpectral.Operator.traceGauge_sum_pieces_le_of_lt_two
+#print axioms GSSpectral.Operator.martingaleTransform_le
+#print axioms GSSpectral.Operator.finiteTrace_rotaDilation
+#print axioms GSSpectral.Operator.traceGauge_interpolation
+#print axioms GSSpectral.Operator.heatBand_signSum_le_of_finite
+#print axioms GSSpectral.Operator.traceGauge_sum_le
+#print axioms GSSpectral.Operator.traceGauge_sum_apply_le_capNorm
+#print axioms GSSpectral.Operator.semigroup_gns
+#print axioms GSSpectral.Operator.heatBand_multiplier_le_of_two_lt
+#print axioms GSSpectral.Operator.heatBand_multiplier_le_of_lt_two

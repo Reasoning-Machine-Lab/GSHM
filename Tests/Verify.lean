@@ -39,7 +39,10 @@ def externalAxioms : List Name := [
   ``Operator.singVal_star,
   ``Operator.singVal_add_le,
   ``Operator.lintegral_singVal_rpow,
-  ``Operator.traceGauge_one_mul_le_lintegral_singVal]
+  ``Operator.traceGauge_one_mul_le_lintegral_singVal,
+  ``Operator.martingaleTransform_le,
+  ``Operator.finiteTrace_rotaDilation,
+  ``Operator.traceGauge_interpolation]
 
 /-- The approved definitions and structures, with their fingerprints. -/
 def fingerprints : List (Name × UInt64) := [

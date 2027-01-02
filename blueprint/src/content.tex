@@ -104,7 +104,7 @@ base points, Minkowski's inequality & Cauchy--Schwarz for correlations & Hypothe
 
 \paragraph{Formalisation.} A Lean~4 development based on Mathlib accompanies the text. It proves the elementary lemmas: the reproducing identity, almost orthogonality, the weight comparison, and the exponent and power-mean inequalities. It also checks the deduction of the Littlewood--Paley bounds (Theorems~\ref{T:LPup} and~\ref{T:LPlowdir}) from the Rademacher property and the Khintchine inequalities, which enter as fields of structures. Besides Lean's own axioms, eight statements from the literature are external axioms over concrete operator objects (Appendix~\ref{S:lean}): the noncommutative Khintchine inequalities for $r\ge2$ (two), the Junge--Xu maximal inequality, Hausdorff--Young in Lorentz spaces, and four properties of singular values due to Fack and Kosaki. The truncated Littlewood--Paley inequalities for $r\ge2$ are proved in Lean over these objects from the Mikhlin calculus, the Khintchine inequalities and the Junge--Xu inequality, and the truncated Main Theorem for $1<p<\infty$ is proved from the external axioms and from hypotheses (a)--(d) (Subsections~\ref{S:concreteLP} and~\ref{S:concreteOS}); no other result checked so far depends on the external axioms. The repository also formalizes an earlier argument along the classical route, which this text no longer uses. The Main Theorem is proved on paper. Section~\ref{S:status} and Appendix~\ref{S:lean} give the details.
 
-\paragraph{Organisation.} Section~\ref{S:B} sets up the Fourier structure: the two algebras and the Fourier transform between them, the abelian subalgebra and its functional calculus, and the length operator with its ball projections and the Lorentz spaces. Section~\ref{S:maxi} develops the maximal inequalities: the maximal operator at the origin, Lemma~2.1 of \cite{GS} at the origin, the majorant given by the maximal ergodic theorem, and the Fefferman--Stein substitute. Section~\ref{S:LPtheory} develops the spectral Littlewood--Paley theory and all the machinery built on it: the decomposition and the scale, the scale decomposition of the multiplier, the square-function norms, the generator and its Mikhlin calculus, the Khintchine inequalities and the Littlewood--Paley bounds (Theorem~C), the one-scale estimate, the square functions of the pieces of $Ax$, and the $L^p$ bound. Section~\ref{S:main} derives the Main Theorem from conditions (a)--(d) and discusses the examples. Section~\ref{S:open} lists the open problems, and Section~\ref{S:status} is a status table. The appendices contain the glossary of notation (Appendix~\ref{S:glossary}), the Lean correspondence, a comparison with \cite{GS} step by step, and material that the proofs do not need, including the matrix-valued example. Steps of \cite{GS} are cited by the nodes \texttt{GS:\dots} of the companion \emph{Classical reference} (\texttt{classical.tex}).
+\paragraph{Organisation.} Section~\ref{S:B} sets up the Fourier structure: the two algebras and the Fourier transform between them, the abelian subalgebra and its functional calculus, and the length operator with its ball projections and the Lorentz spaces. Section~\ref{S:maxi} develops the maximal inequalities: the maximal operator at the origin, Lemma~2.1 of \cite{GS} at the origin, the majorant given by the maximal ergodic theorem, and the Fefferman--Stein substitute. Section~\ref{S:LPtheory} develops the spectral Littlewood--Paley theory and all the machinery built on it: the decomposition and the scale, the scale decomposition of the multiplier, the square-function norms, the generator and its Mikhlin calculus, the Khintchine inequalities and the Littlewood--Paley bounds (Theorem~C), the one-scale estimate, the square functions of the pieces of $Ax$, and the $L^p$ bound. Section~\ref{S:main} derives the Main Theorem from conditions (a)--(d) and discusses the examples. Section~\ref{S:Rn} derives from it the theorem of \cite{GS} on $\Rn$ for $\frac n2<s<n$. Section~\ref{S:open} lists the open problems, and Section~\ref{S:status} is a status table. The appendices contain the glossary of notation (Appendix~\ref{S:glossary}), the Lean correspondence, a comparison with \cite{GS} step by step, and material that the proofs do not need, including the matrix-valued example. Steps of \cite{GS} are cited by the nodes \texttt{GS:\dots} of the companion \emph{Classical reference} (\texttt{classical.tex}).
 
 Each definition, hypothesis and step of the proof is preceded by a short paragraph that says why it is introduced, where it is used on the way to the Main Theorem, and how it compares with the corresponding step of \cite{GS}.
 
@@ -260,6 +260,15 @@ The square-function argument of Subsection~\ref{S:nc} tests against a single pos
 \item[(3)] \emph{Known theorems apply as they stand.} The maximal ergodic theorem of Junge and Xu \cite{JX} holds for every $\tau$-symmetric Markov semigroup on every semifinite von Neumann algebra, and so does the $H^\infty$ functional calculus of Junge, Le~Merdy and Xu \cite{JLMX}.
 \item[(4)] \emph{The alternative.} Filtrations of $\M$ adapted to $\D$ would give the same two inputs, through the noncommutative Burkholder--Gundy inequalities \cite{PX97} and Doob's inequality \cite{Jun}; this route was used for operator-valued functions on $\Rn$ by Mei \cite{Mei}. Fourier structures, such as quantum tori, quantum Euclidean spaces and group von Neumann algebras, do not carry such filtrations in general. The route also needs an almost-orthogonality estimate that on $\Rn$ is a kernel estimate. We do not pursue it.
 \end{enumerate}
+
+\paragraph{Results on noncommutative martingales.} The following results are available for this alternative, and for semigroups that are compressions of conditional expectations. Let $dx_n$ be the differences of a martingale $x$ in $L^p(\M)$.
+\begin{itemize}
+\item \emph{Signs.} For $1<p<\infty$ and all signs $\varepsilon_n$, $\|\sum_n\varepsilon_n\,dx_n\|_p\le c_p\|x\|_p$ for finite martingales, on a semifinite algebra \cite[Theorem~4.3]{Ran}. It is deduced from the weak type $(1,1)$ bound for martingale transforms \cite[Theorem~3.1]{Ran}. For finite algebras and up to the constant it goes back to \cite{PX97}.
+\item \emph{Square functions.} The Burkholder--Gundy inequalities hold on semifinite algebras: \cite[Theorem~3.3]{BC}, with $\Phi(t)=t^p$, covers $1<p<\infty$, $p\ne2$. For $p=2$ they are the orthogonality of the differences.
+\item \emph{Maximal inequality.} For increasing conditional expectations $\mathcal E_n$ and positive $a_n$, $\|\sum_n\mathcal E_n(a_n)\|_p\le c_p\|\sum_na_n\|_p$, $1\le p<\infty$; by duality this gives Doob's inequality \cite[Theorems~0.1 and~0.2]{Jun}.
+\item \emph{Differential subordination.} Extensions from signs to differentially subordinate martingales are in \cite{JRWZ}; they are not used here.
+\end{itemize}
+
 The price is a Mikhlin functional calculus for the generator (Hypothesis~\ref{H:HM}). This is stronger than the $H^\infty$ calculus that \cite{JLMX} provides; whether the semigroup structure implies it is Problem~\ref{P:HM}.
 
 The next hypothesis has two parts. Part~(i), the Markov property, is the common starting point with the cocycle approach of Junge, Mei and Parcet \cite{JMP}: for Fourier multipliers it is a positivity condition of Schoenberg type on $\widehat L$. It is also the setting of the maximal ergodic theorem of Junge and Xu \cite{JX}. Part~(ii), the domination of ball averages, transfers the majorant given by that theorem from the semigroup $H_t$ to the ball averages $\Pi_r$ (Lemma~\ref{L:SGNM}), which are the operators the one-scale estimate produces. It is an addition required by our proof. The proofs of \cite{JMP} use no maximal inequality: their $L^p$ bounds come from semigroup BMO spaces and interpolation, so they need no comparison between ball averages and the semigroup. In our proof the maximal ergodic theorem does the work that the Fefferman--Stein inequality does in \cite{GS}, and part~(ii) is what makes it applicable. Neither part is used for the Littlewood--Paley bounds.
@@ -955,6 +964,121 @@ In general, the domination of ball averages follows from two properties:
 
 On $\Rn$ with a radial cutoff all conditions hold (Remarks~\ref{R:SGex} and~\ref{R:CSRn}) and the condition for $A^*$ coincides with that for $A$ (Remark~\ref{R:Astar}), so the theorem recovers \cite[Theorem~2.2]{GS} for $\frac n2<s<n$. On stratified groups conditions (a)--(c) hold (Remark~\ref{R:SGex}). The argument of Remark~\ref{R:CSRn} for condition~(d) uses only measure-preserving translations and symmetric balls; its adaptation to left translations on the group is left to the companion document.
 
+\section{The Euclidean case: derivation of the theorem of Grafakos and Slav\'ikov\'a}\label{S:Rn}
+
+This section derives \cite[Theorem~2.2]{GS} from the Main Theorem. We fix the dictionary, verify (A1)--(A5) and conditions (a)--(d), identify \eqref{E:K} with the constant of \cite{GS}, and remove the assumption that the cutoff is radial. The derivation is on paper; it is not checked in Lean.
+
+\paragraph{The theorem to be derived.} Let $\widehat f(\xi)=\int_{\Rn}f(x)e^{-2\pi ix\cdot\xi}\,dx$, so that $(I-\Delta)^{s/2}$ is the Fourier multiplier with symbol $(1+4\pi^2|\cdot|^2)^{s/2}$, as in \cite{GS}. Let $\Phi$ be a Schwartz function with $\widehat\Phi$ supported in $\{\frac12<|\xi|<2\}$ and $\sum_{j\in\Z}\widehat\Phi(2^{-j}\xi)=1$ for $\xi\ne0$. It need be neither radial nor positive. For a measurable function $\sigma$ on $\Rn$ put
+\[
+K_\Phi(\sigma)=\sup_{j\in\Z}\big\|(I-\Delta)^{s/2}\big[\widehat\Phi\,\sigma(2^j\cdot)\big]\big\|_{L^{n/s,1}(\Rn)} .
+\]
+The claim is $\|T_\sigma f\|_{L^p(\Rn)}\le C\,K_\Phi(\sigma)\,\|f\|_{L^p(\Rn)}$ for $\frac n2<s<n$ and $1<p<\infty$, where $\widehat{T_\sigma f}=\sigma\widehat f$.
+
+\paragraph{The dictionary.} Choose $\psi\in C^\infty_c((0,\infty))$ with $0\le\psi\le1$, $\sum_{j\in\Z}\psi(4^{-j}\lambda)=1$ for $\lambda>0$, and such that $\psi(4\pi^2|\xi|^2)$ is supported in $\{\frac12<|\xi|<2\}$.
+
+{\small
+\medskip
+\noindent
+\begin{tabular}{|p{0.33\linewidth}|p{0.57\linewidth}|}
+\hline
+\textbf{Main Theorem} & \textbf{On $\Rn$} \\ \hline
+$\M$, $\tau$ & $L^\infty(\Rn)$ in the space variable, $\int\cdot\,dx$; $L^p(\M)=L^p(\Rn)$ \\
+$\Mh=\mathcal Z$, $\tauh$, $X$ & $L^\infty(\Rn)$ in the frequency variable, $\int\cdot\,d\xi$; $X=\Rn$ \\
+$\F$, $\Fi$ & the Fourier transform and its inverse \\
+$\Omega_j$, $T_j$ & $\{2^{j-1}<|\xi|<2^{j+1}\}$, $\ T_j\xi=2^j\xi$ \\
+$\Psi$, $\Psi_j$ & $\Psi(\xi)=\psi(4\pi^2|\xi|^2)$, $\ \Psi_j(\xi)=\Psi(2^{-j}\xi)$ \\
+$\rho_j$ & $2^j$, since $\mu(\Omega_j)=2^{jn}\mu(\Omega_0)$ \\
+$\D$, $E_{[0,r]}$ & multiplication by $2\pi|h|$, and by $\mathbf 1_{\{2\pi|h|\le r\}}$ \\
+$\widehat L$, $L$, $H_t$ & $4\pi^2|\xi|^2$, $\ -\Delta$, the heat semigroup $e^{t\Delta}$ \\
+$A$, $A^*$ & multiplication by $\sigma$ and by $\bar\sigma$; $Af=T_\sigma f$ \\
+$\Pi_rb$ & convolution of $b$ with $r^{-n}\mathbf 1_{\{2\pi|h|\le r\}}$ \\
+$\G(z,y)(h)$ & $\int_{\Rn}y(v)\,\overline{z(v-h)}\,dv$ \\ \hline
+\end{tabular}
+\medskip
+}
+
+\begin{lemma}[The smoothness condition on $\Rn$]\label{L:RnK}
+\uses{D:LP,D:Fourier}
+With this dictionary, \eqref{E:K} equals
+\[
+K_\Psi(\sigma)=\sup_{j\in\Z}\big\|(I-\Delta)^{s/2}\big[\Psi\,\sigma(2^j\cdot)\big]\big\|_{L^{n/s,1}(\Rn)} ,
+\]
+and its value for $A^*$ is the same as for $A$.
+\end{lemma}
+
+\begin{proof}
+Put $m_j=\Psi\,\sigma(2^j\cdot)$. Then $\Ps jA$ is multiplication by $\Psi(2^{-j}\xi)\sigma(\xi)=m_j(2^{-j}\xi)$. The operator $\J^s_{\rho_j}$ acts on functions of $\xi$ as $(I-2^{2j}\Delta)^{s/2}$, and
+\[
+(I-2^{2j}\Delta)^{s/2}\big[m_j(2^{-j}\cdot)\big]=\big[(I-\Delta)^{s/2}m_j\big](2^{-j}\cdot).
+\]
+For a function $g$ on $\Rn$, $\lambda\big(t;g(2^{-j}\cdot)\big)=\lambda(2^{-jn}t;g)$, so the substitution $t=2^{jn}u$ gives
+\[
+\big\|g(2^{-j}\cdot)\big\|_{L^{n/s,1}}=\int_0^\infty\lambda(2^{-jn}t;g)\,t^{\frac sn-1}\,dt=2^{js}\,\|g\|_{L^{n/s,1}} .
+\]
+With $g=(I-\Delta)^{s/2}m_j$, the factor $2^{js}$ cancels $\rho_j^{-s}$. This is the first claim. The function $\Psi$ is real, and $(I-\Delta)^{s/2}$ commutes with complex conjugation because its symbol is real and even. So replacing $\sigma$ by $\bar\sigma$ replaces $(I-\Delta)^{s/2}m_j$ by its conjugate, which has the same norm.
+\end{proof}
+
+\begin{lemma}[Independence of the cutoff]\label{L:Rncut}
+There is $C=C(n,s,\Phi,\Psi)$ with $K_\Psi(\sigma)\le C\,K_\Phi(\sigma)$ for every $\sigma$.
+\end{lemma}
+
+\begin{proof}
+On the support of $\Psi$ only the terms $|i|\le1$ of $\sum_i\widehat\Phi(2^{-i}\xi)=1$ are nonzero. With $w_k=\widehat\Phi\,\sigma(2^k\cdot)$,
+\[
+\Psi(\xi)\,\sigma(2^j\xi)=\sum_{i=-1}^1\Psi(\xi)\,\widehat\Phi(2^{-i}\xi)\,\sigma(2^j\xi)=\sum_{i=-1}^1\Psi(\xi)\,w_{j+i}(2^{-i}\xi).
+\]
+So it suffices that $g\mapsto\Psi\,g(2^{-i}\cdot)$, $|i|\le1$, is bounded in the norm $\|(I-\Delta)^{s/2}g\|_{L^{n/s,1}}$. For $1<r<\infty$ it is bounded in the norm $\|(I-\Delta)^{s/2}g\|_{L^r}$: for even integers $s$ by the Leibniz rule, and for the other $s>0$ by complex interpolation. Equivalently, $(I-\Delta)^{s/2}\circ\big(\Psi\,(\cdot)(2^{-i}\cdot)\big)\circ(I-\Delta)^{-s/2}$ is bounded on $L^r$ for every $1<r<\infty$. Since $1<\frac ns<2$, real interpolation between two such exponents, one on each side of $\frac ns$, gives the bound on $L^{n/s,1}$.
+\end{proof}
+
+\begin{proposition}[The hypotheses hold on $\Rn$]\label{P:Rn}
+\uses{D:Fourier,D:LP,H:gen,H:HM,H:SG,H:CS,L:RnK,L:HY,L:weight}
+Let $\frac n2<s<n$ and $1<p<\infty$, and let $K_\Psi(\sigma)<\infty$. With the dictionary above, (A1)--(A5) and conditions (a)--(d) of Theorem~\ref{C:ncsg} hold. The constants in (a)--(d) do not depend on $\sigma$.
+\end{proposition}
+
+\begin{proof}
+\emph{(A1).} The bounds (i) are the trivial $L^1\to L^\infty$ estimates, (ii) is Fourier inversion, (iii) is Plancherel's theorem, and (iv) is the definition of a Fourier multiplier. Here $\F$ and $\Fi$ are taken on $L^1\cap L^\infty$ and extended to $L^2$, as in the correction to Definition~\ref{D:Fourier} in Subsection~\ref{S:concreteOS}.
+
+\emph{(A2), (A4).} The annuli satisfy $\Omega_i\cap\Omega_k=\emptyset$ for $|i-k|\ge2$ and $T_j^{-1}(\Omega_j)=\Omega_0$. The $\Psi_j$ sum to $1$ off the origin by the choice of $\psi$. Each $T_j$ is a bijection, and $\mu(\Omega_j)=2^{jn}\mu(\Omega_0)<\infty$. The Radon--Nikod\'ym derivatives of $T_j$ are the constants $2^{\pm jn}$: they are bounded for each $j$, but not uniformly in $j$. Definition~\ref{D:LP} must be read in this sense on $\Rn$. The proofs use only that $T_j$ is a measurable bijection and that $\mu(\Omega_j)<\infty$.
+
+\emph{(A3).} Since $\Mh$ is abelian, $A$ is decomposable. It remains to see that $\sigma$ is bounded. Let $m_j$ be as in Lemma~\ref{L:RnK} and $k_j=\Fi[m_j]$. Lemmas~\ref{L:HY} and~\ref{L:weight} give, as in the proof of Lemma~\ref{L:kernel}, $\|(1+2\pi|\cdot|)^sk_j\|_{L^{(n/s)',1}}\le CK_\Psi(\sigma)$. Since $(1+2\pi|\cdot|)^{-s}\in L^{n/s,\infty}$, H\"older's inequality in Lorentz spaces gives
+\[
+\|m_j\|_\infty\le\|k_j\|_{L^1}\le C\,K_\Psi(\sigma).
+\]
+For $\xi\ne0$, at most two terms of $\sigma(\xi)=\sum_jm_j(2^{-j}\xi)$ are nonzero. Hence $\|\sigma\|_\infty\le2C\,K_\Psi(\sigma)$, and $A$ is bounded on $L^2(\Rn)$.
+
+\emph{(A5).} $\tau(E_{[0,R]})=\big|\{2\pi|h|\le R\}\big|=C_{\rm vol}R^n$ with $C_{\rm vol}=(2\pi)^{-n}|B(0,1)|$.
+
+\emph{(a).} Put $\kappa_j=4^j$, $a=4$ and $\theta(\lambda)=\psi(4\lambda)+\psi(\lambda)+\psi(\lambda/4)$. Since $\Psi_j(\xi)=\psi(4^{-j}\,4\pi^2|\xi|^2)$,
+\[
+\Theta_j(\xi)=\Psi_{j-1}(\xi)+\Psi_j(\xi)+\Psi_{j+1}(\xi)=\theta\big(4^{-j}\,4\pi^2|\xi|^2\big),
+\]
+that is, $\Th j=\theta(\kappa_j^{-1}\widehat L)$. The kernel of $\widehat L$ is trivial because $\{0\}$ is a null set.
+
+\emph{(b).} The symbol of $m(L)$ is $m(4\pi^2|\xi|^2)$. By the chain rule, $|\xi|^{|\alpha|}\,|\partial^\alpha_\xi m(4\pi^2|\xi|^2)|\le C_n\|m\|_{{\rm Mik},N}$ for $|\alpha|\le N=\lfloor\frac n2\rfloor+1$. This is the hypothesis of Mikhlin's multiplier theorem \cite{Mik,Hor}, which gives (b) for every exponent in $(1,\infty)$.
+
+\emph{(c).} $H_t$ is convolution with the heat kernel $h_t(x)=(4\pi t)^{-n/2}e^{-|x|^2/4t}$, a positive, even function of integral $1$. So $H_t$ is normal, unital, positive and symmetric on $L^\infty(\Rn)$, and it is completely positive because $\M$ is commutative. For the domination take $t=\varphi(r)=r^2/4\pi^2$. If $2\pi|h|\le r$, then $|h|^2\le t$, so
+\[
+h_t(h)\ge(4\pi t)^{-n/2}e^{-1/4}=\pi^{n/2}e^{-1/4}\,r^{-n}.
+\]
+Hence $r^{-n}\mathbf 1_{\{2\pi|h|\le r\}}\le C_{\rm G}\,h_{\varphi(r)}$ with $C_{\rm G}=e^{1/4}\pi^{-n/2}$. Convolution with $b\ge0$ gives $0\le\Pi_rb\le C_{\rm G}H_{\varphi(r)}b$.
+
+\emph{(d).} This is Remark~\ref{R:CSRn}, with $C_{\rm CS}=1$.
+\end{proof}
+
+\begin{corollary}[The theorem of Grafakos and Slav\'ikov\'a for $\frac n2<s<n$]\label{C:Rn}
+\uses{C:ncsg,P:Rn,L:RnK,L:Rncut}
+Let $\frac n2<s<n$, $1<p<\infty$, and let $\Phi$ be as above. There is $C=C(n,s,p,\Phi)$ such that for every $\sigma$ with $K_\Phi(\sigma)<\infty$ and every $f\in L^2\cap L^p(\Rn)$,
+\[
+\|T_\sigma f\|_{L^p(\Rn)}\le C\,\sup_{j\in\Z}\big\|(I-\Delta)^{s/2}\big[\widehat\Phi\,\sigma(2^j\cdot)\big]\big\|_{L^{n/s,1}(\Rn)}\,\|f\|_{L^p(\Rn)} .
+\]
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{L:Rncut}, $K_\Psi(\sigma)\le CK_\Phi(\sigma)<\infty$. By Proposition~\ref{P:Rn} the Main Theorem applies. By Lemma~\ref{L:RnK} the supremum on its right side is $K_\Psi(\sigma)$, both for $A$ (used when $p\ge2$) and for $A^*$ (used when $p<2$). Hence $\|T_\sigma f\|_p\le C\,K_\Psi(\sigma)\|f\|_p\le C\,K_\Phi(\sigma)\|f\|_p$.
+\end{proof}
+
+\paragraph{What the derivation does and does not give.} Corollary~\ref{C:Rn} is \cite[Theorem~2.2]{GS}. It is not independent of the classical theory, since condition~(b) is Mikhlin's theorem. The full theorem of \cite{GS} covers $0<s<n$ and $|\frac1p-\frac12|<\frac sn$. The Main Theorem does not give the range $s\le\frac n2$. On $\Rn$ that range follows from Corollary~\ref{C:Rn} by the interpolation theorem of \cite{GS}, which has no counterpart in this text.
+
 \section{Open problems}\label{S:open}
 
 Beyond (A1)--(A5), the Main Theorem rests on conditions (a)--(d), that is, Hypotheses~\ref{H:gen}, \ref{H:HM}, \ref{H:SG} and~\ref{H:CS}. Hypotheses~\ref{H:gen} and~\ref{H:SG} are structural assumptions, verified in the examples. The other two are open for general noncommutative Fourier structures.
@@ -1012,7 +1136,7 @@ Theorem~\ref{C:ncsg} & yes, under Hypotheses~\ref{H:gen}, \ref{H:HM}, \ref{H:SG}
 }
 
 \medskip
-No result whose analytic input is a Lean input is marked as formalized: Theorems~\ref{T:LPup} and~\ref{T:LPlowdir} are checked in Lean only as deductions. ``External axiom'' means that the cited statement, restricted to bounded elements, is an axiom in \texttt{GSSpectral/External.lean} (Subsection~\ref{S:external}).
+The Euclidean case (Section~\ref{S:Rn}) is proved in this text, citing \cite{Mik,Hor} for condition~(b); it is not checked in Lean. No result whose analytic input is a Lean input is marked as formalized: Theorems~\ref{T:LPup} and~\ref{T:LPlowdir} are checked in Lean only as deductions. ``External axiom'' means that the cited statement, restricted to bounded elements, is an axiom in \texttt{GSSpectral/External.lean} (Subsection~\ref{S:external}).
 
 \appendix
 
@@ -1534,6 +1658,7 @@ So in this Fourier structure the classical chain cannot be closed for $p>2$, wha
 
 \begin{thebibliography}{DOS02}
 \bibitem[ART25]{ART} R.~Akylzhanov, M.~Ruzhansky and K.~Tulenov, \emph{H\"ormander--Mikhlin type theorem on non-commutative spaces}, arXiv:2503.01240 (2025).
+\bibitem[BC15]{BC} T.~N.~Bekjan and Z.~Chen, \emph{Noncommutative martingale inequalities associated with convex functions}, arXiv:1509.05242 (2015).
 \bibitem[BL76]{BL} J.~Bergh and J.~L\"ofstr\"om, \emph{Interpolation Spaces. An Introduction}, Grundlehren der mathematischen Wissenschaften \textbf{223}, Springer, Berlin, 1976.
 \bibitem[CT77]{CT} A.~P.~Calder\'on and A.~Torchinsky, \emph{Parabolic maximal functions associated with a distribution, II}, Adv.\ Math.\ \textbf{24} (1977), 101--171.
 \bibitem[CXY13]{CXY} Z.~Chen, Q.~Xu and Z.~Yin, \emph{Harmonic analysis on quantum tori}, Comm.\ Math.\ Phys.\ (2013), doi:10.1007/s00220-013-1745-7; arXiv:1206.3358.
@@ -1545,6 +1670,7 @@ So in this Fourier structure the classical chain cannot be closed for $p>2$, wha
 \bibitem[H\"or60]{Hor} L.~H\"ormander, \emph{Estimates for translation invariant operators in $L^p$ spaces}, Acta Math.\ \textbf{104} (1960), 93--140.
 \bibitem[JLX06]{JLMX} M.~Junge, C.~Le~Merdy and Q.~Xu, \emph{$H^\infty$ functional calculus and square functions on noncommutative $L^p$-spaces}, Ast\'erisque \textbf{305} (2006).
 \bibitem[JMP10]{JMP} M.~Junge, T.~Mei and J.~Parcet, \emph{Smooth Fourier multipliers on group von Neumann algebras}, arXiv:1010.5320.
+\bibitem[JRWZ19]{JRWZ} Y.~Jiao, N.~Randrianantoanina, L.~Wu and D.~Zhou, \emph{Square functions for noncommutative differentially subordinate martingales}, arXiv:1901.08752 (2019).
 \bibitem[Jun02]{Jun} M.~Junge, \emph{Doob's inequality for non-commutative martingales}, J.\ Reine Angew.\ Math.\ \textbf{549} (2002), 149--190.
 \bibitem[JX07]{JX} M.~Junge and Q.~Xu, \emph{Noncommutative maximal ergodic theorems}, J.\ Amer.\ Math.\ Soc.\ \textbf{20} (2007), 385--439.
 \bibitem[LP91]{LPP} F.~Lust-Piquard and G.~Pisier, \emph{Non commutative Khintchine and Paley inequalities}, Ark.\ Mat.\ \textbf{29} (1991), 241--260.
@@ -1555,5 +1681,6 @@ So in this Fourier structure the classical chain cannot be closed for $p>2$, wha
 \bibitem[Par09]{Par} J.~Parcet, \emph{Pseudo-localization of singular integrals and noncommutative Calder\'on--Zygmund theory}, J.\ Funct.\ Anal.\ \textbf{256} (2009), 509--593.
 \bibitem[PX97]{PX97} G.~Pisier and Q.~Xu, \emph{Non-commutative martingale inequalities}, Comm.\ Math.\ Phys.\ \textbf{189} (1997), 667--698.
 \bibitem[PX03]{PX} G.~Pisier and Q.~Xu, \emph{Non-commutative $L^p$-spaces}, in: Handbook of the Geometry of Banach Spaces, Vol.~2, North-Holland, Amsterdam, 2003, 1459--1517.
+\bibitem[Ran02]{Ran} N.~Randrianantoanina, \emph{Non-commutative martingale transforms}, J.\ Funct.\ Anal.\ \textbf{194} (2002), 181--212; arXiv:math/0111264.
 \end{thebibliography}
 

@@ -16,4 +16,5 @@ import GSSpectral.Operator.OneScale
 import GSSpectral.Operator.OneScaleBound
 import GSSpectral.Operator.QuadraticForm
 import GSSpectral.Operator.MainBound
+import GSSpectral.Operator.HeatBands
 import GSSpectral.Audit
