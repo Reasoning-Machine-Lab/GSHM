@@ -4,6 +4,7 @@ import GSSpectral.Skeleton.Endpoint
 import GSSpectral.Skeleton.Correlation
 import GSSpectral.Skeleton.LittlewoodPaley
 import GSSpectral.Skeleton.SchwarzDomination
+import GSSpectral.LittlewoodPaley
 import GSSpectral.Classical.Lemma21
 import GSSpectral.Classical.Endpoint
 import GSSpectral.External
@@ -14,6 +15,8 @@ import GSSpectral.Operator.OneScaleBound
 import GSSpectral.Operator.QuadraticForm
 import GSSpectral.Operator.MainBound
 import GSSpectral.Operator.HeatBands
+import GSSpectral.Operator.SignBound
+import GSSpectral.Operator.KernelMain
 
 /-! Axiom audit: every result below should depend only on `propext`, `Classical.choice`
 and `Quot.sound`, and on the approved external axioms of `GSSpectral/External.lean` (listed before
@@ -34,12 +37,16 @@ the results of `Operator/`, which use them). All other analytic inputs are expli
 #print axioms GSSpectral.LPInputs.upper_col
 #print axioms GSSpectral.LPInputs.upper_row
 #print axioms GSSpectral.LPInputs.upper_mix
+#print axioms GSSpectral.LPInputs.upper_cap
 #print axioms GSSpectral.LPDuality.lower_col
 #print axioms GSSpectral.LPDuality.lower_cap
 #print axioms GSSpectral.avg_le_radAvg
 #print axioms GSSpectral.LPDirect.lower_col_direct
 #print axioms GSSpectral.LPDirect.lower_cap_direct
 #print axioms GSSpectral.LPDirect.lower_mix_direct
+#print axioms GSSpectral.LPDirect.twoSided_cap
+#print axioms GSSpectral.LPDirect.twoSided_col
+#print axioms GSSpectral.LPDirect.twoSided_mix
 #print axioms GSSpectral.Classical.lemma21_origin
 #print axioms GSSpectral.Classical.lemma21
 #print axioms GSSpectral.Classical.GSData.pointwise
@@ -80,3 +87,7 @@ the results of `Operator/`, which use them). All other analytic inputs are expli
 #print axioms GSSpectral.Operator.semigroup_gns
 #print axioms GSSpectral.Operator.heatBand_multiplier_le_of_two_lt
 #print axioms GSSpectral.Operator.heatBand_multiplier_le_of_lt_two
+#print axioms GSSpectral.Operator.heatBand_signSum_le_of_two_lt
+#print axioms GSSpectral.Operator.oneScale_of_rings
+#print axioms GSSpectral.Operator.heatBand_kernel_of_two_lt
+#print axioms GSSpectral.Operator.heatBand_kernel_of_lt_two

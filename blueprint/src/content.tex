@@ -36,7 +36,9 @@ Then for $x\in L^2\cap L^p(\M)$,
 \[
 \|Ax\|_{L^p(\M)}\lesssim\sup_{j\in\Z}\rho_j^{-s}\big\|\J^s_{\rho_j}\big[\Ps jA\big]\big\|_{L^{n/s,1}(\Mh)}\;\|x\|_{L^p(\M)}\qquad(2\le p<\infty),
 \]
-and the same with $A^*$ in place of $A$ on the right side for $1<p<2$. This is Theorem~\ref{C:ncsg} below.
+and the same with $A^*$ in place of $A$ on the right side for $1<p<2$.
+
+The Main Theorem stated in Section~\ref{S:main} (Theorem~\ref{C:ncsg}) is proved by a different, kernel route, using the heat bands of a single symmetric Markov semigroup and a size condition on the kernels of those bands; neither a Mikhlin calculus nor the Cauchy--Schwarz inequality for correlations is assumed. On $\Rn$ it recovers the statement previewed above. The Fourier-route conditions (a)--(d) previewed here and developed in Sections~\ref{S:B}--\ref{S:Lp} and~\ref{S:Rn} are kept as the earlier formulation, on record but no longer assumed by the Main Theorem.
 \end{thmB}
 
 On $\Rn$, with a radial cutoff, conditions (a)--(d) hold (Remarks~\ref{R:SGex} and~\ref{R:CSRn}), and the condition for $A^*$ coincides with that for $A$, so the Main Theorem recovers \cite{GS} for $\frac n2<s<n$. Conditions (a) and~(b) serve the Littlewood--Paley theory, condition~(c) the maximal inequalities, and condition~(d) is used once, in the square-function step.
@@ -102,7 +104,7 @@ base points, Minkowski's inequality & Cauchy--Schwarz for correlations & Hypothe
 \item Definition~\ref{D:LP} asks the maps $T_j$ to be bijections with bounded Radon--Nikod\'ym derivatives. On a purely atomic spectrum this forces all bands to have the same measure, so dyadic decompositions of $\Z^n$ are not covered.
 \end{itemize}
 
-\paragraph{Formalisation.} A Lean~4 development based on Mathlib accompanies the text. It proves the elementary lemmas: the reproducing identity, almost orthogonality, the weight comparison, and the exponent and power-mean inequalities. It also checks the deduction of the Littlewood--Paley bounds (Theorems~\ref{T:LPup} and~\ref{T:LPlowdir}) from the Rademacher property and the Khintchine inequalities, which enter as fields of structures. Besides Lean's own axioms, eight statements from the literature are external axioms over concrete operator objects (Appendix~\ref{S:lean}): the noncommutative Khintchine inequalities for $r\ge2$ (two), the Junge--Xu maximal inequality, Hausdorff--Young in Lorentz spaces, and four properties of singular values due to Fack and Kosaki. The truncated Littlewood--Paley inequalities for $r\ge2$ are proved in Lean over these objects from the Mikhlin calculus, the Khintchine inequalities and the Junge--Xu inequality, and the truncated Main Theorem for $1<p<\infty$ is proved from the external axioms and from hypotheses (a)--(d) (Subsections~\ref{S:concreteLP} and~\ref{S:concreteOS}); no other result checked so far depends on the external axioms. The repository also formalizes an earlier argument along the classical route, which this text no longer uses. The Main Theorem is proved on paper. Section~\ref{S:status} and Appendix~\ref{S:lean} give the details.
+\paragraph{Formalisation.} A Lean~4 development based on Mathlib accompanies the text. It proves the elementary lemmas: the reproducing identity, almost orthogonality, the weight comparison, and the exponent and power-mean inequalities. It also checks the deduction of the Littlewood--Paley bounds (Theorems~\ref{T:LPup} and~\ref{T:LPlowdir}) and of Corollary~\ref{C:RtoLP} for $r\ge2$ from the Rademacher property and the Khintchine inequalities, which enter as fields of structures. Besides Lean's own axioms, eleven statements from the literature are external axioms over concrete operator objects (Appendix~\ref{S:lean}): the noncommutative Khintchine inequalities for $r\ge2$ (two), the Junge--Xu maximal inequality, Hausdorff--Young in Lorentz spaces, four properties of singular values due to Fack and Kosaki, the martingale transform inequality of Pisier--Xu, Rota's dilation property, and the complex interpolation of $L^p$. The truncated Littlewood--Paley inequalities for $r\ge2$ are proved in Lean over these objects from the Mikhlin calculus, the Khintchine inequalities and the Junge--Xu inequality (Subsection~\ref{S:concreteLP}). The Main Theorem (Theorem~\ref{C:ncsg}) is proved in Lean for bounded elements and finitely many heat bands, from these external axioms and from two hypotheses: the heat domination \eqref{E:heatdom} and a size condition on the rings of the kernel of each heat band (Subsection~\ref{S:kernelMain}); it uses no Mikhlin calculus and no Cauchy--Schwarz inequality for correlations, and it covers both $2<p<\infty$ and $1<p<2$. Section~\ref{S:status} and Appendix~\ref{S:lean} give the details, including which earlier results of the Fourier route this text keeps on record but no longer uses.
 
 \paragraph{Organisation.} Section~\ref{S:B} sets up the Fourier structure: the two algebras and the Fourier transform between them, the abelian subalgebra and its functional calculus, and the length operator with its ball projections and the Lorentz spaces. Section~\ref{S:maxi} develops the maximal inequalities: the maximal operator at the origin, Lemma~2.1 of \cite{GS} at the origin, the majorant given by the maximal ergodic theorem, and the Fefferman--Stein substitute. Section~\ref{S:LPtheory} develops the spectral Littlewood--Paley theory and all the machinery built on it: the decomposition and the scale, the scale decomposition of the multiplier, the square-function norms, the generator and its Mikhlin calculus, the Khintchine inequalities and the Littlewood--Paley bounds (Theorem~C), the one-scale estimate, the square functions of the pieces of $Ax$, and the $L^p$ bound. Section~\ref{S:main} derives the Main Theorem from conditions (a)--(d) and discusses the examples. Section~\ref{S:Rn} derives from it the theorem of \cite{GS} on $\Rn$ for $\frac n2<s<n$. Section~\ref{S:open} lists the open problems, and Section~\ref{S:status} is a status table. The appendices contain the glossary of notation (Appendix~\ref{S:glossary}), the Lean correspondence, a comparison with \cite{GS} step by step, and material that the proofs do not need, including the matrix-valued example. Steps of \cite{GS} are cited by the nodes \texttt{GS:\dots} of the companion \emph{Classical reference} (\texttt{classical.tex}).
 
@@ -387,6 +389,24 @@ Fix $\omega$. If $\omega\notin \Omega_j$, then $\Psi_j(\omega)=0$ and both sides
 Hence $\Theta_j(\omega)\Psi_j(\omega)=\Psi_j(\omega)$. Taking direct integrals over $X$ gives \eqref{E:repro}; the products commute because $\mathcal Z$ is abelian.
 \end{proof}
 
+\begin{lemma}[Almost orthogonality]\label{L:orth}
+\lean{GSSpectral.LPData.sum_theta_sq_le, GSSpectral.LPData.theta_le_one, GSSpectral.LPData.sum_theta}\leanok
+\uses{D:LP}
+For every $\omega\in X$ at which the partition of unity holds, $0\le\Theta_j(\omega)\le1$ for all $j$, $\sum_j\Theta_j(\omega)=3$, and the series $\sum_j\Theta_j(\omega)^2$ converges with
+\[
+\sum_{j\in\Z}\Theta_j(\omega)^2\le3 .
+\]
+\end{lemma}
+
+\begin{proof}
+\leanok
+The number $\Theta_j(\omega)$ is the sum of three terms of the nonnegative family $\big(\Psi_{j+k}(\omega)\big)_{k\in\Z}$, which sums to $1$; hence $0\le\Theta_j(\omega)\le1$. Summing over $j$,
+\[
+\sum_{j}\Theta_j(\omega)=\sum_{k=-1}^{1}\ \sum_{j}\Psi_{j+k}(\omega)=3 .
+\]
+Since $0\le\Theta_j(\omega)\le1$, we have $\Theta_j(\omega)^2\le\Theta_j(\omega)$. By comparison, $\sum_j\Theta_j(\omega)^2$ converges and is at most $\sum_j\Theta_j(\omega)=3$.
+\end{proof}
+
 \subsection{The multiplier and the scale decomposition}
 
 \paragraph{Standing assumption (A3).} $A$ is affiliated with $\Mh$, decomposable over $X$, and bounded on $L^2(\M)$.
@@ -530,7 +550,7 @@ and a term is nonzero only if $\kappa_j\in[\lambda/\beta,\lambda/\alpha]$. If $j
 The last step of the proof of the Main Theorem bounds the square function of the band pieces $\Th jx$ by $\|x\|_{L^p}$. The next theorem gives this bound in the norm that is correct for each $r$; parts (i) and (ii), for $r=p_\ast\ge2$, give the upper half of the property $(\mathrm{LP}_{p_\ast})$ (Corollary~\ref{C:RtoLP}) used in Theorem~\ref{T:nc}. The proof combines Theorem~\ref{H:Kh}, the property $(\mathrm R_r)$ and Lemma~\ref{L:radAvg}. As in the upper bound of \texttt{GS:HLP} it is a multiplier bound plus Khintchine, but column and row norms must now be distinguished, and for $r<2$ the column$+$row norm replaces the column norm.
 
 \begin{theorem}[Upper Littlewood--Paley bounds]\label{T:LPup}
-\lean{GSSpectral.LPInputs.upper_col, GSSpectral.LPInputs.upper_row, GSSpectral.LPInputs.upper_mix}\leanok
+\lean{GSSpectral.LPInputs.upper_col, GSSpectral.LPInputs.upper_row, GSSpectral.LPInputs.upper_mix, GSSpectral.LPInputs.upper_cap}\leanok
 \uses{H:Kh,H:MT}
 Let $1<r<\infty$ and assume $(\mathrm R_r)$. For $z\in L^2\cap L^r(\M)$, with $C=C_{\rm K}(r)\,C_{\rm MT}(r)$,
 \begin{enumerate}
@@ -595,6 +615,7 @@ Let $2\le r<\infty$. The pieces have the \emph{two-sided Littlewood--Paley prope
 The Rademacher property gives $(\mathrm{LP}_r)$, by the two theorems of this section.
 
 \begin{corollary}[The Rademacher property gives $(\mathrm{LP}_r)$]\label{C:RtoLP}
+\lean{GSSpectral.LPDirect.twoSided_cap}\leanok
 \uses{T:LPup,T:LPlowdir,H:LP}
 Let $2\le r<\infty$ and assume $(\mathrm R_r)$. Then $(\mathrm{LP}_r)$ holds with $C_{\rm LP}(r)=C_{\rm K}(r)\,C_{\rm MT}(r)$ and $C_{\rm LP}^-(r)=C_{\rm MT}(r)\,C_{\rm K}^+(r)$.
 \end{corollary}
@@ -924,45 +945,62 @@ On $\Rn$, $\smooth{A^*}=\smooth{A}$, since the symbol of $A^*$ is $\bar\sigma$ a
 
 \section{The Main Theorem}\label{S:main}
 
-Theorem~\ref{T:nc} assumes three properties: the two-sided Littlewood--Paley property $(\mathrm{LP}_{p_\ast})$, the majorant property $(\mathrm M_u)$, and the Cauchy--Schwarz inequality for correlations. The Main Theorem derives the first two from conditions on one generator $\widehat L$ that can be checked in examples, and it states all its conditions explicitly. Lemma~\ref{L:HMMT} and Corollary~\ref{C:RtoLP} give $(\mathrm{LP}_{p_\ast})$, and Lemma~\ref{L:SGNM} gives $(\mathrm M_u)$. Compared with \cite[Theorem~2.2]{GS}, the Mikhlin multiplier theorem and the Fefferman--Stein inequality are replaced by the Mikhlin calculus of the generator and the maximal ergodic theorem of the same semigroup.
+The Main Theorem below is proved from one symmetric Markov semigroup and from a size condition on the kernels of its heat bands. No Littlewood--Paley machinery, no Mikhlin calculus and no Cauchy--Schwarz inequality for correlations is assumed, so Problem~\ref{P:HM} and Hypothesis~\ref{H:CS} do not enter. The one-scale estimate of Proposition~\ref{P:sq} is replaced by a condition on the rings of the kernel. Let $(T_t)_{t\ge0}$ be a semigroup of linear maps on $\M$ satisfying the Junge--Xu conditions of Definition~\ref{D:opset}(d), with $T_t1=1$ and $T_t$ completely positive for every $t\ge0$, and put
+\[
+D_k=T_{4^k}-T_{4^{k+1}}\quad(k\in\Z),\qquad P_N=\sum_{|k|\le N}D_k=T_{4^{-N}}-T_{4^{N+1}} .
+\]
+Write $L^2\cap\M=\{x\in\M:\|x\|_{L^2(\M)}<\infty\}$. The kernel of a linear map $S$ on $\M$ is the linear functional on $L^2(\M)\otimes L^2(\M)$ given by
+\[
+K_S(g\otimes f)=\tau(g\,Sf),\qquad f,g\in L^2\cap\M,
+\]
+with $g$ the output variable and $f$ the input variable. A bounded operator $\mathcal P_r$ on $L^2(\M)\otimes L^2(\M)$ plays the role of the cut-off to the ball of radius $r$ in the two variables; on $\Rn$ it is multiplication by the indicator of $\{|x-y|\le r\}$. The semigroup \emph{dominates} the cut-offs with constant $C_1$ if
+\begin{equation}\label{E:heatdom}
+\|\mathcal P_r(\eta\otimes z)\|_{L^2\otimes L^2}^2\le C_1\,r^n\,\tau\bigl(|z|\,T_{r^2}(\eta^2)\,|z|\bigr),\qquad r>0,
+\end{equation}
+for all $\eta,z\in L^2\cap\M$ with $\eta\ge0$. The kernel $K$ satisfies the \emph{ring condition} with constant $B$ if there are linear functionals $R_i$ on $L^2(\M)\otimes L^2(\M)$, radii $r_i>0$ and sizes $\beta_i\ge0$ such that, with $K=\sum_iR_i$ pointwise on the algebraic tensor product,
+\[
+\sum_i r_i^{n/2}\beta_i\le B,\quad
+|R_i(\eta\xi^*\otimes z)|\le\beta_i\,\|\xi\|_{L^2}\,\|\mathcal P_{r_i}(\eta\otimes z)\|_{L^2\otimes L^2},\quad
+|R_i(\xi\eta\otimes z^*)|\le\beta_i\,\|\xi\|_{L^2}\,\|\mathcal P_{r_i}(\eta\otimes z)\|_{L^2\otimes L^2},
+\]
+for all $i$ and all $\xi,\eta,z\in L^2\cap\M$ with $\eta\ge0$. On $\Rn$ the functional $R_i$ is the part of the kernel in the ring $\{|x-y|\sim r_i\}$ and $\beta_i$ is its $L^2$ size.
 
 \begin{theorem}[Main Theorem]\label{C:ncsg}
-\uses{H:gen,H:HM,H:SG,H:CS,L:HMMT,C:RtoLP,L:SGNM,T:nc}
-Assume (A1)--(A5), let $s\in(\frac n2,n)$ and $1<p<\infty$, and put $p_\ast=\max(p,p')$. Let $\widehat L$ be a positive self-adjoint operator affiliated with $\mathcal Z$, with trivial kernel, let $L$ be the operator it defines on $\M$ (Section~\ref{S:B}), and put $H_t=e^{-tL}$. Assume the following.
-\begin{enumerate}
-\item[(a)] \emph{Bands from the generator} (Hypothesis~\ref{H:gen}). There are $\theta\in C^\infty_c((0,\infty))$ with $\operatorname{supp}\theta\subseteq[\alpha,\beta]$, and numbers $\kappa_j>0$ and $a>1$ with $\kappa_{j+1}\ge a\,\kappa_j$, such that $\Th j=\theta(\kappa_j^{-1}\widehat L)$ for all $j\in\Z$.
-\item[(b)] \emph{Mikhlin calculus} (Hypothesis~\ref{H:HM} for $r=p_\ast$). There are $N\in\mathbb N$ and $C_{\rm HM}(p_\ast)$ such that $\|m(L)z\|_{L^{p_\ast}(\M)}\le C_{\rm HM}(p_\ast)\,\|m\|_{{\rm Mik},N}\,\|z\|_{L^{p_\ast}(\M)}$ for every $m\in C^N((0,\infty))$ with $\|m\|_{{\rm Mik},N}<\infty$ and every $z\in L^2\cap L^{p_\ast}(\M)$.
-\item[(c)] \emph{Markov semigroup dominating the ball averages} (Hypothesis~\ref{H:SG}). Each $H_t$ extends from $L^2\cap\M$ to a normal, unital, completely positive map on $\M$ with $\tau(H_t(x)\,y)=\tau(x\,H_t(y))$ for $x,y\in L^1\cap\M$; and there are $C_{\rm G}$ and $\varphi:(0,\infty)\to[0,\infty)$ such that $0\le\Pi_rb\le C_{\rm G}\,H_{\varphi(r)}b$ for every positive $b\in L^1\cap L^\infty(\M)$ and every $r>0$.
-\item[(d)] \emph{Cauchy--Schwarz for correlations} (Hypothesis~\ref{H:CS} for $p_\ast$). There is $C_{\rm CS}$ such that for all $z\in L^2\cap L^{p_\ast}(\M)$, all self-adjoint $\eta\in L^2\cap L^\infty(\M)$, all $\xi\in L^2(\M)$ and all $r>0$,
-\begin{align*}
-r^{-n}\,\big\|\G(z,\xi\eta)^*E_{[0,r]}\big\|_{L^2(\M)}^2&\le C_{\rm CS}\,\|\xi\|_{L^2(\M)}^2\;\tau\big(z^*z\;\Pi_r(\eta^2)\big),\\
-r^{-n}\,\big\|\G(z,\eta\xi)^*E_{[0,r]}\big\|_{L^2(\M)}^2&\le C_{\rm CS}\,\|\xi\|_{L^2(\M)}^2\;\tau\big(zz^*\;\Pi_r(\eta^2)\big).
-\end{align*}
-\end{enumerate}
-Then the conclusions (i) and~(ii) of Theorem~\ref{T:nc} hold, with $C_{\rm MT}(p_\ast)$ from Lemma~\ref{L:HMMT} and $C_{\rm M}(u)$ from Lemma~\ref{L:SGNM}. In particular, for $x\in L^2\cap L^p(\M)$,
-\begin{align*}
-\|Ax\|_{L^p(\M)}&\lesssim\sup_{j\in\Z}\rho_j^{-s}\big\|\J^s_{\rho_j}\big[\Ps jA\big]\big\|_{\Lor{\frac ns}1\Mh}\;\|x\|_{L^p(\M)}&&(2\le p<\infty),\\
-\|Ax\|_{L^p(\M)}&\lesssim\sup_{j\in\Z}\rho_j^{-s}\big\|\J^s_{\rho_j}\big[\Ps jA^*\big]\big\|_{\Lor{\frac ns}1\Mh}\;\|x\|_{L^p(\M)}&&(1<p<2).
-\end{align*}
+\uses{D:opset,Ext:mart,Ext:rota,Ext:Kh,Ext:JX,Ext:HY,Ext:FK,Ext:int}
+\lean{GSSpectral.Operator.heatBand_kernel_of_two_lt, GSSpectral.Operator.heatBand_kernel_of_lt_two}\leanok
+Let $\M$ have a normal semifinite faithful trace and let $(T_t)_{t\ge0}$ be a semigroup on $\M$ satisfying the Junge--Xu conditions, with $T_t1=1$ and $T_t$ completely positive for every $t$. Let $A$ be a linear map on $\M$ with $A(L^2\cap\M)\subset L^2\cap\M$, such that $A$ commutes with $(T_t)$ on $L^2\cap\M$ and $\|Ax\|_{L^2(\M)}\le Q\,\|x\|_{L^2(\M)}$ for $x\in L^2\cap\M$. Suppose that \eqref{E:heatdom} holds with constant $C_1$ and that, for every $k\in\Z$, the kernel of $D_kA$ satisfies the ring condition with the same constant $B$. Then there is $C$, depending only on $p$, such that for all $N\in\mathbb N$ and all $x\in L^2\cap\M$,
+\[
+\|P_N^3Ax\|_{L^p(\M)}\le C\,(Q+\sqrt{C_1}\,B)\,\|x\|_{L^p(\M)}\qquad(2<p<\infty).
+\]
+If $1<p<2$, let $A^*$ be a linear map with $A^*(L^2\cap\M)\subset L^2\cap\M$ and $\tau(y^*Ax)=\tau((A^*y)^*x)$ for $x,y\in L^2\cap\M$. If $A^*$ satisfies the assumptions above, with $\sqrt{C_1}B$ in the constant, then
+\[
+\|P_N^3Ax\|_{L^p(\M)}\le C\,(Q+\sqrt{C_1}\,B)\,\|x\|_{L^p(\M)}\qquad(1<p<2).
+\]
 \end{theorem}
 
+The conclusion for $1<p<2$ is not a separate estimate: the assumptions are those of the case $p>2$ applied to $A^*$, and the bound for $A$ is obtained by duality against $L^2\cap\M$, which is dense in the trace ideals involved. The parameter $n$ is the volume exponent of the cut-offs in \eqref{E:heatdom} and of the ring condition; on $\Rn$ it is the dimension.
+
 \begin{proof}
-By (a), (b) and Lemma~\ref{L:HMMT}, $(\mathrm R_r)$ holds for $r=p_\ast$, and since $p_\ast\ge2$, Corollary~\ref{C:RtoLP} turns it into $(\mathrm{LP}_{p_\ast})$. Moreover $u=(p_\ast/2)'\in(1,\infty]$, and (c) with Lemma~\ref{L:SGNM} gives $(\mathrm M_u)$ for this $u$. Condition~(d) is Hypothesis~\ref{H:CS} for $p_\ast$. Apply Theorem~\ref{T:nc}.
+\emph{Step 1: the sign bound.} By the finite models of \cite[Theorem~20, Remark~21]{Dab} with \cite[Theorem~5.3]{HM} (Theorem~\ref{Ext:rota}) and the martingale transform estimate \cite[Theorem~2.1]{PX97} (Theorem~\ref{Ext:mart}), every sign sum of the heat bands is bounded on $L^p$ for $1<p<\infty$ when the trace is finite, and the semifinite case follows by approximating the semigroup by semigroups on finite algebras. For $2<r<\infty$ there is $C$, depending only on $r$, with $\|\sum_k\varepsilon_kD_kx\|_{L^r(\M)}\le C\|x\|_{L^r(\M)}$. No Mikhlin calculus is used.
+
+\emph{Step 2: one scale.} Let $S=D_kA$. By Cauchy--Schwarz inside each ring and \eqref{E:heatdom},
+\[
+\tau\bigl(b^{1/2}(Sz)^*(Sz)\,b^{1/2}\bigr)\le C_1B^2\,\sup_{t\ge0}\tau\bigl(|z|\,T_t(b)\,|z|\bigr),
+\qquad
+\tau\bigl(b^{1/2}(Sz)(Sz)^*\,b^{1/2}\bigr)\le C_1B^2\,\sup_{t\ge0}\tau\bigl(|z^*|\,T_t(b)\,|z^*|\bigr),
+\]
+for all $z\in L^2\cap\M$ and $b\ge0$ with $\tau(b)<\infty$.
+
+\emph{Step 3: square functions.} Summing the one-scale bounds over the bands and applying the maximal ergodic inequality of Theorem~\ref{Ext:JX} and the two-sided Khintchine inequalities of Theorem~\ref{Ext:Kh} turns the bounds on the individual bands into the square-function bound $\|(D_kAx)_k\|_{L^p(\M;\ell^2_{c\cap r})}\le C\,(Q+\sqrt{C_1}B)\,\|x\|_{L^p}$, uniformly in the signs.
+
+\emph{Step 4: reassembly.} Write $P_N^3A=\sum_{|l|,|m|\le2N}A_{l,m}$ with $A_{l,m}=\sum_kD_{k+l}D_kAD_{k+m}$. At the exponent $2$ distant bands are almost orthogonal, giving $\|A_{l,m}x\|_{L^2}\le3Q\,4^{-\max(|l|,|m|)}\|x\|_{L^2}$. At the exponent $2p$ the square-function bound and the sign bound give $\|A_{l,m}x\|_{L^{2p}}\le C(K+1)^2(Q+\sqrt{C_1}B)\|x\|_{L^{2p}}$, where $K$ is the sign-bound constant. Interpolate between $L^2$ and $L^{2p}$ by Theorem~\ref{Ext:int} and sum the geometric decay in $l,m$; the sign-bound constant $K$ depends only on $p$, so it is absorbed into $C(p)$.
 \end{proof}
 
 \begin{remark}[Examples]\label{R:SGex}
-On $\Rn$ let $\widehat L$ be multiplication by $4\pi^2|\xi|^2$, so that $L=-\Delta$ and $H_t$ is the heat semigroup, which is Markov. If the cutoff is radial, $\Psi(\xi)=\psi(4\pi^2|\xi|^2)$, then with $\Psi_j=\Psi(2^{-j}\cdot)$ condition (a) holds with $\kappa_j=4^j$, $a=4$ and $\theta(\mu)=\psi(4\mu)+\psi(\mu)+\psi(\mu/4)$. For the domination in (c), $\Pi_r$ is convolution with $r^{-n}\mathbf 1_{\{2\pi|h|\le r\}}$, and the heat kernel satisfies $(4\pi t)^{-n/2}e^{-|h|^2/4t}\ge(4\pi t)^{-n/2}e^{-1/4}$ for $|h|\le\sqrt t$. With $t=\varphi(r)=r^2/4\pi^2$ this gives (c) with $C_{\rm G}=e^{1/4}\pi^{-n/2}$. Condition (b) is Mikhlin's theorem for radial multipliers, and (d) holds with $C_{\rm CS}=1$ (Remark~\ref{R:CSRn}).
-
-On stratified groups, with $L$ the sub-Laplacian, (a) and the Markov property hold in the same way, the domination of ball averages follows from the Gaussian lower bound for the heat kernel, and (b) is the theorem of Christ and Mauceri--Meda.
-
-In general, the domination of ball averages follows from two properties:
-\begin{itemize}
-\item positivity of convolution: $\Fi[\F[k]\F[b]]\ge0$ for positive $k$ and $b$;
-\item a lower bound for the heat kernel: $E_{[0,r]}\le C_{\rm G}\,r^nh_{\varphi(r)}$, where $h_t\in\M$ satisfies $\F[h_t]=e^{-t\widehat L}$.
-\end{itemize}
+Let $\M=L^\infty(\Rn)$ with the integral and $\tau(1)=\infty$, let $T_t$ be the heat semigroup of $-\Delta$ and take $\mathcal P_r$ to be the cut-off to $\{2\pi|h|\le r\}$ in the difference variable. Then \eqref{E:heatdom} is the Gaussian lower bound $(4\pi t)^{-n/2}e^{-|h|^2/4t}\ge(4\pi t)^{-n/2}e^{-1/4}$ for $|h|\le\sqrt t$, with $t=r^2/4\pi^2$ and $C_1=e^{1/4}\pi^{-n/2}$. For a Fourier multiplier $Af=\mathcal F^{-1}[\sigma\,\hat f]$ with $\frac n2<s<n$ and $K_\Psi(\sigma)<\infty$, the kernel of the band $D_kA$ is $\mathcal F^{-1}[\psi(4^{-k}\cdot)\sigma]$, and the finiteness of $K_\Psi(\sigma)$ gives the ring condition with $B\le CK_\Psi(\sigma)$, by the Hausdorff--Young inequality of Theorem~\ref{Ext:HY} and the weight comparison of Lemma~\ref{L:weight}. The adjoint of a multiplier is the multiplier with symbol $\bar\sigma$, so the condition for $A^*$ is the same. Thus the Main Theorem recovers \cite[Theorem~2.2]{GS} for $\frac n2<s<n$; the Fourier dictionary on which these statements are computed is recorded in Section~\ref{S:Rn}.
 \end{remark}
 
-On $\Rn$ with a radial cutoff all conditions hold (Remarks~\ref{R:SGex} and~\ref{R:CSRn}) and the condition for $A^*$ coincides with that for $A$ (Remark~\ref{R:Astar}), so the theorem recovers \cite[Theorem~2.2]{GS} for $\frac n2<s<n$. On stratified groups conditions (a)--(c) hold (Remark~\ref{R:SGex}). The argument of Remark~\ref{R:CSRn} for condition~(d) uses only measure-preserving translations and symmetric balls; its adaptation to left translations on the group is left to the companion document.
+On general $\M$ the ring condition and \eqref{E:heatdom} are genuine hypotheses on the operator and the semigroup: \eqref{E:heatdom} is a lower bound for the heat kernel in the sense discussed in \cite{JMP}, and the ring condition asks that the kernel of each band decay by rings with the stated weighted size. Whether they hold for a given noncommutative Fourier structure is an open question (Section~\ref{S:open}). The bound is uniform in $N$, but the passage $N\to\infty$ is not part of the theorem on a general $\M$.
 
 \section{The Euclidean case: derivation of the theorem of Grafakos and Slav\'ikov\'a}\label{S:Rn}
 
@@ -1081,7 +1119,7 @@ By Lemma~\ref{L:Rncut}, $K_\Psi(\sigma)\le CK_\Phi(\sigma)<\infty$. By Propositi
 
 \section{Open problems}\label{S:open}
 
-Beyond (A1)--(A5), the Main Theorem rests on conditions (a)--(d), that is, Hypotheses~\ref{H:gen}, \ref{H:HM}, \ref{H:SG} and~\ref{H:CS}. Hypotheses~\ref{H:gen} and~\ref{H:SG} are structural assumptions, verified in the examples. The other two are open for general noncommutative Fourier structures.
+The Main Theorem of Section~\ref{S:main} rests on two sets of assumptions: the analytic inputs (A1)--(A5) of the Fourier structure, used to compute the examples, and the two hypotheses of Theorem~\ref{C:ncsg} itself, the heat domination \eqref{E:heatdom} and the ring condition on the kernels of the heat bands. The hypotheses of the earlier Fourier route, Hypotheses~\ref{H:gen}, \ref{H:HM}, \ref{H:SG} and~\ref{H:CS}, are no longer assumed by the Main Theorem; they remain relevant for the comparison with \cite{GS} recorded in Sections~\ref{S:B}--\ref{S:Lp} and~\ref{S:Rn} and in the open problems below, which ask whether a given noncommutative Fourier structure satisfies the hypotheses of one route or the other.
 
 \begin{problem}\label{P:HM}
 Let Hypotheses~\ref{H:gen} and~\ref{H:SG} hold and let $1<r<\infty$, $r\neq2$. Does Hypothesis~\ref{H:HM} hold for $r$?
@@ -1100,7 +1138,13 @@ The volume bound (A5) and the domination in Hypothesis~\ref{H:SG}(ii) are the an
 For which noncommutative Fourier structures does Hypothesis~\ref{H:CS} hold? Does it follow from (A1)--(A5) and Hypotheses~\ref{H:gen} and~\ref{H:SG}?
 \end{problem}
 
-In the commutative case Hypothesis~\ref{H:CS} is the Cauchy--Schwarz inequality under the integral that defines the correlation (Remark~\ref{R:CSRn}). In the noncommutative case $\G(z,\xi\eta)$ is no longer an average over base points, and we know of no general result. A related question is how the condition \eqref{E:K} for $A^*$ compares with that for $A$ in general (Remark~\ref{R:Astar}).
+In the commutative case Hypothesis~\ref{H:CS} is the Cauchy--Schwarz inequality under the integral that defines the correlation (Remark~\ref{R:CSRn}). In the noncommutative case $\G(z,\xi\eta)$ is no longer an average over base points, and we know of no general result. The Main Theorem avoids this hypothesis altogether by measuring the size of the kernel through the ring condition, so Problem~\ref{P:CS} is now only about the Fourier route. A related question is how the condition \eqref{E:K} for $A^*$ compares with that for $A$ in general (Remark~\ref{R:Astar}).
+
+\begin{problem}\label{P:ring}
+For which noncommutative Fourier structures do the heat domination \eqref{E:heatdom} and the ring condition of Theorem~\ref{C:ncsg} hold? Does the ring condition follow, by the Fourier dictionary of Section~\ref{S:Rn}, from the finiteness of the Grafakos--Slav\'ikov\'a constant \eqref{E:K}?
+\end{problem}
+
+On $\Rn$ both hold (Remark~\ref{R:SGex}): the heat domination is the Gaussian lower bound, and the ring condition is a restatement of the Lorentz--Sobolev condition on the symbol. On stratified groups the heat domination follows from the Gaussian lower bound for the sub-Laplacian, and the ring condition is then the same measure of the kernel as on $\Rn$.
 
 \section{Status}\label{S:status}
 
@@ -1118,7 +1162,7 @@ Lemmas~\ref{L:weight}, \ref{L:exponent}, \ref{L:radAvg} & yes & yes & --- & --- 
 Theorem~\ref{H:Kh} & cited \cite{LuP,LPP} & no & \texttt{khinCol}, \texttt{khinRow}, \texttt{khinMix}, \texttt{khinUp*}; (i), (iv): external axiom, Theorem~\ref{Ext:Kh} & --- \\
 $(\mathrm R_r)$, Def.~\ref{H:MT} & $r=2$; from Hyp.~\ref{H:HM} by Lemma~\ref{L:HMMT} & no & \texttt{mt} & --- \\
 Theorems~\ref{T:LPup}, \ref{T:LPlowdir} & yes, from $(\mathrm R_r)$ and Theorem~\ref{H:Kh} & deduction checked & --- & --- \\
-$(\mathrm{LP}_r)$, Def.~\ref{H:LP}; Corollary~\ref{C:RtoLP} & yes, from $(\mathrm R_r)$ & no & --- & --- \\
+$(\mathrm{LP}_r)$, Def.~\ref{H:LP}; Corollary~\ref{C:RtoLP} & yes, from $(\mathrm R_r)$ & deduction checked for $r\ge2$ & --- & --- \\
 Hypotheses~\ref{H:gen}, \ref{H:SG} & on $\Rn$, stratified groups & no & --- & structural \\
 Hypothesis~\ref{H:HM} & on $\Rn$, stratified groups & no & --- & Problem~\ref{P:HM} \\
 Lemma~\ref{L:HMMT}, Corollary~\ref{C:LPsg} & yes & $r\ge2$, truncated, bounded elements: Theorem~\ref{CLP:main} & Theorems~\ref{Ext:Kh}, \ref{Ext:JX} (axioms) & --- \\
@@ -1131,12 +1175,12 @@ Hypothesis~\ref{H:CS} & on $\Rn$ (Remark~\ref{R:CSRn}) & no & --- & Problem~\ref
 Lemmas~\ref{L:onescale2}, \ref{L:vs} & yes & bounded elements: Lemma~\ref{COS:quad} & (c), (d) (hypotheses); Theorems~\ref{Ext:HY}, \ref{Ext:FK} (axioms) & --- \\
 Proposition~\ref{P:sq} & yes & $p>2$, truncated, bounded elements, from the one-scale bounds: Lemma~\ref{CLP:sq} & one-scale bounds (hypothesis); Theorem~\ref{Ext:JX} (axiom) & --- \\
 Theorem~\ref{T:nc} & yes, under its conditions & $p>2$, truncated, bounded elements, from the one-scale bounds: Theorem~\ref{CLP:pieces} & one-scale bounds, sign sums (hypotheses); Theorems~\ref{Ext:Kh}, \ref{Ext:JX} (axioms) & --- \\
-Theorem~\ref{C:ncsg} & yes, under Hypotheses~\ref{H:gen}, \ref{H:HM}, \ref{H:SG}, \ref{H:CS} & truncated, bounded elements: Theorems~\ref{COS:gt}, \ref{COS:two}, \ref{COS:lt} & (a)--(d) (hypotheses); Theorems~\ref{Ext:Kh}--\ref{Ext:FK} (axioms) & as its hypotheses \\ \hline
+Theorem~\ref{C:ncsg} & yes, under the ring condition, heat domination and the sign bound & bounded elements, finitely many heat bands: \texttt{heatBand\_kernel\_of\_two\_lt}, \texttt{heatBand\_kernel\_of\_lt\_two} & heat domination, ring condition (hypotheses); Theorems~\ref{Ext:mart}, \ref{Ext:rota}, \ref{Ext:Kh}, \ref{Ext:JX}, \ref{Ext:HY}, \ref{Ext:FK}, \ref{Ext:int} (axioms); no Mikhlin calculus, no Hypothesis~\ref{H:CS} & the ring condition and heat domination (open per example); $N\to\infty$ \\ \hline
 \end{tabular}
 }
 
 \medskip
-The Euclidean case (Section~\ref{S:Rn}) is proved in this text, citing \cite{Mik,Hor} for condition~(b); it is not checked in Lean. No result whose analytic input is a Lean input is marked as formalized: Theorems~\ref{T:LPup} and~\ref{T:LPlowdir} are checked in Lean only as deductions. ``External axiom'' means that the cited statement, restricted to bounded elements, is an axiom in \texttt{GSSpectral/External.lean} (Subsection~\ref{S:external}).
+The Euclidean case (Section~\ref{S:Rn}) is proved in this text, citing \cite{Mik,Hor} for condition~(b); it is not checked in Lean. No result whose analytic input is a Lean input is marked as formalized: Theorems~\ref{T:LPup}, \ref{T:LPlowdir} and Corollary~\ref{C:RtoLP} ($r\ge2$) are checked in Lean only as deductions. ``External axiom'' means that the cited statement, restricted to bounded elements, is an axiom in \texttt{GSSpectral/External.lean} (Subsection~\ref{S:external}).
 
 \appendix
 
@@ -1294,12 +1338,13 @@ Lemma~\ref{L:weight} & \texttt{weight\_cmp} & proved \\
 Lemma~\ref{L:exponent} & \texttt{holder\_exponent} & proved \\
 Lemma~\ref{L:radAvg} & \texttt{radAvg\_le} (with the definition \texttt{radAvg}) & proved \\ \hline
 $(\mathrm R_r)$, Theorem~\ref{H:Kh} & \texttt{LPInputs.mt}, \texttt{khinCol}, \texttt{khinRow}, \texttt{khinMix}; \texttt{LPDirect.khinUpCol}, \texttt{khinUpCap}, \texttt{khinUpMix} & fields \\
-Theorem~\ref{T:LPup} & \texttt{LPInputs.upper\_col}, \texttt{upper\_row}, \texttt{upper\_mix} & deduction from the fields \\
-Theorem~\ref{T:LPlowdir} & \texttt{LPDirect.lower\_col\_direct}, \texttt{lower\_cap\_direct}, \texttt{lower\_mix\_direct}; power means \texttt{avg\_le\_radAvg} & deduction from the fields \texttt{rep}, \texttt{fatou}, \texttt{khinUp*} and \texttt{LPInputs.mt} \\ \hline
+Theorem~\ref{T:LPup} & \texttt{LPInputs.upper\_col}, \texttt{upper\_row}, \texttt{upper\_mix}, \texttt{upper\_cap} & deduction from the fields \\
+Theorem~\ref{T:LPlowdir} & \texttt{LPDirect.lower\_col\_direct}, \texttt{lower\_cap\_direct}, \texttt{lower\_mix\_direct}; power means \texttt{avg\_le\_radAvg} & deduction from the fields \texttt{rep}, \texttt{fatou}, \texttt{khinUp*} and \texttt{LPInputs.mt} \\
+Corollary~\ref{C:RtoLP} & \texttt{LPDirect.twoSided\_cap} (in \texttt{GSSpectral.LittlewoodPaley}) & deduction from \texttt{T:LPup} and \texttt{T:LPlowdir} ($r\ge2$) \\ \hline
 \end{tabular}
 
 \medskip
-Lean checks the order of the inequalities, the finite Rademacher averages, the supremum over truncations, the exponent arithmetic and the constants. It does not check the fields.
+The same module also packages the commutative and $r<2$ two-sided cases as \texttt{LPDirect.twoSided\_col} and \texttt{LPDirect.twoSided\_mix}. Lean checks the order of the inequalities, the finite Rademacher averages, the supremum over truncations, the exponent arithmetic and the constants. It does not check the fields.
 
 The repository also contains the structures \texttt{EndpointData} and \texttt{CorrData} (files \texttt{Skeleton/Endpoint.lean} and \texttt{Skeleton/Correlation.lean}) and \texttt{LPDuality}. They formalize the deduction of an earlier version of this text along the classical route of \cite{GS}: a bilinear estimate over all scales, Minkowski's inequality over base points, the Fefferman--Stein inequality, and lower Littlewood--Paley bounds by duality. That route is not used here. Remark~\ref{R:Cpfails} shows that it cannot be completed for noncommutative $\M$ in general.
 
@@ -1362,6 +1407,29 @@ For every $\M$ with a normal semifinite faithful trace and all $a,b\in\M$:
 \end{theorem}
 
 In \cite{FK} these are proved for $\tau$-measurable operators; here they are stated for bounded elements only. Part~(iii) is \cite[Corollary~2.8]{FK} for $f(x)=x^p$. Part~(iv) is \cite[Theorem~4.2(iii)]{FK} for $f(x)=x$, with $t\to\infty$ by monotone convergence. In Lean the four parts are external axioms. They are used in Subsection~\ref{S:concreteOS}.
+
+The following three external axioms feed the sign bound for heat bands and the reassembly step of the Main Theorem (Subsection~\ref{S:kernelMain}). Each is stated for a finite trace where its source requires one.
+
+\begin{theorem}[Martingale transforms, finite trace {\cite[Theorem~2.1, Remark~2.4]{PX97}}]\label{Ext:mart}
+\lean{GSSpectral.Operator.martingaleTransform_le}\leanok
+\uses{D:opset}
+For $1<p<\infty$ there is $C$ such that for every $\M$ with a normal semifinite faithful trace and $\tau(1)<\infty$, every family $(E_m)$ of trace-preserving conditional expectations with $E_jE_k=E_k$ for $j\le k$, every finite chain, every $|c_i|\le1$ and every $x\in\M$,
+\[
+\Big\|\sum_{i<m}c_i(E_i-E_{i+1})x+c_mE_mx\Big\|_{L^p(\M)}\le C\,\|x\|_{L^p(\M)} .
+\]
+\end{theorem}
+
+\begin{theorem}[Rota's dilation, finite trace {\cite[Theorem~20, Remark~21]{Dab}, \cite[Theorem~5.3]{HM}}]\label{Ext:rota}
+\lean{GSSpectral.Operator.finiteTrace_rotaDilation}\leanok
+\uses{D:opset,Ext:mart}
+Let $\tau(1)<\infty$ and let $(T_t)$ be a symmetric Markov semigroup on $\M$. For $t>0$ and $m_0\in\mathbb N$ there are an algebra $\mathcal N$ with a normal semifinite faithful trace $\tau_{\mathcal N}$, a trace-preserving $*$-homomorphism $\pi:\M\to\mathcal N$, and trace-preserving conditional expectations $P,E_0,E_1,\dots$ on $\mathcal N$ with $E_jE_k=E_k$ for $j\le k$, such that $\pi(T_{mt}x)=P\,E_m\,\pi(x)$ for $1\le m\le m_0$ and $x\in\M$.
+\end{theorem}
+
+\begin{theorem}[Complex interpolation between $L^2$ and $L^q$ {\cite[Lemma~5.5]{JLMX}}]\label{Ext:int}
+\lean{GSSpectral.Operator.traceGauge_interpolation}\leanok
+\uses{D:opset}
+Let $2<q<\infty$, $0<\theta<1$ and $\frac1p=\frac{1-\theta}2+\frac\theta q$. If a linear map $S$ satisfies $\|Sx\|_{L^2}\le B_0\|x\|_{L^2}$ and $\|Sx\|_{L^q}\le B_1\|x\|_{L^q}$ on $L^2\cap\M$, then $\|Sx\|_{L^p}\le B_0^{1-\theta}B_1^\theta\|x\|_{L^p}$ there.
+\end{theorem}
 
 \subsection{Concrete Littlewood--Paley inequalities and the truncated $L^p$ bound}\label{S:concreteLP}
 
@@ -1582,7 +1650,44 @@ Let $1<p<2$. The bound of Theorem~\ref{COS:gt} holds at $p$ if the Mikhlin calcu
 The bands commute with $A^*$ as well, so Theorem~\ref{COS:gt} at $p'$ bounds $\sum_iS_i'$ by the constant $N$ above, where $S_i'$ has symbol $\psi_iA^*$. The symbols give $\tau(y^*S_ix)=\tau((S_i'y)^*x)$ on $L^1\cap\M$, and by density on $L^2\cap\M$. H\"older's inequality, obtained from Lemma~\ref{CLP:holder} and truncation, gives $|\tau(y^*z)|\le CN\|y\|_{p'}\|x\|_p$ for $z=\sum_iS_ix$ and $y\in L^2\cap\M$. For $\varepsilon>0$ take $y=z\,k(|z|)$, where $k$ vanishes near $0$, so that the pairing dominates $\tau((|z|-\varepsilon)_+^p)$; this gives $\tau((|z|-\varepsilon)_+^p)^{1/p}\le CN\|x\|_p$. Let $\varepsilon\to0$, using Theorem~\ref{Ext:FK}(iii) and Fatou's lemma on $(0,\infty)$.
 \end{proof}
 
-Theorems~\ref{COS:gt}--\ref{COS:lt} are the concrete, truncated form of Theorems~\ref{T:nc} and~\ref{C:ncsg}. The sums are finite, the passage to $Ax$ is not formalized, and hypotheses (a)--(d) and the smoothness of $A$ remain hypotheses.
+Theorems~\ref{COS:gt}--\ref{COS:lt} are the concrete, truncated form of the Fourier-route statements \ref{T:nc}; they are kept on record. The Main Theorem of this text is the kernel statement of Subsection~\ref{S:kernelMain}, which uses no Mikhlin calculus and no Hypothesis~\ref{H:CS}.
+
+\subsection{The Main Theorem by heat bands and the size of the kernel}\label{S:kernelMain}
+
+This subsection records the statements in Lean that together give Theorem~\ref{C:ncsg} for bounded elements and finitely many heat bands $D_k=T_{4^k}-T_{4^{k+1}}$. The definitions $\texttt{IsKernel}$, $\texttt{HeatDominatesBands}$, $\texttt{HasRings}$ formalize the kernel, \eqref{E:heatdom} and the ring condition of Section~\ref{S:main}. Every constant depends only on the exponents, not on $\M$, the semigroup, the operator or the number of bands. The passage to infinitely many bands is not formalized.
+
+\begin{theorem}[Sign bound for heat bands, semifinite trace]\label{K:sign}
+\lean{GSSpectral.Operator.heatBand_signSum_le_of_two_lt}\leanok
+\uses{Ext:mart,Ext:rota,Ext:JX,Ext:FK}
+For $2<r<\infty$ there is $C$ such that for every $\M$ with a normal semifinite faithful trace and every symmetric semigroup $(T_t)$ of unital completely positive maps, every finite interval $I$ of $\Z$, signs $\varepsilon_k=\pm1$ and $x\in L^2\cap\M$,
+\[
+\Big\|\sum_{k\in I}\varepsilon_kD_kx\Big\|_{L^r(\M)}\le C\,\|x\|_{L^r(\M)} .
+\]
+\end{theorem}
+
+\begin{theorem}[One scale from the size of the kernel]\label{K:one}
+\lean{GSSpectral.Operator.oneScale_of_rings}\leanok
+\uses{Ext:HY,Ext:FK}
+Assume \eqref{E:heatdom} with constant $C_1$ and let $S$ be a linear map on $\M$ whose kernel satisfies the ring condition with constant $B$. Then for $z\in L^2\cap\M$ and $b\ge0$ with $\tau(b)<\infty$,
+\[
+\tau\bigl(b^{1/2}(Sz)^*(Sz)\,b^{1/2}\bigr)\le C_1B^2\,\sup_{t\ge0}\tau\bigl(|z|\,T_t(b)\,|z|\bigr),
+\]
+and the same with $zz^*$ and $(z^*)^*z^*$ in place of $z^*z$.
+\end{theorem}
+
+\begin{theorem}[Main Theorem, $2<p<\infty$]\label{K:mt}
+\lean{GSSpectral.Operator.heatBand_kernel_of_two_lt}\leanok
+\uses{K:sign,K:one,Ext:mart,Ext:rota,Ext:Kh,Ext:JX,Ext:FK,Ext:int}
+This is part~(i) of Theorem~\ref{C:ncsg}: under the heat domination, the ring condition on the kernel of $D_kA$ for every $k$, the commutativity $AT_t=T_tA$ and the $L^2$ bound of $A$, one has $\|P_N^3Ax\|_{L^p(\M)}\le C\,(Q+\sqrt{C_1}B)\,\|x\|_{L^p(\M)}$ for $2<p<\infty$, uniformly in $N$.
+\end{theorem}
+
+\begin{theorem}[Main Theorem, $1<p<2$]\label{K:mt2}
+\lean{GSSpectral.Operator.heatBand_kernel_of_lt_two}\leanok
+\uses{K:sign,K:one,Ext:mart,Ext:rota,Ext:Kh,Ext:JX,Ext:FK,Ext:int}
+Part~(ii) of Theorem~\ref{C:ncsg}: the same bound at $1<p<2$, when the conditions of Theorem~\ref{K:mt} hold for the adjoint $A^*$ and $\|A^*x\|_{L^2}\le Q\|x\|_{L^2}$.
+\end{theorem}
+
+For every theorem above, \texttt{\#print axioms} lists only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} and the external axioms of Subsection~\ref{S:external}; none depends on the Mikhlin calculus or on Hypothesis~\ref{H:CS}.
 
 \section{Comparison with the classical proof}\label{S:compare}
 
@@ -1612,25 +1717,7 @@ So the Jacobian $2^{jn}$ of \cite{GS} sits inside $T_j^*\nu_j$, and the symbol a
 
 \section{Material not needed for the proofs}\label{S:extra}
 
-\begin{lemma}[Almost orthogonality]\label{L:orth}
-\lean{GSSpectral.LPData.sum_theta_sq_le, GSSpectral.LPData.theta_le_one, GSSpectral.LPData.sum_theta}\leanok
-\uses{D:LP}
-For every $\omega\in X$ at which the partition of unity holds, $0\le\Theta_j(\omega)\le1$ for all $j$, $\sum_j\Theta_j(\omega)=3$, and the series $\sum_j\Theta_j(\omega)^2$ converges with
-\[
-\sum_{j\in\Z}\Theta_j(\omega)^2\le3 .
-\]
-\end{lemma}
-
-\begin{proof}
-\leanok
-The number $\Theta_j(\omega)$ is the sum of three terms of the nonnegative family $\big(\Psi_{j+k}(\omega)\big)_{k\in\Z}$, which sums to $1$; hence $0\le\Theta_j(\omega)\le1$. Summing over $j$,
-\[
-\sum_{j}\Theta_j(\omega)=\sum_{k=-1}^{1}\ \sum_{j}\Psi_{j+k}(\omega)=3 .
-\]
-Since $0\le\Theta_j(\omega)\le1$, we have $\Theta_j(\omega)^2\le\Theta_j(\omega)$. By comparison, $\sum_j\Theta_j(\omega)^2$ converges and is at most $\sum_j\Theta_j(\omega)=3$.
-\end{proof}
-
-It gives the value $C_{\rm MT}(2)=3$ after Definition~\ref{H:MT}.
+Lemma~\ref{L:orth} (almost orthogonality) is stated and proved in Section~\ref{S:LPtheory}; it gives the value $C_{\rm MT}(2)=3$ after Definition~\ref{H:MT}.
 
 \begin{remark}[A gap found during formalization]\label{R:gap}
 An earlier version of this note, following \cite{ART}, required only $\Omega_i\cap \Omega_{i+2}=\emptyset$ in Definition~\ref{D:LP}. That is not enough for the reproducing identity (Lemma~\ref{L:repro}): it allows $\Omega_0\cap \Omega_3\neq\emptyset$, and then $\Psi_3$ may be nonzero on $\Omega_0$, so that $\Theta_0\neq1$ there. The condition in Definition~\ref{D:LP} holds for dyadic annuli. The gap was found when formalizing Lemma~\ref{L:repro}.
@@ -1661,11 +1748,13 @@ So in this Fourier structure the classical chain cannot be closed for $p>2$, wha
 \bibitem[BC15]{BC} T.~N.~Bekjan and Z.~Chen, \emph{Noncommutative martingale inequalities associated with convex functions}, arXiv:1509.05242 (2015).
 \bibitem[BL76]{BL} J.~Bergh and J.~L\"ofstr\"om, \emph{Interpolation Spaces. An Introduction}, Grundlehren der mathematischen Wissenschaften \textbf{223}, Springer, Berlin, 1976.
 \bibitem[CT77]{CT} A.~P.~Calder\'on and A.~Torchinsky, \emph{Parabolic maximal functions associated with a distribution, II}, Adv.\ Math.\ \textbf{24} (1977), 101--171.
+\bibitem[Dab10]{Dab} Y.~Dabrowski, \emph{A non-commutative path space approach to stationary free stochastic differential equations}, arXiv:1006.4351.
 \bibitem[CXY13]{CXY} Z.~Chen, Q.~Xu and Z.~Yin, \emph{Harmonic analysis on quantum tori}, Comm.\ Math.\ Phys.\ (2013), doi:10.1007/s00220-013-1745-7; arXiv:1206.3358.
 \bibitem[DOS02]{DOS} X.~T.~Duong, E.~M.~Ouhabaz and A.~Sikora, \emph{Plancherel-type estimates and sharp spectral multipliers}, J.\ Funct.\ Anal.\ \textbf{196} (2002), 443--485.
 \bibitem[FK86]{FK} T.~Fack and H.~Kosaki, \emph{Generalized $s$-numbers of $\tau$-measurable operators}, Pacific J.\ Math.\ \textbf{123} (1986), 269--300.
 \bibitem[FS71]{FS} C.~Fefferman and E.~M.~Stein, \emph{Some maximal inequalities}, Amer.\ J.\ Math.\ \textbf{93} (1971), 107--115.
 \bibitem[GS17]{GS} L.~Grafakos and L.~Slav\'ikov\'a, \emph{A sharp version of the H\"ormander multiplier theorem}, arXiv:1706.06507.
+\bibitem[HM11]{HM} U.~Haagerup and M.~Musat, \emph{Factorization and dilation problems for completely positive maps on von Neumann algebras}, arXiv:1009.0778.
 \bibitem[HMM04]{HMM} W.~Hebisch, G.~Mauceri and S.~Meda, \emph{Holomorphy of spectral multipliers of the Ornstein--Uhlenbeck operator}, J.\ Funct.\ Anal.\ \textbf{210} (2004), 101--124.
 \bibitem[H\"or60]{Hor} L.~H\"ormander, \emph{Estimates for translation invariant operators in $L^p$ spaces}, Acta Math.\ \textbf{104} (1960), 93--140.
 \bibitem[JLX06]{JLMX} M.~Junge, C.~Le~Merdy and Q.~Xu, \emph{$H^\infty$ functional calculus and square functions on noncommutative $L^p$-spaces}, Ast\'erisque \textbf{305} (2006).

@@ -102,6 +102,29 @@ open scoped ENNReal
   ∀ {r : ℝ} {L : LPInputs r} (D : LPDirect L), r < 2 →
     ∀ (z : L.E), L.norm z ≤ L.CMT * D.CKu * D.sqMixΨ z
 
+/-! ## Two-sided Littlewood–Paley property (content.tex: `H:LP`, `C:RtoLP`) -/
+
+#lock_stmt LPInputs.upper_cap :
+  ∀ {r : ℝ} (L : LPInputs r), 2 ≤ r → ∀ (z : L.E),
+    (⨆ N, L.col z N) ≤ L.CK * L.CMT * L.norm z ∧
+      (⨆ N, L.row z N) ≤ L.CK * L.CMT * L.norm z
+
+#lock_stmt LPDirect.twoSided_cap :
+  ∀ {r : ℝ} {L : LPInputs r} (D : LPDirect L), 2 ≤ r → ∀ (z : L.E),
+    ((⨆ N, L.col z N) ≤ L.CK * L.CMT * L.norm z ∧
+      (⨆ N, L.row z N) ≤ L.CK * L.CMT * L.norm z) ∧
+      L.norm z ≤ L.CMT * D.CKu * D.sqCapΨ z
+
+#lock_stmt LPDirect.twoSided_col :
+  ∀ {r : ℝ} {L : LPInputs r} (D : LPDirect L), L.comm → ∀ (z : L.E),
+    (⨆ N, L.col z N) ≤ L.CK * L.CMT * L.norm z ∧
+      L.norm z ≤ L.CMT * D.CKu * D.sqColΨ z
+
+#lock_stmt LPDirect.twoSided_mix :
+  ∀ {r : ℝ} {L : LPInputs r} (D : LPDirect L), r < 2 → ∀ (z : L.E),
+    (⨆ N, L.mix z N) ≤ L.CK * L.CMT * L.norm z ∧
+      L.norm z ≤ L.CMT * D.CKu * D.sqMixΨ z
+
 /-! ## Classical route (examples.tex: `D:corr`, `P:Cp`, `T:main`) -/
 
 #lock_stmt EndpointData.Cp : {p : ℝ} → EndpointData p → ℝ → Prop
@@ -641,3 +664,56 @@ open scoped ComplexOrder CStarAlgebra in
       ∀ (N : ℕ) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
         traceGauge τ p (((T (4 ^ (-N : ℤ)) - T (4 ^ (N + 1 : ℤ))) ^ 3) (A x)) ≤
           C * (K + 1) ^ 2 * Q * traceGauge τ p x
+
+/-! ## The Main Theorem by heat bands and the size of the kernel (`GSSpectral/Operator/KernelMain.lean`;
+content.tex: `C:ncsg`, `K:sign`, `K:one`, `K:mt`, `K:mt2`) -/
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra TensorProduct in
+open UniformSpace in
+#lock_stmt Operator.heatBand_kernel_of_two_lt :
+    ∀ p : ℝ≥0, 2 < p → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (hτ : IsNSFTrace M τ)
+      (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (n C₁ B Q : ℝ≥0)
+      (P : ℝ≥0 → Completion (hτ.1.GNS ⊗[ℂ] hτ.1.GNS) →L[ℂ] Completion (hτ.1.GNS ⊗[ℂ] hτ.1.GNS))
+      (A : M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra)
+      (K : ℤ → hτ.1.sqIntegrableSubmodule ⊗[ℂ] hτ.1.sqIntegrableSubmodule →ₗ[ℂ] ℂ),
+      IsJXSemigroup M τ T →
+      (∀ t, T t 1 = 1) →
+      (∀ t, ∃ Ψ : M.toStarSubalgebra →CP M.toStarSubalgebra, ∀ x, Ψ x = T t x) →
+      HeatDominatesBands hτ.1 T n C₁ P →
+      (∀ t x, traceGauge τ 2 x < ∞ → A (T t x) = T t (A x)) →
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (A x) ≤ Q * traceGauge τ 2 x) →
+      (∀ k : ℤ, IsKernel hτ.1 ((T (4 ^ k) - T (4 ^ (k + 1))).comp A) (K k) ∧
+        HasRings hτ.1 n B P (K k)) →
+      ∀ (N : ℕ) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+        traceGauge τ p (((T (4 ^ (-N : ℤ)) - T (4 ^ (N + 1 : ℤ))) ^ 3) (A x)) ≤
+          ((C * (Q + NNReal.sqrt C₁ * B) : ℝ≥0) : ℝ≥0∞) * traceGauge τ p x
+
+open TauCeti GSSpectral.Operator in
+open scoped ComplexOrder CStarAlgebra TensorProduct in
+open UniformSpace in
+#lock_stmt Operator.heatBand_kernel_of_lt_two :
+    ∀ p : ℝ≥0, 1 < p → p < 2 → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (hτ : IsNSFTrace M τ)
+      (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (n C₁ B Q : ℝ≥0)
+      (P : ℝ≥0 → Completion (hτ.1.GNS ⊗[ℂ] hτ.1.GNS) →L[ℂ] Completion (hτ.1.GNS ⊗[ℂ] hτ.1.GNS))
+      (A A' : M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra)
+      (K' : ℤ → hτ.1.sqIntegrableSubmodule ⊗[ℂ] hτ.1.sqIntegrableSubmodule →ₗ[ℂ] ℂ),
+      IsJXSemigroup M τ T →
+      (∀ t, T t 1 = 1) →
+      (∀ t, ∃ Ψ : M.toStarSubalgebra →CP M.toStarSubalgebra, ∀ x, Ψ x = T t x) →
+      HeatDominatesBands hτ.1 T n C₁ P →
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (A x) < ∞) →
+      (∀ x y, traceGauge τ 2 x < ∞ → traceGauge τ 2 y < ∞ →
+        ∀ (h : star y * A x ∈ domain τ) (h' : star (A' y) * x ∈ domain τ),
+        hτ.1.linearMap ⟨_, h⟩ = hτ.1.linearMap ⟨_, h'⟩) →
+      (∀ t x, traceGauge τ 2 x < ∞ → A' (T t x) = T t (A' x)) →
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (A' x) ≤ Q * traceGauge τ 2 x) →
+      (∀ k : ℤ, IsKernel hτ.1 ((T (4 ^ k) - T (4 ^ (k + 1))).comp A') (K' k) ∧
+        HasRings hτ.1 n B P (K' k)) →
+      ∀ (N : ℕ) (x : M.toStarSubalgebra), traceGauge τ 2 x < ∞ →
+        traceGauge τ p (((T (4 ^ (-N : ℤ)) - T (4 ^ (N + 1 : ℤ))) ^ 3) (A x)) ≤
+          ((C * (Q + NNReal.sqrt C₁ * B) : ℝ≥0) : ℝ≥0∞) * traceGauge τ p x
