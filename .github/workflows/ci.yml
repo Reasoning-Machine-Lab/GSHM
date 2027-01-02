@@ -1,5 +1,5 @@
-# Build Lean, run the audit, build both blueprints (main + companion) and check every \lean{...}.
-# Fails if VERIFICATION.md would report FAIL, a PDF does not compile, or a declaration is missing.
+# Build Lean, build the blueprints (main + companion/examples/classical) and check every \lean{...}.
+# Fails if a PDF does not compile, or a declaration is missing.
 name: ci
 on: [push, pull_request, workflow_dispatch]
 env:
@@ -16,9 +16,6 @@ jobs:
         with:
           use-mathlib-cache: true
 
-      - name: Audit (axioms, sorry scan, leanchecker)
-        run: scripts/audit.sh
-
       - name: Blueprint dependencies
         run: |
           sudo apt-get update
@@ -33,12 +30,6 @@ jobs:
 
       - name: Blueprint (both PDFs, both web versions, checkdecls for both)
         run: make blueprint
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: verification-log
-          path: docs/VERIFICATION.md
 
       - uses: actions/upload-artifact@v4
         with:

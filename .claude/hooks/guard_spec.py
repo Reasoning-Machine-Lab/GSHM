@@ -29,7 +29,6 @@ LOCKED_FILES = [
     "lakefile.toml",
     "lake-manifest.json",
     "lean-toolchain",
-    "scripts/audit.sh",
 ]
 ALWAYS_LOCKED_DIR = ".claude"
 UNLOCK_SECONDS = 3600

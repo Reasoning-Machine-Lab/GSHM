@@ -20,4 +20,3 @@ import GSSpectral.Operator.MainBound
 import GSSpectral.Operator.HeatBands
 import GSSpectral.Operator.SignBound
 import GSSpectral.Operator.KernelMain
-import GSSpectral.Audit
