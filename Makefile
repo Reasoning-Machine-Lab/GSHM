@@ -68,7 +68,7 @@ archive: lean    ## dist/: source tarball + compiled .olean archive (.tar.zst)
 
 release-check: blueprint audit archive  ## everything a tagged release needs
 	@git diff --quiet -- docs/VERIFICATION.md || echo "docs/VERIFICATION.md changed: commit it before tagging"
-	@echo "Ready. See docs/RELEASE.md for the publication steps."
+	@echo "Ready. Follow the publishing steps (GitHub release, Zenodo DOI, arXiv) in the Makefile targets and scripts/archive.sh."
 
 all: lean blueprint  ## build everything
 
