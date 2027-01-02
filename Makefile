@@ -12,7 +12,7 @@ GRAPHVIZ   := $(shell brew --prefix graphviz 2>/dev/null)
 export LAKE_ARTIFACT_CACHE    := 1
 export LAKE_RESTORE_ARTIFACTS := 1
 
-.PHONY: help setup lean pdf web web-main web-examples web-classical checkdecls blueprint serve watch-pdf archive release-check all clean
+.PHONY: help setup lean pdf web web-main web-examples web-classical checkdecls checkdecls-nolean blueprint serve watch-pdf archive release-check all clean
 
 help:            ## list targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -46,10 +46,12 @@ web-classical:   ## classical GS proof -> blueprint/web-classical/
 	mv $(BP)/lean_decls $(BP)/lean_decls_classical
 	@[ -f $(BP)/lean_decls.main ] && mv $(BP)/lean_decls.main $(BP)/lean_decls || true
 
-checkdecls: web lean  ## every \lean{...} name exists in the build
+checkdecls-nolean: web  ## every \lean{...} name exists in the build (Lean must already be built)
 	lake exe checkdecls $(BP)/lean_decls
 	lake exe checkdecls $(BP)/lean_decls_examples
 	lake exe checkdecls $(BP)/lean_decls_classical
+
+checkdecls: lean checkdecls-nolean
 
 blueprint: pdf web checkdecls  ## pdf + web + checkdecls
 
