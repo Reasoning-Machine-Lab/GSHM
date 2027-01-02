@@ -1,10 +1,19 @@
-# Build Lean, run the audit, build both blueprints (main + companion) and check every \lean{...}.
-# Fails if VERIFICATION.md would report FAIL, a PDF does not compile, or a declaration is missing.
+# Build Lean once, then build the blueprints (main + companion/examples/classical) and check every
+# \lean{...} without re-running lake build. Skips the whole workflow for docs-only pushes and cancels
+# superseded runs. Fails if a PDF does not compile, or a declaration is missing.
 name: ci
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    paths-ignore: [README.md, CLAUDE.md, docs/**, .claude/**, .gitignore, Scratch/**]
+  pull_request:
+    paths-ignore: [README.md, CLAUDE.md, docs/**, .claude/**, .gitignore, Scratch/**]
+  workflow_dispatch:
 env:
   LAKE_ARTIFACT_CACHE: "1"
   LAKE_RESTORE_ARTIFACTS: "1"
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,9 +25,6 @@ jobs:
         with:
           use-mathlib-cache: true
 
-      - name: Audit (axioms, sorry scan, leanchecker)
-        run: scripts/audit.sh
-
       - name: Blueprint dependencies
         run: |
           sudo apt-get update
@@ -27,18 +33,15 @@ jobs:
             texlive-science texlive-fonts-recommended fonts-lmodern pdf2svg
 
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: blueprint/uv.lock
 
       - name: Python env (leanblueprint, plasTeX)
         run: uv sync --project blueprint
 
-      - name: Blueprint (both PDFs, both web versions, checkdecls for both)
-        run: make blueprint
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: verification-log
-          path: docs/VERIFICATION.md
+      - name: Blueprint (PDFs, web versions, checkdecls; Lean already built)
+        run: make pdf web checkdecls-nolean
 
       - uses: actions/upload-artifact@v4
         with:

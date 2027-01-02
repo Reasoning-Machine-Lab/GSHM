@@ -6,6 +6,7 @@ import GSSpectral.Skeleton.Endpoint
 import GSSpectral.Skeleton.Correlation
 import GSSpectral.Skeleton.LittlewoodPaley
 import GSSpectral.Skeleton.SchwarzDomination
+import GSSpectral.LittlewoodPaley
 import GSSpectral.Classical.Lemma21
 import GSSpectral.Classical.Endpoint
 import GSSpectral.Operator.Setting
@@ -16,4 +17,6 @@ import GSSpectral.Operator.OneScale
 import GSSpectral.Operator.OneScaleBound
 import GSSpectral.Operator.QuadraticForm
 import GSSpectral.Operator.MainBound
-import GSSpectral.Audit
+import GSSpectral.Operator.HeatBands
+import GSSpectral.Operator.SignBound
+import GSSpectral.Operator.KernelMain

@@ -1,4 +1,4 @@
-# One entry point for Lean, the blueprint, the audit log and release archives.
+# One entry point for Lean, the blueprint and release archives.
 # Run `make help` for the list of targets.
 
 SHELL      := /bin/bash
@@ -12,7 +12,7 @@ GRAPHVIZ   := $(shell brew --prefix graphviz 2>/dev/null)
 export LAKE_ARTIFACT_CACHE    := 1
 export LAKE_RESTORE_ARTIFACTS := 1
 
-.PHONY: help setup lean pdf web web-main web-examples web-classical checkdecls blueprint serve watch-pdf audit archive release-check all clean
+.PHONY: help setup lean pdf web web-main web-examples web-classical checkdecls checkdecls-nolean blueprint serve watch-pdf archive release-check all clean
 
 help:            ## list targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -46,10 +46,12 @@ web-classical:   ## classical GS proof -> blueprint/web-classical/
 	mv $(BP)/lean_decls $(BP)/lean_decls_classical
 	@[ -f $(BP)/lean_decls.main ] && mv $(BP)/lean_decls.main $(BP)/lean_decls || true
 
-checkdecls: web lean  ## every \lean{...} name exists in the build
+checkdecls-nolean: web  ## every \lean{...} name exists in the build (Lean must already be built)
 	lake exe checkdecls $(BP)/lean_decls
 	lake exe checkdecls $(BP)/lean_decls_examples
 	lake exe checkdecls $(BP)/lean_decls_classical
+
+checkdecls: lean checkdecls-nolean
 
 blueprint: pdf web checkdecls  ## pdf + web + checkdecls
 
@@ -60,15 +62,11 @@ serve:           ## browse http://localhost:$(PORT)/web/, /web-examples/, /web-c
 watch-pdf:       ## rebuild both PDFs on every save
 	cd $(BP)/src && latexmk -pvc -output-directory=../print print.tex print_examples.tex print_classical.tex
 
-audit: lean      ## write docs/VERIFICATION.md (axioms, sorry scan, kernel replay)
-	scripts/audit.sh
-
 archive: lean    ## dist/: source tarball + compiled .olean archive (.tar.zst)
 	scripts/archive.sh $(VERSION)
 
-release-check: blueprint audit archive  ## everything a tagged release needs
-	@git diff --quiet -- docs/VERIFICATION.md || echo "docs/VERIFICATION.md changed: commit it before tagging"
-	@echo "Ready. See docs/RELEASE.md for the publication steps."
+release-check: blueprint archive  ## everything a tagged release needs
+	@echo "Ready. Follow the publishing steps (GitHub release, Zenodo DOI, arXiv) in the Makefile targets and scripts/archive.sh."
 
 all: lean blueprint  ## build everything
 

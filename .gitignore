@@ -26,3 +26,10 @@
 /docs/references/
 # Unlock marker of the verification hooks (CLAUDE.md §9)
 /.claude/UNLOCK
+# Local tooling caches / index state
+/.codegraph/
+/.opencode/
+# Stale leanblueprint web output that can appear at the repo root
+/_site/
+# Regenerable dependency graph (leanblueprint writes this into src/)
+/blueprint/src/dep_graph.html

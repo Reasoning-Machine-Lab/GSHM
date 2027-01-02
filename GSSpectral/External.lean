@@ -2,6 +2,7 @@ module
 
 public import GSSpectral.Operator.Setting
 public import TauCeti.Analysis.CStarAlgebra.Trace.Domain
+public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 
 /-!
 # External axioms
@@ -19,12 +20,17 @@ depends only on the exponent, as in the literature. Only bounded elements occur.
 * `lorentz_hausdorffYoung` — Hausdorff–Young in Lorentz spaces (blueprint `Ext:HY`, used by `L:HY`);
 * `singVal_star`, `singVal_add_le`, `lintegral_singVal_rpow`,
   `traceGauge_one_mul_le_lintegral_singVal` — Fack–Kosaki properties of singular values
-  (blueprint `Ext:FK`).
+  (blueprint `Ext:FK`);
+* `martingaleTransform_le` — Pisier–Xu bound for martingale transforms, finite trace (blueprint
+  `Ext:mart`);
+* `finiteTrace_rotaDilation` — Rota's dilation property of symmetric completely positive
+  semigroups, finite trace (blueprint `Ext:rota`);
+* `traceGauge_interpolation` — complex interpolation between `L²` and `L^q` (blueprint `Ext:interp`).
 -/
 
 @[expose] public section
 
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal ComplexOrder CStarAlgebra
 open TauCeti
 
 namespace GSSpectral.Operator
@@ -137,5 +143,53 @@ axiom traceGauge_one_mul_le_lintegral_singVal :
       (M : VonNeumannAlgebra H) (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
       ∀ a b : M.toStarSubalgebra, traceGauge τ 1 (a * b) ≤
       ∫⁻ t in Set.Ioi (0 : ℝ), singVal τ a t * singVal τ b t
+
+/-- **Martingale transforms, finite trace, `1 < p < ∞`.**
+Source: G. Pisier and Q. Xu, Comm. Math. Phys. 189 (1997), Theorem 2.1.
+Difference from the printed statement: only bounded elements; any finite trace instead of a
+normalized one; a finite decreasing chain of trace-preserving conditional expectations, read
+backwards as a filtration (for a finite trace their ranges are von Neumann subalgebras); the
+consequence obtained by using the equivalence with the square function twice, since coefficients
+of modulus at most `1` do not increase the square function. Blueprint `Ext:mart`. -/
+axiom martingaleTransform_le :
+    ∀ p : ℝ≥0, 1 < p → ∃ C : ℝ≥0, ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ → τ 1 < ∞ →
+      ∀ E : ℕ → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra,
+      (∀ m, IsTraceExpectation M τ (E m)) → (∀ j k, j ≤ k → (E j).comp (E k) = E k) →
+      ∀ (n : ℕ) (c : ℕ → ℂ), (∀ i, ‖c i‖ ≤ 1) → ∀ x : M.toStarSubalgebra,
+      traceGauge τ p (∑ i ∈ Finset.range n, c i • (E i x - E (i + 1) x) + c n • E n x) ≤
+        C * traceGauge τ p x
+
+/-- **Symmetric Markov semigroups on a finite algebra have Rota's dilation.**
+Source: Y. Dabrowski, arXiv:1006.4351, Theorem 20 and Remark 21 (every `T_{t/2}` is factorizable),
+with U. Haagerup and M. Musat, arXiv:1009.0778, Theorem 5.3 (the square `T_t` of a selfadjoint
+factorizable map has Rota's dilation property).
+Difference from the printed statements: the two theorems are combined; any finite trace instead
+of a normalized one; only finitely many powers. -/
+axiom finiteTrace_rotaDilation :
+    ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞) (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra),
+      IsNSFTrace M τ → τ 1 < ∞ → IsJXSemigroup M τ T → (∀ t, T t 1 = 1) →
+      (∀ t, ∃ Φ : M.toStarSubalgebra →CP M.toStarSubalgebra, ∀ x, Φ x = T t x) →
+      HasRotaDilation M τ T
+
+/-- **Interpolation between `L²` and `L^q`** for operators on `L^p(M)`.
+Source: `[L^∞(M), L¹(M)]_{1/p} = L^p(M)`, `1 ≤ p ≤ ∞`, quoted as (2.4) in M. Junge, C. Le Merdy and
+Q. Xu, Astérisque 305 (2006), arXiv:math/0601645.
+Difference from the printed statement: the endpoints are `L²` and `L^q`, by the reiteration theorem
+for complex interpolation; it is the consequence for one linear map, defined on the bounded
+elements of `L²`, which are dense in `L^p` for `2 ≤ p < ∞`. -/
+axiom traceGauge_interpolation :
+    ∀ (H : Type u) [NormedAddCommGroup H]
+      [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H)
+      (τ : M.toStarSubalgebra → ℝ≥0∞), IsNSFTrace M τ →
+      ∀ (p q : ℝ≥0) (θ : ℝ), 2 < q → 0 < θ → θ < 1 → (p : ℝ)⁻¹ = (1 - θ) / 2 + θ / q →
+      ∀ (S : M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) (B₀ B₁ : ℝ≥0),
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ 2 (S x) ≤ B₀ * traceGauge τ 2 x) →
+      (∀ x, traceGauge τ 2 x < ∞ → traceGauge τ q (S x) ≤ B₁ * traceGauge τ q x) →
+      ∀ x, traceGauge τ 2 x < ∞ →
+        traceGauge τ p (S x) ≤ (B₀ : ℝ≥0∞) ^ (1 - θ) * (B₁ : ℝ≥0∞) ^ θ * traceGauge τ p x
 
 end GSSpectral.Operator

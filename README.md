@@ -1,96 +1,108 @@
 # GSSpectral
 
 Lean 4 checks for the note *The Grafakos–Slavíková endpoint estimate via spectral calculus
-and Fourier structures* (`gs_spectral_proof.tex`).
+and Fourier structures* (`blueprint/src/content.tex` = the paper; `blueprint/print/print.pdf`
+= its compiled PDF).
 
-## Layout
+The Main Theorem bounds a Fourier multiplier `A` on `L^p(𝓜)`, `1 < p < ∞`, in a semifinite von
+Neumann algebra with no group. Everything is derived from approved, cited axioms
+(`GSSpectral/External.lean`) plus TauCeti and Mathlib; the paper's hypotheses are `Prop`s, not
+axioms. Read `CLAUDE.md` for the strict formalization protocol before contributing.
+
+## Repository layout (map for manual navigation)
 
 ```
-GSSpectral.lean                  root: imports everything
+GSSpectral.lean            entry point: imports the whole library
 GSSpectral/
-  Elementary/                    fully proved from Mathlib, no hypotheses beyond the setting
-    Reproducing.lean             Θ_j Ψ_j = Ψ_j (L:repro);  0 ≤ Θ_j ≤ 1;  ∑ Θ_j = 3;  ∑ Θ_j² ≤ 3
-    Weights.lean                 (1+δt)^s ≤ 2^{s/2}(1+δ²t²)^{s/2};  1/(n/s)' − 1 = −s/n
-  Skeleton/                      deductions; analytic inputs are structure fields
-    Endpoint.lean                P:reduce: endpoint from L:decomp, L:scale, L:kernel, E:Holder and (C_p)
-    Correlation.lean             P:Cp: (C_p) from C:maxW, H:mink, H:FS, L:LPup; T:main, forms (x) and (y)
-    LittlewoodPaley.lean         T:LPup, T:LPlow: spectral LP bounds from Khintchine (H:Kh) and H:MT
-  Classical/                     the classical proof of Grafakos–Slavíková (reference)
-    Lemma21.lean                 GS Lemma 2.1 on any finite-dim. space with Haar measure (proved)
-    Endpoint.lean                GS Theorem 2.2 as a deduction (GSData)
-  Audit.lean                     #print axioms for every main result
-scripts/                         audit.sh (-> docs/VERIFICATION.md), archive.sh (-> dist/)
-blueprint/src/                   content.tex (main), examples.tex (companion), classical.tex (GS proof)
-blueprint/pyproject.toml         Python env for leanblueprint (uv)
-docs/                            VERIFICATION.md (audit log), RELEASE.md, CONTRIBUTIONS.md
+  Defs.lean                core spectral / Fourier data structures          (locked)
+  Notation.lean            canonical scoped notations                       (locked)
+  External.lean            the ONLY place literature inputs enter as axioms (locked)
+  Elementary/              fully proved elementary lemmas (reproducing id, weights, exponents)
+  Operator/                LIVE route — the paper's proofs live here
+    Setting.lean           concrete operator setting (traces, semigroups, Mikhlin)   (locked)
+    LittlewoodPaley.lean   spectral Littlewood–Paley bounds (two-sided, r ≥ 2)
+    LpBound / OneScale / OneScaleBound / QuadraticForm / MainBound
+    HeatBands.lean         heat-band Littlewood–Paley from martingales
+    SignBound.lean         heat-band sign sum bound (kernel route)
+    KernelMain.lean        kernel-route Main Theorem (heat bands + ring condition)
+  Skeleton/                EARLIER ROUTE: classical-mirror formalization, kept on record
+    Endpoint / Correlation / LittlewoodPaley / SchwarzDomination
+  Classical/               EARLIER ROUTE: the actual Grafakos–Slavíková proof on ℝⁿ (reference)
+    Lemma21.lean (GS Lemma 2.1, proved) / Endpoint.lean (GS Thm 2.2 as deduction)
+Tests/
+  StatementLock.lean       locks the statement of every \lean{}-tagged theorem   (locked)
+  Verify.lean              fingerprints of definitions + axiom-check gate       (locked)
+Scratch/                   git-ignored draft area (sorry allowed); see Scratch/README.md
+blueprint/                 leanblueprint sources (see below) + build outputs
+docs/                      PROSE_STYLE.md, references/ (papers)
+scripts/                   archive.sh, check_locked_files.py
 ```
+
+**Which files to read first:** `blueprint/src/content.tex` for the math; `GSSpectral.lean` +
+`Tests/Verify.lean` for what Lean checks; `GSSpectral/External.lean` for the axioms;
+`Scratch/README.md` for the draft area.
+
+### The two earlier routes (annotated, not moved)
+
+`GSSpectral/Skeleton/` formalizes an *earlier draft of this note* that mirrored the classical
+Grafakos–Slavíková proof step by step (a bilinear estimate over all scales, Minkowski over base
+points, Fefferman–Stein, Littlewood–Paley by duality). That route provably cannot work for
+general noncommutative 𝓜 (`R:Cpfails` in the blueprint), so the paper now bounds square functions
+directly at exponents ≥ 2. `GSSpectral/Classical/` holds the actual GS proof on ℝⁿ, kept as a
+self-contained classical reference. Both are still compiled and marked "earlier route" in the
+blueprint's status table.
 
 ## Blueprint
 
 Three LaTeX documents in `blueprint/src/`:
 
-* `content.tex`: the main proof, in the order of the argument. Section 1: the theorem and a map
-  of the proof; 2: minimal definitions and Littlewood–Paley lemmas; 3: the one-scale estimate;
-  4: the correlation estimate (C_p), proved from Grafakos–Slavíková Lemma 2.1 at the origin and
-  the stated analytic conditions; 5: summation over scales and the end of the proof; 6: upper and
-  lower Littlewood–Paley inequalities for the spectral decomposition; 7: status table. Each step names its counterpart in Grafakos–Slavíková. Appendices: Lean correspondence,
-  detailed comparison with the classical proof, material not needed for the theorem.
-* `examples.tex`: the companion, covering the cases `M = VN(R^n)` and stratified Lie groups.
-* `classical.tex`: the classical proof (Grafakos–Slavíková Lemma 2.1 and Theorem 2.2) in the
-  paper's order and notation, the reference for the Fourier-structure proof.
+- `content.tex` — the main paper, in the order of the argument;
+- `examples.tex` — the companion (ℝⁿ, stratified groups);
+- `classical.tex` — the classical GS proof, the reference for the Fourier-route sections.
 
-Every checked result carries `\lean{...}` and `\leanok`; the analytic inputs carry no
-`\leanok`, so each dependency graph shows exactly what Lean checks.
+Every checked result carries `\lean{...}` + `\leanok`; analytic inputs carry no `\leanok`, so each
+dependency graph shows exactly what Lean checks. The compiled paper is `blueprint/print/print.pdf`.
+
+### Map of the paper (from the blueprint)
+
+The Main Theorem proof is one chain, with `X_j = Θ_j x`:
+
+```
+‖Ax‖_p ≲ ‖(Ψ_jAx)‖_{c∩r} = ‖(Ψ_jAX_j)‖_{c∩r} ≲ [smoothness of A]·‖(X_j)‖_{c∩r} ≲ [smoothness]·‖x‖_p
+```
+
+| Section | Role |
+|---|---|
+| §1 Introduction | The question, Main Theorem, the chain, the maximal operator, the matrix-example obstruction, dictionary with GS. |
+| §2 Fourier structure | The stage: two algebras, Fourier transform, abelian subalgebra, length operator and ball projections. |
+| §3 Maximal inequalities | Maximal tools needing no translations (maximal operator at the origin, Lemma 2.1 at the origin), and the majorant + Fefferman–Stein substitute from the maximal ergodic theorem. |
+| §4 Spectral Littlewood–Paley theory | Decomposition, LP bounds, one-scale estimate, square functions of the pieces, and the L^p bound. |
+| §5 The Main Theorem | Derives the abstract properties from conditions on one generator; examples; the newer kernel route. |
+| §6 Open problems | Mikhlin calculus and Cauchy–Schwarz for correlations — now only about the Fourier route. |
+| Status + appendices | Proof/Lean status, glossary, Lean correspondence, comparison with GS, extra material. |
 
 ## Setup (macOS)
 
 ```bash
-brew install graphviz pkgconf pdf2svg   # once; MacTeX provides xelatex + latexmk
-make setup                        # blueprint/.venv with leanblueprint (uv), prebuilt Mathlib
+brew install graphviz pkgconf pdf2svg     # once; MacTeX provides xelatex + latexmk
+make setup                                 # blueprint/.venv with leanblueprint (uv), prebuilt Mathlib
 ```
 
 ## Daily use
 
 ```bash
-make lean          # lake build (Audit.lean prints the axiom list)
-make pdf           # blueprint/print/print.pdf and print_examples.pdf
+make lean          # lake build
+make pdf           # blueprint/print/print.pdf
 make web           # blueprint/web/, blueprint/web-examples/, blueprint/web-classical/
-make blueprint     # pdf + web + checkdecls for both documents
+make blueprint     # pdf + web + checkdecls
 make serve         # browse the web versions at http://localhost:8000/web/
-make watch-pdf     # live PDF rebuild while editing
-make audit         # regenerate docs/VERIFICATION.md
-make help          # everything else
+make release-check # before a release (see Makefile)
 ```
 
-The Makefile exports `LAKE_ARTIFACT_CACHE=1` and `LAKE_RESTORE_ARTIFACTS=1`, and
-`lakefile.toml` caps each Lean process at 4 GB (`--memory=4096`). In VS Code, open the
-folder and install the recommended extensions (Lean 4, LaTeX Workshop). Saving a `.tex`
-file rebuilds its PDF.
+## Docs
 
-Publishing (GitHub release, Zenodo DOI, arXiv): see `docs/RELEASE.md`.
+- `docs/PROSE_STYLE.md` — required prose style for every `.tex` file (CLAUDE.md §10).
+- `docs/references/` (git-ignored) — third-party paper sources used to write the axioms.
 
-## What is checked and what is not
-
-* No global `axiom` and no `sorry`. Every main theorem depends only on Lean's
-  `propext`, `Classical.choice`, `Quot.sound`.
-* `Elementary/` contains complete proofs.
-* `Skeleton/` checks the *deductions*: quantifiers, the order of the steps, the scale
-  factors `δ_j^{±s}` and all constants. The analytic results used (Parseval, the trace
-  inequality, Hausdorff–Young, Grafakos–Slavíková Lemma 2.1 at the origin, Minkowski, Fefferman–Stein,
-  Littlewood–Paley)
-  are explicit fields of the structures `EndpointData`, `CorrData`, each with a
-  docstring pointing to the step of the note it represents. They are not proved here.
-* `Classical/` mirrors the classical proof: Lemma 2.1 is proved from Mathlib (the weak norm and
-  the maximal function written out); Theorem 2.2 is a deduction whose inputs (kernel formula,
-  Lorentz Hölder, kernel bound, Littlewood–Paley, Fefferman–Stein, duality) are fields of
-  `GSData`.
-
-## Finding
-
-The earlier version of Definition `D:LP` required only `E_i ∩ E_{i+2} = ∅` (Remark `R:gap`). The reproducing identity
-needs `E_i ∩ E_k = ∅` for all `|i − k| ≥ 2` (field `LPData.disj`); with the weaker
-condition, `E_0 ∩ E_3 ≠ ∅` is allowed and `Θ_0 ≠ 1` on `E_0` can occur.
-
-## License
-
-Apache-2.0, see `LICENSE`.
+Publishing (GitHub release, Zenodo DOI, arXiv): see the `release-check` target and
+`scripts/archive.sh` in the Makefile.

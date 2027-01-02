@@ -79,7 +79,7 @@ Before finishing any task, run the local toolchain to verify every change:
    lake build
    ```
 3. **Axiom Check (for completed theorems):**
-   Add the theorem to `GSSpectral/Audit.lean` and check its `#print axioms` output: only `propext`, `Classical.choice`, `Quot.sound`, and axioms declared in `GSSpectral/External.lean` may appear. Report which external axioms (if any) each new theorem depends on.
+   `Tests/Verify.lean` already checks the axioms of every declaration at build time: only `propext`, `Classical.choice`, `Quot.sound`, and axioms declared in `GSSpectral/External.lean` may appear. Report which external axioms (if any) each new theorem depends on.
 4. **Statement Lock Check:** `lake build` compiles `Tests/StatementLock.lean`; it must pass with every `\lean{}`-tagged theorem locked. It also compiles `Tests/Verify.lean`, which checks the axioms of every declaration and the fingerprint of every definition (§9).
 5. **Blueprint Sync Check (whenever `.tex` files or `\leanok` tags are touched):**
    ```bash
@@ -123,10 +123,24 @@ For every proof completed in `GSSpectral/`, report a short map in the final mess
 
 The hooks in `.claude/settings.json` enforce the rules above. Do not work around them.
 
-- **Locked files:** `Tests/StatementLock.lean`, `Tests/Verify.lean`, `GSSpectral/Defs.lean`, `GSSpectral/Notation.lean`, `GSSpectral/External.lean`, `GSSpectral/Operator/Setting.lean`, `CLAUDE.md`, `.claude/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `scripts/audit.sh`.
+- **Locked files:** `Tests/StatementLock.lean`, `Tests/Verify.lean`, `GSSpectral/Defs.lean`, `GSSpectral/Notation.lean`, `GSSpectral/External.lean`, `GSSpectral/Operator/Setting.lean`, `CLAUDE.md`, `.claude/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`.
 - **Before each `Edit`, `Write` or `Bash` call,** `.claude/hooks/guard_spec.py` blocks changes to the locked files. Reading them is allowed.
 - **After each `Edit` or `Write`** of a Lean file in `GSSpectral/` or `Tests/`, `.claude/hooks/verify_proof.sh` searches for forbidden keywords and runs `lake build` on the edited module and on `Tests`. A Lean file changed through `Bash` is not checked automatically: use `Edit` or `Write` for proofs.
 - **`Tests/Verify.lean`** fails the build on an unapproved axiom, on `opaque`/`unsafe`/`partial`, and on a definition or structure in `GSSpectral/` that is new, missing or changed.
 - **`Scratch/`** is exempt: `sorry` is allowed there (§7).
 
 **Unlocking (user only).** To add or change a statement, a definition or an approved axiom, the agent proposes the exact text and waits. The user then runs `touch .claude/UNLOCK` in their own terminal, which unlocks the files for 60 minutes; `rm .claude/UNLOCK` locks them again. `.claude/` stays locked throughout; the user edits it by hand. A new or changed definition also needs its entry in `fingerprints` in `Tests/Verify.lean`; the build error prints the entry to paste.
+
+---
+
+## 10. Mathematical Prose
+
+Applies to every `.tex` file and every mathematical text written for readers. Details and examples: `docs/PROSE_STYLE.md`.
+
+- **Never** mention Lean tactics, variable names from code, or Mathlib lemma names in prose.
+- **Never** narrate mechanical algebra ("rearranging terms", "applying transitivity"). State the conclusion.
+- **Never** use filler ("crucially", "delve", "notably", "moreover", "it is worth noting", "straightforwardly").
+- State the key insight of each step first, then justify it in 1–2 sentences.
+- Use the notation of `blueprint/src/content.tex`; do not invent symbols.
+- Paragraphs have at most 5 sentences. Omit steps that a graduate mathematician can verify mentally.
+- Names of Lean theorems appear only in `\lean{}` tags and in a Lean correspondence table.

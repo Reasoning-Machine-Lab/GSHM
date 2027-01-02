@@ -20,7 +20,9 @@ a concrete von Neumann algebra (or a C⋆-algebra).
 * `mikNorm`, `HasMikhlinCalculus` — Mikhlin norm and Hypothesis `H:HM` (a hypothesis of the
   Main Theorem, not an external input);
 * `IsNSFTrace` — normal semifinite faithful trace;
-* `IsJXSemigroup` — the hypotheses of Junge–Xu, Corollary 5.11.
+* `IsJXSemigroup` — the hypotheses of Junge–Xu, Corollary 5.11;
+* `IsTraceExpectation`, `HasRotaDilation` — trace-preserving conditional expectations and
+  Rota's dilation property, for the martingale route.
 -/
 
 @[expose] public section
@@ -113,6 +115,31 @@ def HasMikhlinCalculus (M : VonNeumannAlgebra H) (τ : M.toStarSubalgebra → �
     (N : ℕ) (C : ℝ≥0) (mult : (ℝ → ℂ) → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) : Prop :=
   ∀ (m : ℝ → ℂ) (z : M.toStarSubalgebra), ContDiffOn ℝ N m (Set.Ioi 0) →
     traceGauge τ 2 z < ∞ → traceGauge τ r (mult m z) ≤ C * mikNorm N m * traceGauge τ r z
+
+/-- `E` is a trace-preserving conditional expectation of `M` onto its range: unital, positive,
+a bimodule map over its range, and `τ ∘ E = τ` on positive elements. -/
+structure IsTraceExpectation (M : VonNeumannAlgebra H) (τ : M.toStarSubalgebra → ℝ≥0∞)
+    (E : M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) : Prop where
+  map_one : E 1 = 1
+  nonneg : ∀ x, 0 ≤ x → 0 ≤ E x
+  bimodule : ∀ x y z, E (E x * y * E z) = E x * E y * E z
+  trace_eq : ∀ x, 0 ≤ x → τ (E x) = τ x
+
+/-- **Rota's dilation property** of a semigroup `T` on `M`, with a finite horizon `m₀`: `M` embeds
+by a trace-preserving `π` into a larger algebra `N`, and `T_{mt}` is `E m` for a decreasing chain
+of conditional expectations, followed by the conditional expectation `P` onto `π(M)`.
+Not a hypothesis of any theorem: it is the conclusion of `finiteTrace_rotaDilation`. -/
+def HasRotaDilation (M : VonNeumannAlgebra H) (τ : M.toStarSubalgebra → ℝ≥0∞)
+    (T : ℝ≥0 → M.toStarSubalgebra →ₗ[ℂ] M.toStarSubalgebra) : Prop :=
+  ∀ t : ℝ≥0, 0 < t → ∀ m₀ : ℕ, ∃ (K : Type u) (_ : NormedAddCommGroup K)
+    (_ : InnerProductSpace ℂ K) (_ : CompleteSpace K) (N : VonNeumannAlgebra K)
+    (τN : N.toStarSubalgebra → ℝ≥0∞) (π : M.toStarSubalgebra →⋆ₐ[ℂ] N.toStarSubalgebra)
+    (E : ℕ → N.toStarSubalgebra →ₗ[ℂ] N.toStarSubalgebra)
+    (P : N.toStarSubalgebra →ₗ[ℂ] N.toStarSubalgebra),
+    IsNSFTrace N τN ∧ (∀ x, 0 ≤ x → τN (π x) = τ x) ∧
+    (∀ m, IsTraceExpectation N τN (E m)) ∧ (∀ j k, j ≤ k → (E j).comp (E k) = E k) ∧
+    IsTraceExpectation N τN P ∧
+    ∀ m : ℕ, 1 ≤ m → m ≤ m₀ → ∀ x, π (T (m * t) x) = P (E m (π x))
 
 end VN
 
